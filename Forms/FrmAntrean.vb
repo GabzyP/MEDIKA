@@ -1,0 +1,250 @@
+Imports KlinikRawatJalan.Data
+Imports KlinikRawatJalan.Helpers
+Imports System.Data
+Imports Microsoft.Data.Sqlite
+
+Namespace Forms
+    Partial Public Class FrmAntrean
+        Private _selectedId As Integer?
+        Private _selectedPatientId As Integer?
+        Private _selectedStatus As String = String.Empty
+        Private _selectedPatientName As String = String.Empty
+
+        Public Sub New()
+            InitializeComponent()
+        End Sub
+
+        Private Sub FrmAntrean_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+            cmbPoli.SelectedIndex = 0
+            cmbStatus.SelectedIndex = 0
+            cmbFilterPoli.SelectedIndex = 0
+            cmbFilterStatus.SelectedIndex = 0
+            RefreshPatientList()
+            RefreshData()
+            SetNewMode()
+        End Sub
+
+        Public Sub RefreshData()
+            Try
+                Dim sql As String = "SELECT a.id_antrean, a.id_pasien, a.no_antrean, p.no_rm, p.nama_pasien, a.poli_tujuan, a.tgl_antrean, a.status_antrean FROM tb_antrean a INNER JOIN tb_pasien p ON p.id_pasien=a.id_pasien WHERE 1=1"
+                Dim parameters As New Dictionary(Of String, Object)()
+                If rdoHariIni.Checked Then
+                    sql &= " AND a.tgl_antrean=@tanggal"
+                    parameters.Add("@tanggal", Date.Today.ToString("yyyy-MM-dd", Globalization.CultureInfo.InvariantCulture))
+                End If
+                If cmbFilterPoli.SelectedIndex > 0 Then
+                    sql &= " AND a.poli_tujuan=@poli"
+                    parameters.Add("@poli", Convert.ToString(cmbFilterPoli.SelectedItem))
+                End If
+                If cmbFilterStatus.SelectedIndex > 0 Then
+                    sql &= " AND a.status_antrean=@status"
+                    parameters.Add("@status", Convert.ToString(cmbFilterStatus.SelectedItem))
+                End If
+                sql &= " ORDER BY a.tgl_antrean DESC, a.poli_tujuan, a.no_antrean;"
+                dgvAntrean.DataSource = Db.GetTable(sql, parameters)
+            Catch ex As Exception
+                MessageBox.Show("Data antrean tidak dapat dimuat.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            End Try
+        End Sub
+
+        Private Sub RefreshPatientList()
+            Try
+                Dim patients As DataTable = Db.GetTable("SELECT id_pasien, no_rm || ' - ' || nama_pasien AS tampilan FROM tb_pasien WHERE nama_pasien LIKE @cari OR no_rm LIKE @cari ORDER BY nama_pasien;",
+                    New Dictionary(Of String, Object) From {{"@cari", "%" & txtCariPasien.Text.Trim() & "%"}})
+                cmbPasien.DataSource = patients
+                cmbPasien.DisplayMember = "tampilan"
+                cmbPasien.ValueMember = "id_pasien"
+                If patients.Rows.Count > 0 Then cmbPasien.SelectedIndex = 0
+            Catch ex As Exception
+                MessageBox.Show("Daftar pasien tidak dapat dimuat.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            End Try
+        End Sub
+
+        Private Sub btnAmbilAntrean_Click(sender As Object, e As EventArgs) Handles btnAmbilAntrean.Click
+            If cmbPasien.SelectedValue Is Nothing OrElse cmbPoli.SelectedIndex < 0 Then
+                MessageBox.Show("Pilih pasien dan poli terlebih dahulu.", "Validasi", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                Return
+            End If
+            If dtpTglAntrean.Value.Date < Date.Today Then
+                MessageBox.Show("Antrean baru hanya dapat didaftarkan untuk hari ini atau tanggal mendatang.", "Validasi", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                Return
+            End If
+
+            Try
+                Dim patientId As Integer = Convert.ToInt32(cmbPasien.SelectedValue)
+                Dim poli As String = Convert.ToString(cmbPoli.SelectedItem)
+                Dim tanggal As String = dtpTglAntrean.Value.ToString("yyyy-MM-dd", Globalization.CultureInfo.InvariantCulture)
+                Using connection As SqliteConnection = Db.GetConnection(), transaction As SqliteTransaction = connection.BeginTransaction()
+                    Dim active As Integer = Convert.ToInt32(Db.ExecuteScalar("SELECT COUNT(*) FROM tb_antrean WHERE id_pasien=@pasien AND poli_tujuan=@poli AND tgl_antrean=@tanggal AND status_antrean IN ('Menunggu','Diperiksa');",
+                        New Dictionary(Of String, Object) From {{"@pasien", patientId}, {"@poli", poli}, {"@tanggal", tanggal}}, transaction))
+                    If active > 0 Then
+                        transaction.Rollback()
+                        MessageBox.Show("Pasien sudah memiliki antrean aktif pada poli dan tanggal tersebut.", "Informasi", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                        Return
+                    End If
+                    Dim code As String = PoliHelper.GetKode(poli)
+                    Dim maxNumber As Object = Db.ExecuteScalar("SELECT MAX(CAST(substr(no_antrean, 4) AS INTEGER)) FROM tb_antrean WHERE tgl_antrean=@tanggal AND poli_tujuan=@poli;",
+                        New Dictionary(Of String, Object) From {{"@tanggal", tanggal}, {"@poli", poli}}, transaction)
+                    Dim nextNumber As Integer = If(maxNumber Is Nothing OrElse maxNumber Is DBNull.Value, 1, Convert.ToInt32(maxNumber) + 1)
+                    Dim ticket As String = $"{code}-{nextNumber:000}"
+                    Db.ExecuteNonQuery("INSERT INTO tb_antrean (id_pasien, no_antrean, tgl_antrean, poli_tujuan, status_antrean) VALUES (@pasien,@nomor,@tanggal,@poli,'Menunggu');",
+                        New Dictionary(Of String, Object) From {{"@pasien", patientId}, {"@nomor", ticket}, {"@tanggal", tanggal}, {"@poli", poli}}, transaction)
+                    transaction.Commit()
+                    lblNoAntrean.Text = ticket
+                End Using
+                RefreshData()
+                AppEvents.RaiseDataChanged()
+            Catch ex As Exception
+                MessageBox.Show("Antrean tidak dapat dibuat.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            End Try
+        End Sub
+
+        Private Sub UpdateStatus(newStatus As String, allowedCurrent As String())
+            If Not _selectedId.HasValue Then Return
+            If Not allowedCurrent.Contains(_selectedStatus) Then
+                MessageBox.Show("Status antrean ini sudah final atau tidak dapat diubah melalui aksi tersebut.", "Informasi", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                Return
+            End If
+            Try
+                Db.ExecuteNonQuery("UPDATE tb_antrean SET status_antrean=@status WHERE id_antrean=@id;",
+                    New Dictionary(Of String, Object) From {{"@status", newStatus}, {"@id", _selectedId.Value}})
+                RefreshData()
+                SetNewMode()
+                AppEvents.RaiseDataChanged()
+            Catch ex As Exception
+                MessageBox.Show("Status antrean tidak dapat diperbarui.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            End Try
+        End Sub
+
+        Private Sub btnPanggil_Click(sender As Object, e As EventArgs) Handles btnPanggil.Click
+            UpdateStatus("Diperiksa", {"Menunggu"})
+        End Sub
+
+        Private Sub btnSelesai_Click(sender As Object, e As EventArgs) Handles btnSelesai.Click
+            UpdateStatus("Selesai", {"Diperiksa"})
+        End Sub
+
+        Private Sub btnBatalAntrean_Click(sender As Object, e As EventArgs) Handles btnBatalAntrean.Click
+            If Not _selectedId.HasValue Then Return
+            If Not {"Menunggu", "Diperiksa"}.Contains(_selectedStatus) Then
+                MessageBox.Show("Antrean yang selesai atau batal tidak dapat dibatalkan lagi.", "Informasi", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                Return
+            End If
+            If MessageBox.Show("Batalkan antrean yang dipilih?", "Konfirmasi", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) <> DialogResult.Yes Then Return
+            UpdateStatus("Batal", {"Menunggu", "Diperiksa"})
+        End Sub
+
+        Private Sub btnUbah_Click(sender As Object, e As EventArgs) Handles btnUbah.Click
+            If Not _selectedId.HasValue Then Return
+            If _selectedStatus = "Selesai" OrElse _selectedStatus = "Batal" Then
+                MessageBox.Show("Status selesai dan batal bersifat final.", "Informasi", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                Return
+            End If
+            Try
+                Dim newStatus As String = Convert.ToString(cmbStatus.SelectedItem)
+                Dim valid As Boolean = newStatus = _selectedStatus OrElse
+                    (_selectedStatus = "Menunggu" AndAlso (newStatus = "Diperiksa" OrElse newStatus = "Batal")) OrElse
+                    (_selectedStatus = "Diperiksa" AndAlso (newStatus = "Selesai" OrElse newStatus = "Batal"))
+                If Not valid Then
+                    MessageBox.Show("Perubahan status tidak sesuai alur antrean.", "Validasi", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                    Return
+                End If
+                Dim duplicate As Integer = Convert.ToInt32(Db.ExecuteScalar("SELECT COUNT(*) FROM tb_antrean WHERE id_antrean<>@id AND id_pasien=@pasien AND poli_tujuan=@poli AND tgl_antrean=@tanggal AND status_antrean IN ('Menunggu','Diperiksa');",
+                    New Dictionary(Of String, Object) From {{"@id", _selectedId.Value}, {"@pasien", _selectedPatientId.Value}, {"@poli", Convert.ToString(cmbPoli.SelectedItem)}, {"@tanggal", dtpTglAntrean.Value.ToString("yyyy-MM-dd", Globalization.CultureInfo.InvariantCulture)}}))
+                If duplicate > 0 Then
+                    MessageBox.Show("Pasien sudah memiliki antrean aktif pada poli dan tanggal tersebut.", "Informasi", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                    Return
+                End If
+                Db.ExecuteNonQuery("UPDATE tb_antrean SET poli_tujuan=@poli, status_antrean=@status WHERE id_antrean=@id;",
+                    New Dictionary(Of String, Object) From {{"@poli", Convert.ToString(cmbPoli.SelectedItem)}, {"@status", newStatus}, {"@id", _selectedId.Value}})
+                RefreshData()
+                SetNewMode()
+                AppEvents.RaiseDataChanged()
+            Catch ex As Exception
+                MessageBox.Show("Data antrean tidak dapat diperbarui.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            End Try
+        End Sub
+
+        Private Sub btnHapus_Click(sender As Object, e As EventArgs) Handles btnHapus.Click
+            If Not _selectedId.HasValue Then Return
+            If Convert.ToInt32(Db.ExecuteScalar("SELECT COUNT(*) FROM tb_kunjungan WHERE id_antrean=@id;", New Dictionary(Of String, Object) From {{"@id", _selectedId.Value}})) > 0 Then
+                MessageBox.Show("Antrean tidak dapat dihapus karena sudah memiliki data kunjungan.", "Informasi", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                Return
+            End If
+            If MessageBox.Show("Hapus antrean yang dipilih?", "Konfirmasi", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) <> DialogResult.Yes Then Return
+            Try
+                Db.ExecuteNonQuery("DELETE FROM tb_antrean WHERE id_antrean=@id;", New Dictionary(Of String, Object) From {{"@id", _selectedId.Value}})
+                RefreshData()
+                SetNewMode()
+                AppEvents.RaiseDataChanged()
+            Catch ex As Exception
+                MessageBox.Show("Antrean tidak dapat dihapus.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            End Try
+        End Sub
+
+        Private Sub btnCetakStruk_Click(sender As Object, e As EventArgs) Handles btnCetakStruk.Click
+            If Not _selectedId.HasValue Then Return
+            dlgSimpanStruk.FileName = "struk_" & lblNoAntrean.Text.Replace("-", "_") & ".pdf"
+            If dlgSimpanStruk.ShowDialog() <> DialogResult.OK Then Return
+            Try
+                Exporter.BuatPdfStrukAntrean(dlgSimpanStruk.FileName, lblNoAntrean.Text, _selectedPatientName, Convert.ToString(cmbPoli.SelectedItem), dtpTglAntrean.Value)
+                MessageBox.Show("Struk berhasil disimpan.", "Informasi", MessageBoxButtons.OK, MessageBoxIcon.Information)
+            Catch ex As Exception
+                MessageBox.Show("Struk antrean tidak dapat dibuat.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            End Try
+        End Sub
+
+        Private Sub dgvAntrean_CellClick(sender As Object, e As DataGridViewCellEventArgs) Handles dgvAntrean.CellClick
+            If e.RowIndex < 0 Then Return
+            Try
+                Dim row As DataGridViewRow = dgvAntrean.Rows(e.RowIndex)
+                _selectedId = Convert.ToInt32(row.Cells(colIdAntrean.Name).Value)
+                _selectedPatientId = Convert.ToInt32(row.Cells(colIdPasien.Name).Value)
+                _selectedPatientName = Convert.ToString(row.Cells(colNamaPasien.Name).Value)
+                _selectedStatus = Convert.ToString(row.Cells(colStatusAntrean.Name).Value)
+                cmbPasien.SelectedValue = _selectedPatientId.Value
+                cmbPoli.SelectedItem = Convert.ToString(row.Cells(colPoli.Name).Value)
+                cmbStatus.SelectedItem = _selectedStatus
+                dtpTglAntrean.MinDate = New Date(1753, 1, 1)
+                dtpTglAntrean.Value = Date.ParseExact(Convert.ToString(row.Cells(colTanggal.Name).Value), "yyyy-MM-dd", Globalization.CultureInfo.InvariantCulture)
+                lblNoAntrean.Text = Convert.ToString(row.Cells(colNoAntrean.Name).Value)
+                btnPanggil.Enabled = _selectedStatus = "Menunggu"
+                btnSelesai.Enabled = _selectedStatus = "Diperiksa"
+                btnBatalAntrean.Enabled = _selectedStatus = "Menunggu" OrElse _selectedStatus = "Diperiksa"
+                btnUbah.Enabled = btnBatalAntrean.Enabled
+                btnHapus.Enabled = True
+                btnCetakStruk.Enabled = True
+            Catch ex As Exception
+                MessageBox.Show("Data antrean yang dipilih tidak dapat dibuka.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            End Try
+        End Sub
+
+        Private Sub txtCariPasien_TextChanged(sender As Object, e As EventArgs) Handles txtCariPasien.TextChanged
+            RefreshPatientList()
+        End Sub
+
+        Private Sub FilterChanged(sender As Object, e As EventArgs) Handles rdoHariIni.CheckedChanged, rdoSemuaTanggal.CheckedChanged, cmbFilterPoli.SelectedIndexChanged, cmbFilterStatus.SelectedIndexChanged
+            If IsHandleCreated Then RefreshData()
+        End Sub
+
+        Private Sub SetNewMode()
+            _selectedId = Nothing
+            _selectedPatientId = Nothing
+            _selectedStatus = String.Empty
+            _selectedPatientName = String.Empty
+            dtpTglAntrean.MinDate = Date.Today
+            dtpTglAntrean.Value = Date.Today
+            lblNoAntrean.Text = "-"
+            btnPanggil.Enabled = False
+            btnSelesai.Enabled = False
+            btnBatalAntrean.Enabled = False
+            btnUbah.Enabled = False
+            btnHapus.Enabled = False
+            btnCetakStruk.Enabled = False
+        End Sub
+
+        Private Sub lblNomor_Click(sender As Object, e As EventArgs) Handles lblNomor.Click
+
+        End Sub
+    End Class
+End Namespace
