@@ -1,0 +1,15 @@
+Kontribusi Kelompok 6 Pemrograman Visual
+
+Gabriel Glenn Peter Pardede (241712041)
+Mengatur tampilan utama aplikasi dan dashboard. Bagian menampilkan jumlah pasien, antrean yang masih aktif, dan antrean yang sudah selesai hari ini, juga mengatur perpindahan menu ke halaman Pasien, Antrean, dan Kunjungan.
+
+Tegar Madya Shafwan (241712002)
+Mengurus koneksi database dan halaman Data Pasien. Di halaman ini pasien bisa ditambah, diubah, dihapus, dan dicari berdasarkan nama atau nomor rekam medis, juga membuat validasi untuk NIK, nomor HP, dan nomor rekam medis agar tidak ada data yang sama.
+
+Adriel Gerald Lumbantobing (241712029)
+Membuat tabel database beserta data awal pasien dan petugas, juga mengerjakan halaman Antrean, mulai dari pengambilan nomor antrean otomatis sesuai poli, perubahan status antrean (menunggu, dipanggil, selesai, dan batal), sampai cetak struk antrean.
+
+William Tanu Wijaya (241712036)
+Mengerjakan halaman Login dan halaman Kunjungan, membuat pencatatan keluhan, diagnosa, tindakan, dan biaya, dilengkapi filter tanggal dan poli, juga mengerjakan ekspor data ke CSV dan cetak laporan kunjungan ke PDF.
+
+Untuk desain tampilan, pengujian aplikasi, dan penyusunan laporan dikerjakan Bersama sama.

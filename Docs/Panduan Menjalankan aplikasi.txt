@@ -1,0 +1,10 @@
+Panduan Menjalankan aplikasi
+
+1. Prasyarat: Visual Studio dengan .NET 10 SDK dan koneksi internet saat build pertama untuk mengunduh paket NuGet (`CsvHelper`, `itext7`, `Microsoft.Data.Sqlite`, `QuestPDF`).
+2. Jalankan:
+   - Buka `Medika.slnx` di Visual Studio 2026 lalu tekan F5 / Run, atau
+   - Jalankan via terminal dari folder root: `dotnet run --project Medika\Medika.vbproj`.
+3. Database (`klinik.db`):
+   - Aplikasi menggunakan SQLite (`klinik.db`) di folder keluaran aplikasi (`Application.StartupPath`, misalnya `Medika\bin\Debug\net10.0-windows\`).
+   - Jika belum ada, aplikasi otomatis membuat `klinik.db`, seluruh tabel, akun awal (admin / admin123), dan 5 data pasien contoh.
+   - Jika Anda ingin memakai file `klinik.db` yang disertakan terpisah, salin file tersebut ke folder keluaran aplikasi sebelum menjalankan program.
