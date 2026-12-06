@@ -8,6 +8,45 @@ Namespace Forms
 
         Public Sub New()
             InitializeComponent()
+            ApplyTheme()
+        End Sub
+
+        Private Sub ApplyTheme()
+            BackColor = Theme.WarnaLatar
+            pnlKanan.BackColor = Theme.WarnaLatar
+            pnlSpacerGrid.BackColor = Theme.WarnaLatar
+
+            Theme.StyleCard(pnlEditor)
+            Theme.StyleCard(pnlGridAtas)
+            Theme.StyleCard(pnlGridPasien)
+            Theme.StyleGrid(dgvPasien)
+
+            For Each lbl As Label In New Label() {lblNoRm, lblNik, lblNama, lblTglLahir, lblAlamat, lblNoHp, lblCari, lblFilterJk}
+                lbl.Font = Theme.FontBiasaBold
+                lbl.ForeColor = Theme.WarnaTeks
+            Next
+            grpJenisKelamin.Font = Theme.FontBiasaBold
+            grpJenisKelamin.ForeColor = Theme.WarnaTeks
+            rdoLaki.Font = Theme.FontBiasa
+            rdoLaki.ForeColor = Theme.WarnaTeks
+            rdoPerempuan.Font = Theme.FontBiasa
+            rdoPerempuan.ForeColor = Theme.WarnaTeks
+
+            Theme.StylePrimaryButton(btnSimpan)
+            btnSimpan.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Tambah, Color.White, 16)
+            btnSimpan.ImageOffset = New Point(-4, 0)
+
+            Theme.StyleSecondaryButton(btnUbah)
+            btnUbah.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Edit, Theme.WarnaUtama, 16)
+            btnUbah.ImageOffset = New Point(-4, 0)
+
+            Theme.StyleDangerButton(btnHapus)
+            btnHapus.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Hapus, Color.White, 16)
+            btnHapus.ImageOffset = New Point(-4, 0)
+
+            Theme.StyleSecondaryButton(btnBersihkan)
+            Theme.StyleSecondaryButton(btnGenerateRm)
+            btnGenerateRm.Height = 30
         End Sub
 
         Private Sub FrmPasien_Load(sender As Object, e As EventArgs) Handles MyBase.Load

@@ -1,4 +1,5 @@
 Imports Microsoft.Data.Sqlite
+Imports System.Data
 
 Namespace Data
     Public Module DbInit
@@ -10,40 +11,129 @@ Namespace Data
                 "CREATE TABLE IF NOT EXISTS tb_petugas (id_petugas INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL, nama_lengkap TEXT NOT NULL);" &
                 "CREATE INDEX IF NOT EXISTS idx_antrean_tgl ON tb_antrean(tgl_antrean, poli_tujuan);" &
                 "CREATE INDEX IF NOT EXISTS idx_kunjungan_tgl ON tb_kunjungan(tgl_kunjungan);" &
-                "CREATE INDEX IF NOT EXISTS idx_pasien_nama ON tb_pasien(nama_pasien);"
+                "CREATE INDEX IF NOT EXISTS idx_pasien_nama ON tb_pasien(nama_pasien);" &
+                "CREATE TABLE IF NOT EXISTS tb_dokter (id_dokter INTEGER PRIMARY KEY AUTOINCREMENT, nama_dokter TEXT NOT NULL, poli TEXT NOT NULL, jadwal_hari TEXT, jam_mulai TEXT, jam_selesai TEXT, aktif INTEGER NOT NULL DEFAULT 1);" &
+                "CREATE TABLE IF NOT EXISTS tb_obat (id_obat INTEGER PRIMARY KEY AUTOINCREMENT, kode_obat TEXT NOT NULL UNIQUE, nama_obat TEXT NOT NULL, satuan TEXT NOT NULL, stok INTEGER NOT NULL DEFAULT 0 CHECK (stok >= 0), harga REAL NOT NULL DEFAULT 0 CHECK (harga >= 0), stok_minimum INTEGER NOT NULL DEFAULT 0, tgl_kedaluwarsa TEXT);" &
+                "CREATE TABLE IF NOT EXISTS tb_resep (id_resep INTEGER PRIMARY KEY AUTOINCREMENT, id_kunjungan INTEGER NOT NULL UNIQUE REFERENCES tb_kunjungan(id_kunjungan) ON DELETE RESTRICT, tgl_resep TEXT NOT NULL, status_resep TEXT NOT NULL DEFAULT 'Menunggu' CHECK (status_resep IN ('Menunggu','Disiapkan','Selesai','Batal')), total_harga REAL NOT NULL DEFAULT 0 CHECK (total_harga >= 0));" &
+                "CREATE TABLE IF NOT EXISTS tb_resep_detail (id_detail INTEGER PRIMARY KEY AUTOINCREMENT, id_resep INTEGER NOT NULL REFERENCES tb_resep(id_resep) ON DELETE CASCADE, id_obat INTEGER NOT NULL REFERENCES tb_obat(id_obat) ON DELETE RESTRICT, jumlah INTEGER NOT NULL CHECK (jumlah > 0), harga_satuan REAL NOT NULL CHECK (harga_satuan >= 0), subtotal REAL NOT NULL CHECK (subtotal >= 0));" &
+                "CREATE TABLE IF NOT EXISTS tb_stok_log (id_log INTEGER PRIMARY KEY AUTOINCREMENT, id_obat INTEGER NOT NULL REFERENCES tb_obat(id_obat) ON DELETE RESTRICT, perubahan INTEGER NOT NULL, stok_akhir INTEGER NOT NULL, keterangan TEXT, tanggal TEXT NOT NULL);" &
+                "CREATE INDEX IF NOT EXISTS idx_resep_status ON tb_resep(status_resep, tgl_resep);" &
+                "CREATE INDEX IF NOT EXISTS idx_detail_resep ON tb_resep_detail(id_resep);"
 
             Using connection As SqliteConnection = Db.GetConnection(), command As SqliteCommand = connection.CreateCommand()
                 command.CommandText = schema
                 command.ExecuteNonQuery()
+                EnsureAntreanDokterColumn(connection)
             End Using
 
-            Dim staffCount As Integer = Convert.ToInt32(Db.ExecuteScalar("SELECT COUNT(*) FROM tb_petugas;"))
-            If staffCount = 0 Then
-                Db.ExecuteNonQuery("INSERT INTO tb_petugas (username, password_hash, nama_lengkap) VALUES (@username, @hash, @nama);",
-                    New Dictionary(Of String, Object) From {
-                        {"@username", "admin"},
-                        {"@hash", Helpers.Security.HashPassword("admin123")},
-                        {"@nama", "Administrator Klinik"}
-                    })
-            End If
+            SeedPetugas()
+            SeedPasien()
+            SeedDokter()
+            SeedObat()
+        End Sub
 
-            Dim patientCount As Integer = Convert.ToInt32(Db.ExecuteScalar("SELECT COUNT(*) FROM tb_pasien;"))
-            If patientCount = 0 Then
-                Dim samples As Object(,) = {
-                    {"RM-2026-0001", "3201010101010001", "Siti Aminah", "1985-04-12", "Perempuan", "Jl. Melati No. 1", "081234567801"},
-                    {"RM-2026-0002", "3201010101010002", "Budi Santoso", "1979-08-25", "Laki-laki", "Jl. Mawar No. 2", "081234567802"},
-                    {"RM-2026-0003", "3201010101010003", "Dewi Lestari", "1992-11-03", "Perempuan", "Jl. Kenanga No. 3", "081234567803"},
-                    {"RM-2026-0004", "3201010101010004", "Agus Setiawan", "2000-02-17", "Laki-laki", "Jl. Anggrek No. 4", "081234567804"},
-                    {"RM-2026-0005", "3201010101010005", "Rina Puspita", "1998-06-30", "Perempuan", "Jl. Dahlia No. 5", "081234567805"}
-                }
-                For index As Integer = 0 To samples.GetLength(0) - 1
-                    Db.ExecuteNonQuery("INSERT INTO tb_pasien (no_rm, nik, nama_pasien, tgl_lahir, jenis_kelamin, alamat, no_hp) VALUES (@rm, @nik, @nama, @lahir, @jk, @alamat, @hp);",
-                        New Dictionary(Of String, Object) From {
-                            {"@rm", samples(index, 0)}, {"@nik", samples(index, 1)}, {"@nama", samples(index, 2)},
-                            {"@lahir", samples(index, 3)}, {"@jk", samples(index, 4)}, {"@alamat", samples(index, 5)}, {"@hp", samples(index, 6)}
-                        })
-                Next
+        Private Sub EnsureAntreanDokterColumn(connection As SqliteConnection)
+            Dim hasColumn As Boolean = False
+            Using command As SqliteCommand = connection.CreateCommand()
+                command.CommandText = "PRAGMA table_info(tb_antrean);"
+                Using reader As SqliteDataReader = command.ExecuteReader()
+                    Dim nameIndex As Integer = reader.GetOrdinal("name")
+                    While reader.Read()
+                        If String.Equals(reader.GetString(nameIndex), "id_dokter", StringComparison.OrdinalIgnoreCase) Then
+                            hasColumn = True
+                            Exit While
+                        End If
+                    End While
+                End Using
+            End Using
+
+            If Not hasColumn Then
+                Using alterCommand As SqliteCommand = connection.CreateCommand()
+                    alterCommand.CommandText = "ALTER TABLE tb_antrean ADD COLUMN id_dokter INTEGER REFERENCES tb_dokter(id_dokter);"
+                    alterCommand.ExecuteNonQuery()
+                End Using
             End If
+        End Sub
+
+        Private Sub SeedPetugas()
+            Dim staffCount As Integer = Convert.ToInt32(Db.ExecuteScalar("SELECT COUNT(*) FROM tb_petugas;"))
+            If staffCount > 0 Then Return
+
+            Db.ExecuteNonQuery("INSERT INTO tb_petugas (username, password_hash, nama_lengkap) VALUES (@username, @hash, @nama);",
+                New Dictionary(Of String, Object) From {
+                    {"@username", "admin"},
+                    {"@hash", Helpers.Security.HashPassword("admin123")},
+                    {"@nama", "Administrator Klinik"}
+                })
+        End Sub
+
+        Private Sub SeedPasien()
+            Dim patientCount As Integer = Convert.ToInt32(Db.ExecuteScalar("SELECT COUNT(*) FROM tb_pasien;"))
+            If patientCount > 0 Then Return
+
+            Dim samples As Object(,) = {
+                {"RM-2026-0001", "3201010101010001", "Siti Aminah", "1985-04-12", "Perempuan", "Jl. Melati No. 1", "081234567801"},
+                {"RM-2026-0002", "3201010101010002", "Budi Santoso", "1979-08-25", "Laki-laki", "Jl. Mawar No. 2", "081234567802"},
+                {"RM-2026-0003", "3201010101010003", "Dewi Lestari", "1992-11-03", "Perempuan", "Jl. Kenanga No. 3", "081234567803"},
+                {"RM-2026-0004", "3201010101010004", "Agus Setiawan", "2000-02-17", "Laki-laki", "Jl. Anggrek No. 4", "081234567804"},
+                {"RM-2026-0005", "3201010101010005", "Rina Puspita", "1998-06-30", "Perempuan", "Jl. Dahlia No. 5", "081234567805"}
+            }
+            For index As Integer = 0 To samples.GetLength(0) - 1
+                Db.ExecuteNonQuery("INSERT INTO tb_pasien (no_rm, nik, nama_pasien, tgl_lahir, jenis_kelamin, alamat, no_hp) VALUES (@rm, @nik, @nama, @lahir, @jk, @alamat, @hp);",
+                    New Dictionary(Of String, Object) From {
+                        {"@rm", samples(index, 0)}, {"@nik", samples(index, 1)}, {"@nama", samples(index, 2)},
+                        {"@lahir", samples(index, 3)}, {"@jk", samples(index, 4)}, {"@alamat", samples(index, 5)}, {"@hp", samples(index, 6)}
+                    })
+            Next
+        End Sub
+
+        Private Sub SeedDokter()
+            Dim dokterCount As Integer = Convert.ToInt32(Db.ExecuteScalar("SELECT COUNT(*) FROM tb_dokter;"))
+            If dokterCount > 0 Then Return
+
+            Dim doctors As Object(,) = {
+                {"dr. Sarah Wijaya", Helpers.PoliHelper.Umum, "Senin-Jumat", "08:00", "14:00", 1},
+                {"drg. Kevin Hartono", Helpers.PoliHelper.Gigi, "Senin-Kamis", "09:00", "15:00", 1},
+                {"dr. Maya Putri, Sp.A", Helpers.PoliHelper.Anak, "Senin-Jumat", "08:00", "12:00", 1},
+                {"dr. Rina Anggraini, Sp.OG", Helpers.PoliHelper.KIA, "Selasa-Sabtu", "09:00", "14:00", 1},
+                {"dr. Budi Prasetyo, Sp.PD", Helpers.PoliHelper.PenyakitDalam, "Senin-Jumat", "13:00", "17:00", 1},
+                {"dr. Dewi Sartika, Sp.M", Helpers.PoliHelper.Mata, "Rabu-Jumat", "10:00", "15:00", 1}
+            }
+            For index As Integer = 0 To doctors.GetLength(0) - 1
+                Db.ExecuteNonQuery("INSERT INTO tb_dokter (nama_dokter, poli, jadwal_hari, jam_mulai, jam_selesai, aktif) VALUES (@nama, @poli, @hari, @mulai, @selesai, @aktif);",
+                    New Dictionary(Of String, Object) From {
+                        {"@nama", doctors(index, 0)}, {"@poli", doctors(index, 1)}, {"@hari", doctors(index, 2)},
+                        {"@mulai", doctors(index, 3)}, {"@selesai", doctors(index, 4)}, {"@aktif", doctors(index, 5)}
+                    })
+            Next
+        End Sub
+
+        Private Sub SeedObat()
+            Dim obatCount As Integer = Convert.ToInt32(Db.ExecuteScalar("SELECT COUNT(*) FROM tb_obat;"))
+            If obatCount > 0 Then Return
+
+            Dim medicines As Object(,) = {
+                {"OBT-001", "Paracetamol 500 mg", "Tablet", 200, 500.0R, 50, "2027-06-30"},
+                {"OBT-002", "Amoxicillin 500 mg", "Kapsul", 150, 1000.0R, 40, "2027-03-31"},
+                {"OBT-003", "Cetirizine 10 mg", "Tablet", 120, 500.0R, 30, "2027-09-30"},
+                {"OBT-004", "Omeprazole 20 mg", "Kapsul", 90, 1500.0R, 25, "2027-01-31"},
+                {"OBT-005", "Amlodipine 5 mg", "Tablet", 110, 700.0R, 30, "2027-08-31"},
+                {"OBT-006", "Metformin 500 mg", "Tablet", 130, 600.0R, 30, "2027-05-31"},
+                {"OBT-007", "Ibuprofen 400 mg", "Tablet", 100, 800.0R, 25, "2027-02-28"},
+                {"OBT-008", "Vitamin C 500 mg", "Tablet", 160, 1000.0R, 40, "2027-10-31"},
+                {"OBT-009", "Antasida", "Tablet", 140, 500.0R, 35, "2027-04-30"},
+                {"OBT-010", "Salbutamol Inhaler", "Pcs", 25, 45000.0R, 8, "2027-07-31"},
+                {"OBT-011", "Povidone Iodine 60 ml", "Botol", 40, 18000.0R, 10, "2027-11-30"},
+                {"OBT-012", "Oralit", "Sachet", 180, 1500.0R, 50, "2027-12-31"}
+            }
+            For index As Integer = 0 To medicines.GetLength(0) - 1
+                Db.ExecuteNonQuery("INSERT INTO tb_obat (kode_obat, nama_obat, satuan, stok, harga, stok_minimum, tgl_kedaluwarsa) VALUES (@kode, @nama, @satuan, @stok, @harga, @min, @exp);",
+                    New Dictionary(Of String, Object) From {
+                        {"@kode", medicines(index, 0)}, {"@nama", medicines(index, 1)}, {"@satuan", medicines(index, 2)},
+                        {"@stok", medicines(index, 3)}, {"@harga", medicines(index, 4)}, {"@min", medicines(index, 5)},
+                        {"@exp", medicines(index, 6)}
+                    })
+            Next
         End Sub
     End Module
 End Namespace

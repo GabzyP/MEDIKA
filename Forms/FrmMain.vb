@@ -1,3 +1,4 @@
+Imports Guna.UI2.WinForms
 Imports KlinikRawatJalan.Data
 Imports KlinikRawatJalan.Helpers
 Imports KlinikRawatJalan.Models
@@ -7,9 +8,120 @@ Namespace Forms
         Private _frmPasien As FrmPasien
         Private _frmAntrean As FrmAntrean
         Private _frmKunjungan As FrmKunjungan
+        Private _frmDokter As FrmDokter
+        Private _frmObat As FrmObat
+        Private _frmApotek As FrmApotek
 
         Public Sub New()
             InitializeComponent()
+            ApplyTheme()
+        End Sub
+
+        Private Sub ApplyTheme()
+            Dim appIcon As Icon = IconHelper.GetAppIcon()
+            If appIcon IsNot Nothing Then Icon = appIcon
+            BackColor = Theme.WarnaLatar
+            pnlContent.BackColor = Theme.WarnaLatar
+            pnlDashboard.BackColor = Theme.WarnaLatar
+
+            pnlSidebar.BackColor = Theme.WarnaUtama
+            picLogo.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Hospital, Theme.WarnaAksenHijau, 26)
+            lblAppName.Font = Theme.FontJudul
+            lblAppName.ForeColor = Color.White
+
+            btnDashboard.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Dashboard, Color.White, 18)
+            btnPasien.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Pasien, Color.White, 18)
+            btnAntrean.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Antrean, Color.White, 18)
+            btnKunjungan.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Kunjungan, Color.White, 18)
+            btnDokter.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Dokter, Color.White, 18)
+            btnObat.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Obat, Color.White, 18)
+            btnApotek.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Apotek, Color.White, 18)
+
+            Theme.StyleDangerButton(btnLogout)
+            btnLogout.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Logout, Color.White, 18)
+            btnLogout.ImageAlign = HorizontalAlignment.Left
+            btnLogout.ImageSize = New Size(18, 18)
+            btnLogout.ImageOffset = New Point(6, 0)
+            btnLogout.TextAlign = HorizontalAlignment.Left
+            btnLogout.TextOffset = New Point(10, 0)
+
+            pnlHeader.BackColor = Theme.WarnaPermukaan
+            lblJudulHalaman.Font = Theme.FontJudul
+            lblJudulHalaman.ForeColor = Theme.WarnaUtama
+            lblPetugas.Font = Theme.FontBiasaBold
+            lblPetugas.ForeColor = Theme.WarnaTeks
+            lblTanggal.Font = Theme.FontKecil
+            lblTanggal.ForeColor = Theme.WarnaTeksRedup
+
+            Theme.StyleCard(pnlKartuPasien)
+            pnlKartuPasien.AccentColor = Theme.WarnaAksenBiru
+            picKartuPasien.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Pasien, Theme.WarnaAksenBiru, 28)
+            lblKartuPasien.Font = Theme.FontKecil
+            lblKartuPasien.ForeColor = Theme.WarnaTeksRedup
+            lblTotalPasien.Font = Theme.FontAngkaKpi
+            lblTotalPasien.ForeColor = Theme.WarnaTeks
+
+            Theme.StyleCard(pnlKartuAktif)
+            pnlKartuAktif.AccentColor = Theme.WarnaPeringatan
+            picKartuAktif.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Antrean, Theme.WarnaPeringatan, 28)
+            lblKartuAktif.Font = Theme.FontKecil
+            lblKartuAktif.ForeColor = Theme.WarnaTeksRedup
+            lblAntreanAktif.Font = Theme.FontAngkaKpi
+            lblAntreanAktif.ForeColor = Theme.WarnaTeks
+
+            Theme.StyleCard(pnlKartuSelesai)
+            pnlKartuSelesai.AccentColor = Theme.WarnaHijauAksi
+            picKartuSelesai.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Kunjungan, Theme.WarnaHijauAksi, 28)
+            lblKartuSelesai.Font = Theme.FontKecil
+            lblKartuSelesai.ForeColor = Theme.WarnaTeksRedup
+            lblKunjunganSelesai.Font = Theme.FontAngkaKpi
+            lblKunjunganSelesai.ForeColor = Theme.WarnaTeks
+
+            Theme.StyleCard(pnlKartuResep)
+            pnlKartuResep.AccentColor = Theme.WarnaAksenBiru
+            picKartuResep.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Apotek, Theme.WarnaAksenBiru, 28)
+            lblKartuResep.Font = Theme.FontKecil
+            lblKartuResep.ForeColor = Theme.WarnaTeksRedup
+            lblResepMenunggu.Font = Theme.FontAngkaKpi
+            lblResepMenunggu.ForeColor = Theme.WarnaTeks
+
+            Theme.StyleCard(pnlKartuStok)
+            pnlKartuStok.AccentColor = Theme.WarnaBahaya
+            picKartuStok.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Obat, Theme.WarnaBahaya, 28)
+            lblKartuStok.Font = Theme.FontKecil
+            lblKartuStok.ForeColor = Theme.WarnaTeksRedup
+            lblStokMenipis.Font = Theme.FontAngkaKpi
+            lblStokMenipis.ForeColor = Theme.WarnaTeks
+
+            Theme.StyleCard(pnlKartuPendapatan)
+            pnlKartuPendapatan.AccentColor = Theme.WarnaHijauAksi
+            picKartuPendapatan.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Hospital, Theme.WarnaHijauAksi, 28)
+            lblKartuPendapatan.Font = Theme.FontKecil
+            lblKartuPendapatan.ForeColor = Theme.WarnaTeksRedup
+            lblPendapatanHariIni.Font = New Font(Theme.FontAngkaKpi.FontFamily, 18.0F, FontStyle.Bold)
+            lblPendapatanHariIni.ForeColor = Theme.WarnaTeks
+
+            Theme.StyleCard(pnlGrafik)
+
+            lblJudulAntrean.Font = Theme.FontSubJudul
+            lblJudulAntrean.ForeColor = Theme.WarnaUtama
+            Theme.StyleCard(pnlGridAntrean)
+            Theme.StyleGrid(dgvAntreanAktif)
+
+            SetActiveMenu(btnDashboard)
+        End Sub
+
+        Private Sub SetActiveMenu(activeBtn As Guna2Button)
+            Dim menuButtons As Guna2Button() = {btnDashboard, btnPasien, btnAntrean, btnKunjungan, btnDokter, btnObat, btnApotek}
+            For Each btn As Guna2Button In menuButtons
+                Theme.StyleSidebarButton(btn, btn Is activeBtn)
+            Next
+        End Sub
+
+        Private Sub pnlHeader_Paint(sender As Object, e As PaintEventArgs) Handles pnlHeader.Paint
+            Using pen As New Pen(Theme.WarnaGaris, 1)
+                e.Graphics.DrawLine(pen, 0, pnlHeader.Height - 1, pnlHeader.Width, pnlHeader.Height - 1)
+            End Using
         End Sub
 
         Private Sub FrmMain_Load(sender As Object, e As EventArgs) Handles MyBase.Load
@@ -33,20 +145,44 @@ Namespace Forms
 
         Private Sub btnPasien_Click(sender As Object, e As EventArgs) Handles btnPasien.Click
             If _frmPasien Is Nothing OrElse _frmPasien.IsDisposed Then _frmPasien = New FrmPasien()
+            SetActiveMenu(btnPasien)
             OpenChild(_frmPasien, "Data Pasien")
             _frmPasien.RefreshData()
         End Sub
 
         Private Sub btnAntrean_Click(sender As Object, e As EventArgs) Handles btnAntrean.Click
             If _frmAntrean Is Nothing OrElse _frmAntrean.IsDisposed Then _frmAntrean = New FrmAntrean()
+            SetActiveMenu(btnAntrean)
             OpenChild(_frmAntrean, "Antrean Pasien")
             _frmAntrean.RefreshData()
         End Sub
 
         Private Sub btnKunjungan_Click(sender As Object, e As EventArgs) Handles btnKunjungan.Click
             If _frmKunjungan Is Nothing OrElse _frmKunjungan.IsDisposed Then _frmKunjungan = New FrmKunjungan()
+            SetActiveMenu(btnKunjungan)
             OpenChild(_frmKunjungan, "Data Kunjungan")
             _frmKunjungan.RefreshData()
+        End Sub
+
+        Private Sub btnDokter_Click(sender As Object, e As EventArgs) Handles btnDokter.Click
+            If _frmDokter Is Nothing OrElse _frmDokter.IsDisposed Then _frmDokter = New FrmDokter()
+            SetActiveMenu(btnDokter)
+            OpenChild(_frmDokter, "Data Dokter")
+            _frmDokter.RefreshData()
+        End Sub
+
+        Private Sub btnObat_Click(sender As Object, e As EventArgs) Handles btnObat.Click
+            If _frmObat Is Nothing OrElse _frmObat.IsDisposed Then _frmObat = New FrmObat()
+            SetActiveMenu(btnObat)
+            OpenChild(_frmObat, "Data Obat")
+            _frmObat.RefreshData()
+        End Sub
+
+        Private Sub btnApotek_Click(sender As Object, e As EventArgs) Handles btnApotek.Click
+            If _frmApotek Is Nothing OrElse _frmApotek.IsDisposed Then _frmApotek = New FrmApotek()
+            SetActiveMenu(btnApotek)
+            OpenChild(_frmApotek, "Apotek")
+            _frmApotek.RefreshData()
         End Sub
 
         Private Sub OpenChild(child As Form, title As String)
@@ -63,6 +199,7 @@ Namespace Forms
             child.Visible = True
             child.BringToFront()
             lblJudulHalaman.Text = title
+            Text = $"Medika — {title}"
         End Sub
 
         Private Sub ShowDashboard()
@@ -71,7 +208,9 @@ Namespace Forms
             Next
             pnlDashboard.Visible = True
             pnlDashboard.BringToFront()
+            SetActiveMenu(btnDashboard)
             lblJudulHalaman.Text = "Dashboard"
+            Text = "Medika — Dashboard"
             RefreshDashboard()
         End Sub
 
@@ -83,6 +222,35 @@ Namespace Forms
                     New Dictionary(Of String, Object) From {{"@tanggal", today}}))
                 lblKunjunganSelesai.Text = Convert.ToString(Db.ExecuteScalar("SELECT COUNT(*) FROM tb_antrean WHERE tgl_antrean = @tanggal AND status_antrean = 'Selesai';",
                     New Dictionary(Of String, Object) From {{"@tanggal", today}}))
+                lblResepMenunggu.Text = Convert.ToString(Db.ExecuteScalar("SELECT COUNT(*) FROM tb_resep WHERE tgl_resep = @tanggal AND status_resep = 'Menunggu';",
+                    New Dictionary(Of String, Object) From {{"@tanggal", today}}))
+                lblStokMenipis.Text = Convert.ToString(Db.ExecuteScalar("SELECT COUNT(*) FROM tb_obat WHERE stok <= stok_minimum;"))
+
+                Dim idCulture As Globalization.CultureInfo = Globalization.CultureInfo.GetCultureInfo("id-ID")
+                Dim biayaJasa As Decimal = Convert.ToDecimal(Db.ExecuteScalar("SELECT COALESCE(SUM(biaya), 0) FROM tb_kunjungan WHERE tgl_kunjungan = @tanggal;",
+                    New Dictionary(Of String, Object) From {{"@tanggal", today}}), Globalization.CultureInfo.InvariantCulture)
+                Dim biayaObat As Decimal = Convert.ToDecimal(Db.ExecuteScalar("SELECT COALESCE(SUM(total_harga), 0) FROM tb_resep WHERE tgl_resep = @tanggal AND status_resep = 'Selesai';",
+                    New Dictionary(Of String, Object) From {{"@tanggal", today}}), Globalization.CultureInfo.InvariantCulture)
+                lblPendapatanHariIni.Text = (biayaJasa + biayaObat).ToString("C0", idCulture)
+
+                Dim startDate As Date = Date.Today.AddDays(-6)
+                Dim chartRows As DataTable = Db.GetTable("SELECT tgl_kunjungan, COUNT(*) AS jumlah FROM tb_kunjungan WHERE tgl_kunjungan BETWEEN @dari AND @sampai GROUP BY tgl_kunjungan;",
+                    New Dictionary(Of String, Object) From {
+                        {"@dari", startDate.ToString("yyyy-MM-dd", Globalization.CultureInfo.InvariantCulture)},
+                        {"@sampai", today}
+                    })
+                Dim countsByDate As New Dictionary(Of String, Integer)()
+                For Each r As DataRow In chartRows.Rows
+                    countsByDate(Convert.ToString(r("tgl_kunjungan"))) = Convert.ToInt32(r("jumlah"))
+                Next
+                Dim series As New List(Of KeyValuePair(Of String, Integer))()
+                For offset As Integer = 0 To 6
+                    Dim d As Date = startDate.AddDays(offset)
+                    Dim iso As String = d.ToString("yyyy-MM-dd", Globalization.CultureInfo.InvariantCulture)
+                    Dim count As Integer = If(countsByDate.ContainsKey(iso), countsByDate(iso), 0)
+                    series.Add(New KeyValuePair(Of String, Integer)(d.ToString("dd/MM", idCulture), count))
+                Next
+                grafikKunjungan.SetData(series)
                 dgvAntreanAktif.DataSource = Db.GetTable("SELECT a.no_antrean, p.nama_pasien, a.poli_tujuan, a.status_antrean FROM tb_antrean a INNER JOIN tb_pasien p ON p.id_pasien = a.id_pasien WHERE a.tgl_antrean = @tanggal AND a.status_antrean IN ('Menunggu','Diperiksa') ORDER BY a.poli_tujuan, a.no_antrean;",
                     New Dictionary(Of String, Object) From {{"@tanggal", today}})
             Catch ex As Exception
@@ -92,6 +260,10 @@ Namespace Forms
 
         Private Sub AppEvents_DataChanged()
             If pnlDashboard.Visible Then RefreshDashboard()
+        End Sub
+
+        Private Sub dgvAntreanAktif_CellFormatting(sender As Object, e As DataGridViewCellFormattingEventArgs) Handles dgvAntreanAktif.CellFormatting
+            Theme.FormatStatusCell(dgvAntreanAktif, colStatus.Name, e)
         End Sub
 
         Private Sub btnLogout_Click(sender As Object, e As EventArgs) Handles btnLogout.Click

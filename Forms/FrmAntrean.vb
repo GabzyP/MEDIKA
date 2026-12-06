@@ -12,6 +12,52 @@ Namespace Forms
 
         Public Sub New()
             InitializeComponent()
+            ApplyTheme()
+        End Sub
+
+        Private Sub ApplyTheme()
+            BackColor = Theme.WarnaLatar
+            pnlKanan.BackColor = Theme.WarnaLatar
+            pnlSpacerGrid.BackColor = Theme.WarnaLatar
+
+            Theme.StyleCard(pnlEditor)
+            Theme.StyleCard(pnlFilter)
+            Theme.StyleCard(pnlGridAntrean)
+            Theme.StyleGrid(dgvAntrean)
+
+            For Each lbl As Label In New Label() {lblCariPasien, lblPasien, lblTglAntrean, lblPoli, lblDokter, lblStatus, lblNomor, lblFilterPoli, lblFilterStatus}
+                lbl.Font = Theme.FontBiasaBold
+                lbl.ForeColor = Theme.WarnaTeks
+            Next
+            lblNoAntrean.Font = Theme.FontJudul
+            lblNoAntrean.ForeColor = Theme.WarnaUtama
+
+            grpRentang.Font = Theme.FontBiasaBold
+            grpRentang.ForeColor = Theme.WarnaTeks
+            rdoHariIni.Font = Theme.FontBiasa
+            rdoHariIni.ForeColor = Theme.WarnaTeks
+            rdoSemuaTanggal.Font = Theme.FontBiasa
+            rdoSemuaTanggal.ForeColor = Theme.WarnaTeks
+
+            Theme.StylePrimaryButton(btnAmbilAntrean)
+            btnAmbilAntrean.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Tambah, Color.White, 16)
+            btnAmbilAntrean.ImageOffset = New Point(-4, 0)
+
+            Theme.StyleAccentButton(btnPanggil)
+            Theme.StyleSuccessButton(btnSelesai)
+            Theme.StyleDangerButton(btnBatalAntrean)
+
+            Theme.StyleSecondaryButton(btnUbah)
+            btnUbah.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Edit, Theme.WarnaUtama, 16)
+            btnUbah.ImageOffset = New Point(-4, 0)
+
+            Theme.StyleDangerButton(btnHapus)
+            btnHapus.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Hapus, Color.White, 16)
+            btnHapus.ImageOffset = New Point(-4, 0)
+
+            Theme.StyleSecondaryButton(btnCetakStruk)
+            btnCetakStruk.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Cetak, Theme.WarnaUtama, 16)
+            btnCetakStruk.ImageOffset = New Point(-4, 0)
         End Sub
 
         Private Sub FrmAntrean_Load(sender As Object, e As EventArgs) Handles MyBase.Load
@@ -20,13 +66,14 @@ Namespace Forms
             cmbFilterPoli.SelectedIndex = 0
             cmbFilterStatus.SelectedIndex = 0
             RefreshPatientList()
+            RefreshDoctorList()
             RefreshData()
             SetNewMode()
         End Sub
 
         Public Sub RefreshData()
             Try
-                Dim sql As String = "SELECT a.id_antrean, a.id_pasien, a.no_antrean, p.no_rm, p.nama_pasien, a.poli_tujuan, a.tgl_antrean, a.status_antrean FROM tb_antrean a INNER JOIN tb_pasien p ON p.id_pasien=a.id_pasien WHERE 1=1"
+                Dim sql As String = "SELECT a.id_antrean, a.id_pasien, COALESCE(a.id_dokter, 0) AS id_dokter, a.no_antrean, p.no_rm, p.nama_pasien, a.poli_tujuan, COALESCE(d.nama_dokter, '-') AS nama_dokter, a.tgl_antrean, a.status_antrean FROM tb_antrean a INNER JOIN tb_pasien p ON p.id_pasien=a.id_pasien LEFT JOIN tb_dokter d ON d.id_dokter=a.id_dokter WHERE 1=1"
                 Dim parameters As New Dictionary(Of String, Object)()
                 If rdoHariIni.Checked Then
                     sql &= " AND a.tgl_antrean=@tanggal"
@@ -60,6 +107,35 @@ Namespace Forms
             End Try
         End Sub
 
+        Private Sub RefreshDoctorList()
+            Try
+                Dim list As New DataTable()
+                list.Columns.Add("id_dokter", GetType(Integer))
+                list.Columns.Add("nama_dokter", GetType(String))
+                list.Rows.Add(0, "Dokter mana saja")
+
+                If cmbPoli.SelectedIndex >= 0 Then
+                    Dim poli As String = Convert.ToString(cmbPoli.SelectedItem)
+                    Dim doctors As DataTable = Db.GetTable("SELECT id_dokter, nama_dokter FROM tb_dokter WHERE aktif = 1 AND poli = @poli ORDER BY nama_dokter;",
+                        New Dictionary(Of String, Object) From {{"@poli", poli}})
+                    For Each row As DataRow In doctors.Rows
+                        list.Rows.Add(Convert.ToInt32(row("id_dokter")), Convert.ToString(row("nama_dokter")))
+                    Next
+                End If
+
+                cmbDokter.DataSource = list
+                cmbDokter.DisplayMember = "nama_dokter"
+                cmbDokter.ValueMember = "id_dokter"
+                cmbDokter.SelectedIndex = 0
+            Catch ex As Exception
+                MessageBox.Show("Daftar dokter tidak dapat dimuat.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            End Try
+        End Sub
+
+        Private Sub cmbPoli_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cmbPoli.SelectedIndexChanged
+            If IsHandleCreated Then RefreshDoctorList()
+        End Sub
+
         Private Sub btnAmbilAntrean_Click(sender As Object, e As EventArgs) Handles btnAmbilAntrean.Click
             If cmbPasien.SelectedValue Is Nothing OrElse cmbPoli.SelectedIndex < 0 Then
                 MessageBox.Show("Pilih pasien dan poli terlebih dahulu.", "Validasi", MessageBoxButtons.OK, MessageBoxIcon.Warning)
@@ -87,8 +163,9 @@ Namespace Forms
                         New Dictionary(Of String, Object) From {{"@tanggal", tanggal}, {"@poli", poli}}, transaction)
                     Dim nextNumber As Integer = If(maxNumber Is Nothing OrElse maxNumber Is DBNull.Value, 1, Convert.ToInt32(maxNumber) + 1)
                     Dim ticket As String = $"{code}-{nextNumber:000}"
-                    Db.ExecuteNonQuery("INSERT INTO tb_antrean (id_pasien, no_antrean, tgl_antrean, poli_tujuan, status_antrean) VALUES (@pasien,@nomor,@tanggal,@poli,'Menunggu');",
-                        New Dictionary(Of String, Object) From {{"@pasien", patientId}, {"@nomor", ticket}, {"@tanggal", tanggal}, {"@poli", poli}}, transaction)
+                    Dim dokterId As Object = If(cmbDokter.SelectedValue IsNot Nothing AndAlso Convert.ToInt32(cmbDokter.SelectedValue) > 0, CObj(Convert.ToInt32(cmbDokter.SelectedValue)), DBNull.Value)
+                    Db.ExecuteNonQuery("INSERT INTO tb_antrean (id_pasien, id_dokter, no_antrean, tgl_antrean, poli_tujuan, status_antrean) VALUES (@pasien,@dokter,@nomor,@tanggal,@poli,'Menunggu');",
+                        New Dictionary(Of String, Object) From {{"@pasien", patientId}, {"@dokter", dokterId}, {"@nomor", ticket}, {"@tanggal", tanggal}, {"@poli", poli}}, transaction)
                     transaction.Commit()
                     lblNoAntrean.Text = ticket
                 End Using
@@ -155,8 +232,9 @@ Namespace Forms
                     MessageBox.Show("Pasien sudah memiliki antrean aktif pada poli dan tanggal tersebut.", "Informasi", MessageBoxButtons.OK, MessageBoxIcon.Information)
                     Return
                 End If
-                Db.ExecuteNonQuery("UPDATE tb_antrean SET poli_tujuan=@poli, status_antrean=@status WHERE id_antrean=@id;",
-                    New Dictionary(Of String, Object) From {{"@poli", Convert.ToString(cmbPoli.SelectedItem)}, {"@status", newStatus}, {"@id", _selectedId.Value}})
+                Dim dokterId As Object = If(cmbDokter.SelectedValue IsNot Nothing AndAlso Convert.ToInt32(cmbDokter.SelectedValue) > 0, CObj(Convert.ToInt32(cmbDokter.SelectedValue)), DBNull.Value)
+                Db.ExecuteNonQuery("UPDATE tb_antrean SET poli_tujuan=@poli, id_dokter=@dokter, status_antrean=@status WHERE id_antrean=@id;",
+                    New Dictionary(Of String, Object) From {{"@poli", Convert.ToString(cmbPoli.SelectedItem)}, {"@dokter", dokterId}, {"@status", newStatus}, {"@id", _selectedId.Value}})
                 RefreshData()
                 SetNewMode()
                 AppEvents.RaiseDataChanged()
@@ -204,6 +282,10 @@ Namespace Forms
                 _selectedStatus = Convert.ToString(row.Cells(colStatusAntrean.Name).Value)
                 cmbPasien.SelectedValue = _selectedPatientId.Value
                 cmbPoli.SelectedItem = Convert.ToString(row.Cells(colPoli.Name).Value)
+                RefreshDoctorList()
+                Dim dokterId As Integer = Convert.ToInt32(row.Cells(colIdDokter.Name).Value)
+                cmbDokter.SelectedValue = dokterId
+                If cmbDokter.SelectedValue Is Nothing Then cmbDokter.SelectedIndex = 0
                 cmbStatus.SelectedItem = _selectedStatus
                 dtpTglAntrean.MinDate = New Date(1753, 1, 1)
                 dtpTglAntrean.Value = Date.ParseExact(Convert.ToString(row.Cells(colTanggal.Name).Value), "yyyy-MM-dd", Globalization.CultureInfo.InvariantCulture)
@@ -241,6 +323,10 @@ Namespace Forms
             btnUbah.Enabled = False
             btnHapus.Enabled = False
             btnCetakStruk.Enabled = False
+        End Sub
+
+        Private Sub dgvAntrean_CellFormatting(sender As Object, e As DataGridViewCellFormattingEventArgs) Handles dgvAntrean.CellFormatting
+            Theme.FormatStatusCell(dgvAntrean, colStatusAntrean.Name, e)
         End Sub
 
         Private Sub lblNomor_Click(sender As Object, e As EventArgs) Handles lblNomor.Click

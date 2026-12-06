@@ -9,6 +9,43 @@ Namespace Forms
 
         Public Sub New()
             InitializeComponent()
+            ApplyTheme()
+        End Sub
+
+        Private Sub ApplyTheme()
+            Dim appIcon As Icon = IconHelper.GetAppIcon()
+            If appIcon IsNot Nothing Then Icon = appIcon
+            BackColor = Theme.WarnaLatar
+            pnlBrand.BackColor = Theme.WarnaUtama
+            picBrandIcon.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Hospital, Theme.WarnaAksenHijau, 64)
+            lblBrandName.Font = New Font(Theme.FontJudul.FontFamily, 22.0F, FontStyle.Bold)
+            lblBrandName.ForeColor = Color.White
+            lblBrandTagline.Font = Theme.FontBiasa
+            lblBrandTagline.ForeColor = Theme.WarnaAksenHijau
+
+            pnlForm.BackColor = Theme.WarnaLatar
+            Theme.StyleCard(pnlCard)
+
+            lblJudul.Font = Theme.FontJudul
+            lblJudul.ForeColor = Theme.WarnaUtama
+            lblSubJudul.Font = Theme.FontKecil
+            lblSubJudul.ForeColor = Theme.WarnaTeksRedup
+
+            lblUsername.Font = Theme.FontBiasaBold
+            lblUsername.ForeColor = Theme.WarnaTeks
+            lblPassword.Font = Theme.FontBiasaBold
+            lblPassword.ForeColor = Theme.WarnaTeks
+
+            Theme.StyleTextBox(txtUsername)
+            txtUsername.IconLeft = IconHelper.GetIconBitmap(IconHelper.AppIcon.User, Theme.WarnaTeksRedup, 16)
+            Theme.StyleTextBox(txtPassword)
+            txtPassword.IconLeft = IconHelper.GetIconBitmap(IconHelper.AppIcon.Lock, Theme.WarnaTeksRedup, 16)
+
+            chkTampilkanPassword.Font = Theme.FontKecil
+            chkTampilkanPassword.ForeColor = Theme.WarnaTeksRedup
+
+            Theme.StylePrimaryButton(btnLogin)
+            Theme.StyleSecondaryButton(btnKeluar)
         End Sub
 
         Private Sub chkTampilkanPassword_CheckedChanged(sender As Object, e As EventArgs) Handles chkTampilkanPassword.CheckedChanged

@@ -1,5 +1,6 @@
 Imports KlinikRawatJalan.Data
 Imports KlinikRawatJalan.Helpers
+Imports Microsoft.Data.Sqlite
 Imports System.Data
 Imports System.Diagnostics
 Imports System.Globalization
@@ -7,11 +8,80 @@ Imports System.Globalization
 Namespace Forms
     Public Partial Class FrmKunjungan
         Private _selectedId As Integer?
+        Private _selectedResepId As Integer?
+        Private _selectedResepStatus As String = String.Empty
         Private _filteredTable As DataTable
+        Private _obatTable As DataTable
+        Private _resepTable As DataTable
         Private ReadOnly _idCulture As CultureInfo = CultureInfo.GetCultureInfo("id-ID")
 
         Public Sub New()
             InitializeComponent()
+            ApplyTheme()
+        End Sub
+
+        Private Sub ApplyTheme()
+            BackColor = Theme.WarnaLatar
+            pnlKanan.BackColor = Theme.WarnaLatar
+            pnlSpacerGrid.BackColor = Theme.WarnaLatar
+
+            Theme.StyleCard(pnlEditor)
+            Theme.StyleCard(pnlFilter)
+            Theme.StyleCard(pnlGridKunjungan)
+            Theme.StyleGrid(dgvKunjungan)
+
+            For Each lbl As Label In New Label() {lblAntrean, lblPasienInfo, lblPoliInfo, lblTglKunjungan, lblKeluhan, lblDiagnosa, lblTindakan, lblBiaya, lblDari, lblSampai, lblFilterPoli, lblCari}
+                lbl.Font = Theme.FontBiasaBold
+                lbl.ForeColor = Theme.WarnaTeks
+            Next
+            lblTotalData.Font = Theme.FontBiasaBold
+            lblTotalData.ForeColor = Theme.WarnaUtama
+            lblTotalBiaya.Font = Theme.FontBiasaBold
+            lblTotalBiaya.ForeColor = Theme.WarnaHijauAksi
+
+            Theme.StylePrimaryButton(btnSimpan)
+            btnSimpan.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Tambah, Color.White, 16)
+            btnSimpan.ImageOffset = New Point(-4, 0)
+
+            Theme.StyleSecondaryButton(btnUbah)
+            btnUbah.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Edit, Theme.WarnaUtama, 16)
+            btnUbah.ImageOffset = New Point(-4, 0)
+
+            Theme.StyleDangerButton(btnHapus)
+            btnHapus.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Hapus, Color.White, 16)
+            btnHapus.ImageOffset = New Point(-4, 0)
+
+            Theme.StyleSecondaryButton(btnBersihkan)
+
+            Theme.StyleAccentButton(btnTerapkanFilter)
+            btnTerapkanFilter.Height = 32
+            Theme.StyleSecondaryButton(btnResetFilter)
+            btnResetFilter.Height = 32
+
+            Theme.StyleSecondaryButton(btnEksporCsv)
+            btnEksporCsv.Height = 32
+            btnEksporCsv.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Ekspor, Theme.WarnaUtama, 15)
+            btnEksporCsv.ImageOffset = New Point(-4, 0)
+
+            Theme.StyleSecondaryButton(btnCetakPdf)
+            btnCetakPdf.Height = 32
+            btnCetakPdf.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Cetak, Theme.WarnaUtama, 15)
+            btnCetakPdf.ImageOffset = New Point(-4, 0)
+
+            Theme.StyleCard(pnlResep)
+            Theme.StyleGrid(dgvResepDetail)
+            lblJudulResep.Font = Theme.FontSubJudul
+            lblJudulResep.ForeColor = Theme.WarnaUtama
+            lblObat.Font = Theme.FontBiasaBold
+            lblObat.ForeColor = Theme.WarnaTeks
+            lblJumlahResep.Font = Theme.FontBiasaBold
+            lblJumlahResep.ForeColor = Theme.WarnaTeks
+            lblTotalResep.Font = Theme.FontBiasaBold
+            lblTotalResep.ForeColor = Theme.WarnaHijauAksi
+            Theme.StyleAccentButton(btnTambahResep)
+            btnTambahResep.Height = 32
+            Theme.StyleDangerButton(btnHapusBarisResep)
+            btnHapusBarisResep.Height = 32
         End Sub
 
         Private Sub FrmKunjungan_Load(sender As Object, e As EventArgs) Handles MyBase.Load
@@ -20,9 +90,76 @@ Namespace Forms
             dtpSampai.Value = Date.Today
             dgvKunjungan.Columns(colBiaya.Name).DefaultCellStyle.Format = "C0"
             dgvKunjungan.Columns(colBiaya.Name).DefaultCellStyle.FormatProvider = _idCulture
+            InitResepTable()
+            dgvResepDetail.Columns(colResepHarga.Name).DefaultCellStyle.Format = "C0"
+            dgvResepDetail.Columns(colResepHarga.Name).DefaultCellStyle.FormatProvider = _idCulture
+            dgvResepDetail.Columns(colResepSubtotal.Name).DefaultCellStyle.Format = "C0"
+            dgvResepDetail.Columns(colResepSubtotal.Name).DefaultCellStyle.FormatProvider = _idCulture
             RefreshAvailableQueues()
+            RefreshAvailableMedicines()
             RefreshData()
             SetNewMode()
+        End Sub
+
+        Private Sub InitResepTable()
+            _resepTable = New DataTable()
+            _resepTable.Columns.Add("id_obat", GetType(Integer))
+            _resepTable.Columns.Add("nama_obat", GetType(String))
+            _resepTable.Columns.Add("jumlah", GetType(Integer))
+            _resepTable.Columns.Add("harga_satuan", GetType(Decimal))
+            _resepTable.Columns.Add("subtotal", GetType(Decimal))
+            dgvResepDetail.DataSource = _resepTable
+        End Sub
+
+        Private Sub RefreshAvailableMedicines()
+            Try
+                Dim todayIso As String = Date.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
+                _obatTable = Db.GetTable("SELECT id_obat, nama_obat, harga, stok, nama_obat || ' — stok ' || stok AS tampilan FROM tb_obat WHERE (tgl_kedaluwarsa IS NULL OR tgl_kedaluwarsa = '' OR tgl_kedaluwarsa >= @today) ORDER BY nama_obat;",
+                    New Dictionary(Of String, Object) From {{"@today", todayIso}})
+                cmbObat.DataSource = _obatTable
+                cmbObat.DisplayMember = "tampilan"
+                cmbObat.ValueMember = "id_obat"
+                If _obatTable.Rows.Count > 0 Then cmbObat.SelectedIndex = 0
+            Catch ex As Exception
+                MessageBox.Show("Daftar obat tidak dapat dimuat.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            End Try
+        End Sub
+
+        Private Sub UpdateResepTotal()
+            Dim total As Decimal = 0D
+            If _resepTable IsNot Nothing Then
+                For Each row As DataRow In _resepTable.Rows
+                    total += Convert.ToDecimal(row("subtotal"), CultureInfo.InvariantCulture)
+                Next
+            End If
+            lblTotalResep.Text = $"Total Resep: {total.ToString("C0", _idCulture)}"
+        End Sub
+
+        Private Sub LoadResepForVisit(idKunjungan As Integer)
+            _resepTable.Clear()
+            _selectedResepId = Nothing
+            _selectedResepStatus = String.Empty
+
+            Dim header As DataTable = Db.GetTable("SELECT id_resep, status_resep FROM tb_resep WHERE id_kunjungan = @id LIMIT 1;",
+                New Dictionary(Of String, Object) From {{"@id", idKunjungan}})
+            If header.Rows.Count > 0 Then
+                _selectedResepId = Convert.ToInt32(header.Rows(0)("id_resep"))
+                _selectedResepStatus = Convert.ToString(header.Rows(0)("status_resep"))
+                Dim details As DataTable = Db.GetTable("SELECT d.id_obat, o.nama_obat, d.jumlah, d.harga_satuan, d.subtotal FROM tb_resep_detail d INNER JOIN tb_obat o ON o.id_obat = d.id_obat WHERE d.id_resep = @resep ORDER BY d.id_detail;",
+                    New Dictionary(Of String, Object) From {{"@resep", _selectedResepId.Value}})
+                For Each row As DataRow In details.Rows
+                    _resepTable.Rows.Add(
+                        Convert.ToInt32(row("id_obat")),
+                        Convert.ToString(row("nama_obat")),
+                        Convert.ToInt32(row("jumlah")),
+                        Convert.ToDecimal(row("harga_satuan"), CultureInfo.InvariantCulture),
+                        Convert.ToDecimal(row("subtotal"), CultureInfo.InvariantCulture))
+                Next
+            End If
+
+            UpdateResepTotal()
+            lblJudulResep.Text = If(String.IsNullOrEmpty(_selectedResepStatus), "Resep Obat", $"Resep Obat ({_selectedResepStatus})")
+            pnlResep.Enabled = String.IsNullOrEmpty(_selectedResepStatus) OrElse _selectedResepStatus = "Menunggu"
         End Sub
 
         Public Sub RefreshData()
@@ -47,6 +184,7 @@ Namespace Forms
                 _filteredTable = Db.GetTable(sql, parameters)
                 dgvKunjungan.DataSource = _filteredTable
                 UpdateSummary()
+                If _selectedId.HasValue Then LoadResepForVisit(_selectedId.Value)
             Catch ex As Exception
                 MessageBox.Show("Data kunjungan tidak dapat dimuat.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
@@ -153,7 +291,13 @@ Namespace Forms
             Try
                 Dim parameters As Dictionary(Of String, Object) = VisitParameters()
                 parameters.Add("@id", _selectedId.Value)
-                Db.ExecuteNonQuery("UPDATE tb_kunjungan SET id_pasien=@pasien,tgl_kunjungan=@tanggal,keluhan=@keluhan,diagnosa=@diagnosa,tindakan=@tindakan,biaya=@biaya WHERE id_kunjungan=@id;", parameters)
+
+                Using connection As SqliteConnection = Db.GetConnection(), transaction As SqliteTransaction = connection.BeginTransaction()
+                    Db.ExecuteNonQuery("UPDATE tb_kunjungan SET id_pasien=@pasien,tgl_kunjungan=@tanggal,keluhan=@keluhan,diagnosa=@diagnosa,tindakan=@tindakan,biaya=@biaya WHERE id_kunjungan=@id;", parameters, transaction)
+                    SavePrescriptionInTransaction(_selectedId.Value, Convert.ToString(parameters("@tanggal")), transaction)
+                    transaction.Commit()
+                End Using
+
                 RefreshData()
                 SetNewMode()
                 AppEvents.RaiseDataChanged()
@@ -162,8 +306,105 @@ Namespace Forms
             End Try
         End Sub
 
+        Private Sub SavePrescriptionInTransaction(idKunjungan As Integer, tglResep As String, transaction As SqliteTransaction)
+            Dim canEditResep As Boolean = String.IsNullOrEmpty(_selectedResepStatus) OrElse _selectedResepStatus = "Menunggu"
+            If Not canEditResep Then Return
+
+            Dim totalResep As Decimal = 0D
+            For Each row As DataRow In _resepTable.Rows
+                Dim jumlah As Integer = Convert.ToInt32(row("jumlah"))
+                Dim harga As Decimal = Convert.ToDecimal(row("harga_satuan"), CultureInfo.InvariantCulture)
+                totalResep += jumlah * harga
+            Next
+
+            If _selectedResepId.HasValue Then
+                If _resepTable.Rows.Count = 0 Then
+                    Db.ExecuteNonQuery("DELETE FROM tb_resep WHERE id_resep = @resep;",
+                        New Dictionary(Of String, Object) From {{"@resep", _selectedResepId.Value}}, transaction)
+                    Return
+                End If
+
+                Db.ExecuteNonQuery("UPDATE tb_resep SET total_harga = @total WHERE id_resep = @resep;",
+                    New Dictionary(Of String, Object) From {{"@total", totalResep}, {"@resep", _selectedResepId.Value}}, transaction)
+                Db.ExecuteNonQuery("DELETE FROM tb_resep_detail WHERE id_resep = @resep;",
+                    New Dictionary(Of String, Object) From {{"@resep", _selectedResepId.Value}}, transaction)
+                InsertResepDetails(_selectedResepId.Value, transaction)
+            ElseIf _resepTable.Rows.Count > 0 Then
+                Db.ExecuteNonQuery("INSERT INTO tb_resep (id_kunjungan, tgl_resep, status_resep, total_harga) VALUES (@kunjungan, @tgl, 'Menunggu', @total);",
+                    New Dictionary(Of String, Object) From {{"@kunjungan", idKunjungan}, {"@tgl", tglResep}, {"@total", totalResep}}, transaction)
+                Dim newResepId As Integer = Convert.ToInt32(Db.ExecuteScalar("SELECT last_insert_rowid();", Nothing, transaction))
+                InsertResepDetails(newResepId, transaction)
+            End If
+        End Sub
+
+        Private Sub InsertResepDetails(idResep As Integer, transaction As SqliteTransaction)
+            For Each row As DataRow In _resepTable.Rows
+                Dim jumlah As Integer = Convert.ToInt32(row("jumlah"))
+                Dim harga As Decimal = Convert.ToDecimal(row("harga_satuan"), CultureInfo.InvariantCulture)
+                Dim subtotal As Decimal = jumlah * harga
+                Db.ExecuteNonQuery("INSERT INTO tb_resep_detail (id_resep, id_obat, jumlah, harga_satuan, subtotal) VALUES (@resep, @obat, @jumlah, @harga, @subtotal);",
+                    New Dictionary(Of String, Object) From {
+                        {"@resep", idResep},
+                        {"@obat", Convert.ToInt32(row("id_obat"))},
+                        {"@jumlah", jumlah},
+                        {"@harga", harga},
+                        {"@subtotal", subtotal}
+                    }, transaction)
+            Next
+        End Sub
+
+        Private Sub btnTambahResep_Click(sender As Object, e As EventArgs) Handles btnTambahResep.Click
+            If Not _selectedId.HasValue Then Return
+            If cmbObat.SelectedValue Is Nothing OrElse TypeOf cmbObat.SelectedValue Is DataRowView Then
+                MessageBox.Show("Pilih obat terlebih dahulu.", "Validasi", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                Return
+            End If
+
+            Dim jumlah As Integer
+            If Not Integer.TryParse(txtJumlahResep.Text.Trim(), jumlah) OrElse jumlah <= 0 Then
+                MessageBox.Show("Jumlah resep harus berupa angka lebih dari 0.", "Validasi", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                txtJumlahResep.Focus()
+                Return
+            End If
+
+            Dim idObat As Integer = Convert.ToInt32(cmbObat.SelectedValue)
+            Dim selectedRows As DataRow() = _obatTable.Select($"id_obat = {idObat}")
+            If selectedRows.Length = 0 Then Return
+
+            Dim namaObat As String = Convert.ToString(selectedRows(0)("nama_obat"))
+            Dim harga As Decimal = Convert.ToDecimal(selectedRows(0)("harga"), CultureInfo.InvariantCulture)
+
+            For Each row As DataRow In _resepTable.Rows
+                If Convert.ToInt32(row("id_obat")) = idObat Then
+                    Dim newQty As Integer = Convert.ToInt32(row("jumlah")) + jumlah
+                    row("jumlah") = newQty
+                    row("subtotal") = newQty * Convert.ToDecimal(row("harga_satuan"), CultureInfo.InvariantCulture)
+                    UpdateResepTotal()
+                    txtJumlahResep.Text = "1"
+                    Return
+                End If
+            Next
+
+            _resepTable.Rows.Add(idObat, namaObat, jumlah, harga, jumlah * harga)
+            UpdateResepTotal()
+            txtJumlahResep.Text = "1"
+        End Sub
+
+        Private Sub btnHapusBarisResep_Click(sender As Object, e As EventArgs) Handles btnHapusBarisResep.Click
+            If dgvResepDetail.CurrentRow Is Nothing Then Return
+            Dim idx As Integer = dgvResepDetail.CurrentRow.Index
+            If idx >= 0 AndAlso idx < _resepTable.Rows.Count Then
+                _resepTable.Rows.RemoveAt(idx)
+                UpdateResepTotal()
+            End If
+        End Sub
+
         Private Sub btnHapus_Click(sender As Object, e As EventArgs) Handles btnHapus.Click
             If Not _selectedId.HasValue Then Return
+            If Convert.ToInt32(Db.ExecuteScalar("SELECT COUNT(*) FROM tb_resep WHERE id_kunjungan=@id;", New Dictionary(Of String, Object) From {{"@id", _selectedId.Value}})) > 0 Then
+                MessageBox.Show("Kunjungan tidak dapat dihapus karena sudah memiliki resep.", "Informasi", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                Return
+            End If
             If MessageBox.Show("Hapus data kunjungan yang dipilih?", "Konfirmasi", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) <> DialogResult.Yes Then Return
             Try
                 Db.ExecuteNonQuery("DELETE FROM tb_kunjungan WHERE id_kunjungan=@id;", New Dictionary(Of String, Object) From {{"@id", _selectedId.Value}})
@@ -190,6 +431,8 @@ Namespace Forms
                 txtDiagnosa.Text = Convert.ToString(row("diagnosa"))
                 txtTindakan.Text = If(row.IsNull("tindakan"), String.Empty, Convert.ToString(row("tindakan")))
                 txtBiaya.Text = Convert.ToDecimal(row("biaya"), CultureInfo.InvariantCulture).ToString("N0", _idCulture)
+                RefreshAvailableMedicines()
+                LoadResepForVisit(_selectedId.Value)
                 btnSimpan.Enabled = False
                 btnUbah.Enabled = True
                 btnHapus.Enabled = True
@@ -251,8 +494,14 @@ Namespace Forms
             Return result
         End Function
 
+        Private Sub btnBersihkan_Click(sender As Object, e As EventArgs) Handles btnBersihkan.Click
+            SetNewMode()
+        End Sub
+
         Private Sub SetNewMode()
             _selectedId = Nothing
+            _selectedResepId = Nothing
+            _selectedResepStatus = String.Empty
             cmbAntrean.Enabled = True
             txtPasienInfo.Clear()
             txtPoliInfo.Clear()
@@ -260,11 +509,17 @@ Namespace Forms
             txtDiagnosa.Clear()
             txtTindakan.Clear()
             txtBiaya.Text = "0"
+            txtJumlahResep.Text = "1"
+            If _resepTable IsNot Nothing Then _resepTable.Clear()
+            UpdateResepTotal()
+            lblJudulResep.Text = "Resep Obat"
+            pnlResep.Enabled = False
             errKunjungan.Clear()
             btnSimpan.Enabled = True
             btnUbah.Enabled = False
             btnHapus.Enabled = False
             RefreshAvailableQueues()
+            RefreshAvailableMedicines()
         End Sub
     End Class
 End Namespace
