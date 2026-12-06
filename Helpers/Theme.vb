@@ -215,6 +215,21 @@ Namespace Helpers
             End Select
         End Function
 
+        Public Sub FormatStatusCell(grid As DataGridView, statusColumnName As String, e As DataGridViewCellFormattingEventArgs)
+            If grid Is Nothing OrElse e.RowIndex < 0 OrElse e.ColumnIndex < 0 Then Return
+            If grid.Columns(e.ColumnIndex).Name <> statusColumnName Then Return
+
+            Dim status As String = Convert.ToString(e.Value)
+            Dim back As Color = StatusBackColor(status)
+            Dim fore As Color = StatusForeColor(status)
+            e.CellStyle.BackColor = back
+            e.CellStyle.ForeColor = fore
+            e.CellStyle.SelectionBackColor = back
+            e.CellStyle.SelectionForeColor = fore
+            e.CellStyle.Font = FontBiasaBold
+            e.CellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
+        End Sub
+
         Private Sub ConfigureBaseStandardButton(btn As Button, back As Color, fore As Color, hover As Color)
             btn.UseVisualStyleBackColor = False
             btn.FlatStyle = FlatStyle.Flat

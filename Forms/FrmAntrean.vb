@@ -12,6 +12,52 @@ Namespace Forms
 
         Public Sub New()
             InitializeComponent()
+            ApplyTheme()
+        End Sub
+
+        Private Sub ApplyTheme()
+            BackColor = Theme.WarnaLatar
+            pnlKanan.BackColor = Theme.WarnaLatar
+            pnlSpacerGrid.BackColor = Theme.WarnaLatar
+
+            Theme.StyleCard(pnlEditor)
+            Theme.StyleCard(pnlFilter)
+            Theme.StyleCard(pnlGridAntrean)
+            Theme.StyleGrid(dgvAntrean)
+
+            For Each lbl As Label In New Label() {lblCariPasien, lblPasien, lblTglAntrean, lblPoli, lblStatus, lblNomor, lblFilterPoli, lblFilterStatus}
+                lbl.Font = Theme.FontBiasaBold
+                lbl.ForeColor = Theme.WarnaTeks
+            Next
+            lblNoAntrean.Font = Theme.FontJudul
+            lblNoAntrean.ForeColor = Theme.WarnaUtama
+
+            grpRentang.Font = Theme.FontBiasaBold
+            grpRentang.ForeColor = Theme.WarnaTeks
+            rdoHariIni.Font = Theme.FontBiasa
+            rdoHariIni.ForeColor = Theme.WarnaTeks
+            rdoSemuaTanggal.Font = Theme.FontBiasa
+            rdoSemuaTanggal.ForeColor = Theme.WarnaTeks
+
+            Theme.StylePrimaryButton(btnAmbilAntrean)
+            btnAmbilAntrean.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Tambah, Color.White, 16)
+            btnAmbilAntrean.ImageOffset = New Point(-4, 0)
+
+            Theme.StyleAccentButton(btnPanggil)
+            Theme.StyleSuccessButton(btnSelesai)
+            Theme.StyleDangerButton(btnBatalAntrean)
+
+            Theme.StyleSecondaryButton(btnUbah)
+            btnUbah.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Edit, Theme.WarnaUtama, 16)
+            btnUbah.ImageOffset = New Point(-4, 0)
+
+            Theme.StyleDangerButton(btnHapus)
+            btnHapus.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Hapus, Color.White, 16)
+            btnHapus.ImageOffset = New Point(-4, 0)
+
+            Theme.StyleSecondaryButton(btnCetakStruk)
+            btnCetakStruk.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Cetak, Theme.WarnaUtama, 16)
+            btnCetakStruk.ImageOffset = New Point(-4, 0)
         End Sub
 
         Private Sub FrmAntrean_Load(sender As Object, e As EventArgs) Handles MyBase.Load
@@ -241,6 +287,10 @@ Namespace Forms
             btnUbah.Enabled = False
             btnHapus.Enabled = False
             btnCetakStruk.Enabled = False
+        End Sub
+
+        Private Sub dgvAntrean_CellFormatting(sender As Object, e As DataGridViewCellFormattingEventArgs) Handles dgvAntrean.CellFormatting
+            Theme.FormatStatusCell(dgvAntrean, colStatusAntrean.Name, e)
         End Sub
 
         Private Sub lblNomor_Click(sender As Object, e As EventArgs) Handles lblNomor.Click

@@ -12,6 +12,56 @@ Namespace Forms
 
         Public Sub New()
             InitializeComponent()
+            ApplyTheme()
+        End Sub
+
+        Private Sub ApplyTheme()
+            BackColor = Theme.WarnaLatar
+            pnlKanan.BackColor = Theme.WarnaLatar
+            pnlSpacerGrid.BackColor = Theme.WarnaLatar
+
+            Theme.StyleCard(pnlEditor)
+            Theme.StyleCard(pnlFilter)
+            Theme.StyleCard(pnlGridKunjungan)
+            Theme.StyleGrid(dgvKunjungan)
+
+            For Each lbl As Label In New Label() {lblAntrean, lblPasienInfo, lblPoliInfo, lblTglKunjungan, lblKeluhan, lblDiagnosa, lblTindakan, lblBiaya, lblDari, lblSampai, lblFilterPoli, lblCari}
+                lbl.Font = Theme.FontBiasaBold
+                lbl.ForeColor = Theme.WarnaTeks
+            Next
+            lblTotalData.Font = Theme.FontBiasaBold
+            lblTotalData.ForeColor = Theme.WarnaUtama
+            lblTotalBiaya.Font = Theme.FontBiasaBold
+            lblTotalBiaya.ForeColor = Theme.WarnaHijauAksi
+
+            Theme.StylePrimaryButton(btnSimpan)
+            btnSimpan.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Tambah, Color.White, 16)
+            btnSimpan.ImageOffset = New Point(-4, 0)
+
+            Theme.StyleSecondaryButton(btnUbah)
+            btnUbah.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Edit, Theme.WarnaUtama, 16)
+            btnUbah.ImageOffset = New Point(-4, 0)
+
+            Theme.StyleDangerButton(btnHapus)
+            btnHapus.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Hapus, Color.White, 16)
+            btnHapus.ImageOffset = New Point(-4, 0)
+
+            Theme.StyleSecondaryButton(btnBersihkan)
+
+            Theme.StyleAccentButton(btnTerapkanFilter)
+            btnTerapkanFilter.Height = 32
+            Theme.StyleSecondaryButton(btnResetFilter)
+            btnResetFilter.Height = 32
+
+            Theme.StyleSecondaryButton(btnEksporCsv)
+            btnEksporCsv.Height = 32
+            btnEksporCsv.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Ekspor, Theme.WarnaUtama, 15)
+            btnEksporCsv.ImageOffset = New Point(-4, 0)
+
+            Theme.StyleSecondaryButton(btnCetakPdf)
+            btnCetakPdf.Height = 32
+            btnCetakPdf.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Cetak, Theme.WarnaUtama, 15)
+            btnCetakPdf.ImageOffset = New Point(-4, 0)
         End Sub
 
         Private Sub FrmKunjungan_Load(sender As Object, e As EventArgs) Handles MyBase.Load

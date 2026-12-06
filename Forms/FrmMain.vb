@@ -178,6 +178,10 @@ Namespace Forms
             If pnlDashboard.Visible Then RefreshDashboard()
         End Sub
 
+        Private Sub dgvAntreanAktif_CellFormatting(sender As Object, e As DataGridViewCellFormattingEventArgs) Handles dgvAntreanAktif.CellFormatting
+            Theme.FormatStatusCell(dgvAntreanAktif, colStatus.Name, e)
+        End Sub
+
         Private Sub btnLogout_Click(sender As Object, e As EventArgs) Handles btnLogout.Click
             If MessageBox.Show("Keluar dari sesi saat ini?", "Konfirmasi", MessageBoxButtons.YesNo, MessageBoxIcon.Question) <> DialogResult.Yes Then Return
             Hide()
