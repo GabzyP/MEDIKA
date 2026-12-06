@@ -172,6 +172,19 @@ Namespace Helpers
             End If
         End Sub
 
+        Public Sub StyleTextBox(txt As Guna2TextBox)
+            If txt Is Nothing Then Return
+            txt.BorderRadius = RadiusKecil
+            txt.BorderThickness = 1
+            txt.BorderColor = WarnaGaris
+            txt.FocusedState.BorderColor = WarnaAksenBiru
+            txt.HoverState.BorderColor = WarnaAksenBiru
+            txt.FillColor = WarnaPermukaan
+            txt.ForeColor = WarnaTeks
+            txt.Font = FontBiasa
+            txt.Height = 38
+        End Sub
+
         Public Function StatusBackColor(status As String) As Color
             Select Case If(status, String.Empty).Trim().ToLowerInvariant()
                 Case "menunggu"

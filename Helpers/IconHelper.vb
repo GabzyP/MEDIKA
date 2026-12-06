@@ -19,6 +19,8 @@ Namespace Helpers
             Cetak
             Ekspor
             Hospital
+            User
+            Lock
         End Enum
 
         Public Function GetIconChar(icon As AppIcon) As IconChar
@@ -53,6 +55,10 @@ Namespace Helpers
                     Return IconChar.FileExport
                 Case AppIcon.Hospital
                     Return IconChar.Hospital
+                Case AppIcon.User
+                    Return IconChar.User
+                Case AppIcon.Lock
+                    Return IconChar.Lock
                 Case Else
                     Return IconChar.CircleInfo
             End Select
