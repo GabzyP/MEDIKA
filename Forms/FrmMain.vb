@@ -18,6 +18,8 @@ Namespace Forms
         End Sub
 
         Private Sub ApplyTheme()
+            Dim appIcon As Icon = IconHelper.GetAppIcon()
+            If appIcon IsNot Nothing Then Icon = appIcon
             BackColor = Theme.WarnaLatar
             pnlContent.BackColor = Theme.WarnaLatar
             pnlDashboard.BackColor = Theme.WarnaLatar

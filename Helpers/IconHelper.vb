@@ -1,4 +1,6 @@
 Imports System.Drawing
+Imports System.IO
+Imports System.Windows.Forms
 Imports FontAwesome.Sharp
 
 Namespace Helpers
@@ -66,6 +68,14 @@ Namespace Helpers
 
         Public Function GetIconBitmap(icon As AppIcon, color As Color, Optional size As Integer = 20) As Bitmap
             Return GetIconChar(icon).ToBitmap(IconFont.Auto, size, color)
+        End Function
+
+        Public Function GetAppIcon() As System.Drawing.Icon
+            Dim icoPath As String = Path.Combine(Application.StartupPath, "Assets", "app.ico")
+            If File.Exists(icoPath) Then
+                Return New System.Drawing.Icon(icoPath)
+            End If
+            Return Nothing
         End Function
     End Module
 End Namespace
