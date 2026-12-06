@@ -40,6 +40,21 @@ Partial Class FrmKunjungan
         btnUbah = New Guna2Button()
         btnHapus = New Guna2Button()
         btnBersihkan = New Guna2Button()
+        pnlResep = New RoundedPanel()
+        lblJudulResep = New Label()
+        lblObat = New Label()
+        cmbObat = New ComboBox()
+        lblJumlahResep = New Label()
+        txtJumlahResep = New TextBox()
+        btnTambahResep = New Guna2Button()
+        btnHapusBarisResep = New Guna2Button()
+        dgvResepDetail = New DataGridView()
+        colResepIdObat = New DataGridViewTextBoxColumn()
+        colResepNamaObat = New DataGridViewTextBoxColumn()
+        colResepJumlah = New DataGridViewTextBoxColumn()
+        colResepHarga = New DataGridViewTextBoxColumn()
+        colResepSubtotal = New DataGridViewTextBoxColumn()
+        lblTotalResep = New Label()
         pnlKanan = New Panel()
         pnlGridKunjungan = New RoundedPanel()
         dgvKunjungan = New DataGridView()
@@ -73,8 +88,10 @@ Partial Class FrmKunjungan
         dlgSimpanPdf = New SaveFileDialog()
         errKunjungan = New ErrorProvider(components)
         CType(dgvKunjungan, ComponentModel.ISupportInitialize).BeginInit()
+        CType(dgvResepDetail, ComponentModel.ISupportInitialize).BeginInit()
         CType(errKunjungan, ComponentModel.ISupportInitialize).BeginInit()
         pnlEditor.SuspendLayout()
+        pnlResep.SuspendLayout()
         pnlKanan.SuspendLayout()
         pnlGridKunjungan.SuspendLayout()
         pnlFilter.SuspendLayout()
@@ -82,6 +99,7 @@ Partial Class FrmKunjungan
 
         ' pnlEditor
         pnlEditor.AutoScroll = True
+        pnlEditor.Controls.Add(pnlResep)
         pnlEditor.Controls.Add(btnBersihkan)
         pnlEditor.Controls.Add(btnHapus)
         pnlEditor.Controls.Add(btnUbah)
@@ -104,7 +122,7 @@ Partial Class FrmKunjungan
         pnlEditor.Controls.Add(lblAntrean)
         pnlEditor.Dock = DockStyle.Left
         pnlEditor.Name = "pnlEditor"
-        pnlEditor.Size = New Size(368, 700)
+        pnlEditor.Size = New Size(388, 700)
 
         lblAntrean.AutoSize = True
         lblAntrean.BackColor = Color.Transparent
@@ -243,6 +261,107 @@ Partial Class FrmKunjungan
         btnBersihkan.Size = New Size(160, 36)
         btnBersihkan.TabIndex = 19
         btnBersihkan.Text = "Bersihkan"
+
+        ' pnlResep
+        pnlResep.Controls.Add(lblTotalResep)
+        pnlResep.Controls.Add(dgvResepDetail)
+        pnlResep.Controls.Add(btnHapusBarisResep)
+        pnlResep.Controls.Add(btnTambahResep)
+        pnlResep.Controls.Add(txtJumlahResep)
+        pnlResep.Controls.Add(lblJumlahResep)
+        pnlResep.Controls.Add(cmbObat)
+        pnlResep.Controls.Add(lblObat)
+        pnlResep.Controls.Add(lblJudulResep)
+        pnlResep.Enabled = False
+        pnlResep.Location = New Point(16, 648)
+        pnlResep.Name = "pnlResep"
+        pnlResep.Size = New Size(340, 290)
+        pnlResep.TabIndex = 20
+
+        lblJudulResep.AutoSize = True
+        lblJudulResep.BackColor = Color.Transparent
+        lblJudulResep.Location = New Point(12, 12)
+        lblJudulResep.Name = "lblJudulResep"
+        lblJudulResep.Size = New Size(84, 19)
+        lblJudulResep.TabIndex = 0
+        lblJudulResep.Text = "Resep Obat"
+
+        lblObat.AutoSize = True
+        lblObat.BackColor = Color.Transparent
+        lblObat.Location = New Point(12, 40)
+        lblObat.Name = "lblObat"
+        lblObat.Size = New Size(38, 19)
+        lblObat.TabIndex = 1
+        lblObat.Text = "Obat"
+
+        cmbObat.DropDownStyle = ComboBoxStyle.DropDownList
+        cmbObat.Location = New Point(12, 62)
+        cmbObat.Name = "cmbObat"
+        cmbObat.Size = New Size(314, 25)
+        cmbObat.TabIndex = 2
+
+        lblJumlahResep.AutoSize = True
+        lblJumlahResep.BackColor = Color.Transparent
+        lblJumlahResep.Location = New Point(12, 94)
+        lblJumlahResep.Name = "lblJumlahResep"
+        lblJumlahResep.Size = New Size(52, 19)
+        lblJumlahResep.TabIndex = 3
+        lblJumlahResep.Text = "Jumlah"
+
+        txtJumlahResep.Location = New Point(12, 116)
+        txtJumlahResep.Name = "txtJumlahResep"
+        txtJumlahResep.Size = New Size(86, 25)
+        txtJumlahResep.TabIndex = 4
+        txtJumlahResep.Text = "1"
+
+        btnTambahResep.Location = New Point(108, 112)
+        btnTambahResep.Name = "btnTambahResep"
+        btnTambahResep.Size = New Size(104, 32)
+        btnTambahResep.TabIndex = 5
+        btnTambahResep.Text = "Tambah"
+
+        btnHapusBarisResep.Location = New Point(220, 112)
+        btnHapusBarisResep.Name = "btnHapusBarisResep"
+        btnHapusBarisResep.Size = New Size(106, 32)
+        btnHapusBarisResep.TabIndex = 6
+        btnHapusBarisResep.Text = "Hapus Baris"
+
+        dgvResepDetail.AllowUserToAddRows = False
+        dgvResepDetail.AllowUserToDeleteRows = False
+        dgvResepDetail.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
+        dgvResepDetail.Columns.AddRange(New DataGridViewColumn() {colResepIdObat, colResepNamaObat, colResepJumlah, colResepHarga, colResepSubtotal})
+        dgvResepDetail.Location = New Point(12, 152)
+        dgvResepDetail.Name = "dgvResepDetail"
+        dgvResepDetail.ReadOnly = True
+        dgvResepDetail.RowHeadersVisible = False
+        dgvResepDetail.SelectionMode = DataGridViewSelectionMode.FullRowSelect
+        dgvResepDetail.Size = New Size(314, 102)
+        dgvResepDetail.TabIndex = 7
+
+        colResepIdObat.DataPropertyName = "id_obat"
+        colResepIdObat.HeaderText = "ID"
+        colResepIdObat.Name = "colResepIdObat"
+        colResepIdObat.Visible = False
+        colResepNamaObat.DataPropertyName = "nama_obat"
+        colResepNamaObat.HeaderText = "Obat"
+        colResepNamaObat.Name = "colResepNamaObat"
+        colResepJumlah.DataPropertyName = "jumlah"
+        colResepJumlah.HeaderText = "Jml"
+        colResepJumlah.Name = "colResepJumlah"
+        colResepHarga.DataPropertyName = "harga_satuan"
+        colResepHarga.HeaderText = "Harga"
+        colResepHarga.Name = "colResepHarga"
+        colResepSubtotal.DataPropertyName = "subtotal"
+        colResepSubtotal.HeaderText = "Subtotal"
+        colResepSubtotal.Name = "colResepSubtotal"
+
+        lblTotalResep.AutoSize = True
+        lblTotalResep.BackColor = Color.Transparent
+        lblTotalResep.Location = New Point(12, 262)
+        lblTotalResep.Name = "lblTotalResep"
+        lblTotalResep.Size = New Size(108, 19)
+        lblTotalResep.TabIndex = 8
+        lblTotalResep.Text = "Total Resep: Rp0"
 
         ' pnlKanan
         pnlKanan.Controls.Add(pnlGridKunjungan)
@@ -443,11 +562,14 @@ Partial Class FrmKunjungan
         Text = "Medika — Data Kunjungan"
 
         CType(dgvKunjungan, ComponentModel.ISupportInitialize).EndInit()
+        CType(dgvResepDetail, ComponentModel.ISupportInitialize).EndInit()
         CType(errKunjungan, ComponentModel.ISupportInitialize).EndInit()
         pnlGridKunjungan.ResumeLayout(False)
         pnlFilter.ResumeLayout(False)
         pnlFilter.PerformLayout()
         pnlKanan.ResumeLayout(False)
+        pnlResep.ResumeLayout(False)
+        pnlResep.PerformLayout()
         pnlEditor.ResumeLayout(False)
         pnlEditor.PerformLayout()
         ResumeLayout(False)
@@ -474,6 +596,21 @@ Partial Class FrmKunjungan
     Friend WithEvents btnUbah As Guna2Button
     Friend WithEvents btnHapus As Guna2Button
     Friend WithEvents btnBersihkan As Guna2Button
+    Friend WithEvents pnlResep As RoundedPanel
+    Friend WithEvents lblJudulResep As Label
+    Friend WithEvents lblObat As Label
+    Friend WithEvents cmbObat As ComboBox
+    Friend WithEvents lblJumlahResep As Label
+    Friend WithEvents txtJumlahResep As TextBox
+    Friend WithEvents btnTambahResep As Guna2Button
+    Friend WithEvents btnHapusBarisResep As Guna2Button
+    Friend WithEvents dgvResepDetail As DataGridView
+    Friend WithEvents colResepIdObat As DataGridViewTextBoxColumn
+    Friend WithEvents colResepNamaObat As DataGridViewTextBoxColumn
+    Friend WithEvents colResepJumlah As DataGridViewTextBoxColumn
+    Friend WithEvents colResepHarga As DataGridViewTextBoxColumn
+    Friend WithEvents colResepSubtotal As DataGridViewTextBoxColumn
+    Friend WithEvents lblTotalResep As Label
     Friend WithEvents pnlKanan As Panel
     Friend WithEvents pnlFilter As RoundedPanel
     Friend WithEvents pnlSpacerGrid As Panel

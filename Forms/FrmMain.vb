@@ -10,6 +10,7 @@ Namespace Forms
         Private _frmKunjungan As FrmKunjungan
         Private _frmDokter As FrmDokter
         Private _frmObat As FrmObat
+        Private _frmApotek As FrmApotek
 
         Public Sub New()
             InitializeComponent()
@@ -32,6 +33,7 @@ Namespace Forms
             btnKunjungan.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Kunjungan, Color.White, 18)
             btnDokter.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Dokter, Color.White, 18)
             btnObat.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Obat, Color.White, 18)
+            btnApotek.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Apotek, Color.White, 18)
 
             Theme.StyleDangerButton(btnLogout)
             btnLogout.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Logout, Color.White, 18)
@@ -73,6 +75,22 @@ Namespace Forms
             lblKunjunganSelesai.Font = Theme.FontAngkaKpi
             lblKunjunganSelesai.ForeColor = Theme.WarnaTeks
 
+            Theme.StyleCard(pnlKartuResep)
+            pnlKartuResep.AccentColor = Theme.WarnaAksenBiru
+            picKartuResep.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Apotek, Theme.WarnaAksenBiru, 28)
+            lblKartuResep.Font = Theme.FontKecil
+            lblKartuResep.ForeColor = Theme.WarnaTeksRedup
+            lblResepMenunggu.Font = Theme.FontAngkaKpi
+            lblResepMenunggu.ForeColor = Theme.WarnaTeks
+
+            Theme.StyleCard(pnlKartuStok)
+            pnlKartuStok.AccentColor = Theme.WarnaBahaya
+            picKartuStok.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Obat, Theme.WarnaBahaya, 28)
+            lblKartuStok.Font = Theme.FontKecil
+            lblKartuStok.ForeColor = Theme.WarnaTeksRedup
+            lblStokMenipis.Font = Theme.FontAngkaKpi
+            lblStokMenipis.ForeColor = Theme.WarnaTeks
+
             lblJudulAntrean.Font = Theme.FontSubJudul
             lblJudulAntrean.ForeColor = Theme.WarnaUtama
             Theme.StyleCard(pnlGridAntrean)
@@ -82,7 +100,7 @@ Namespace Forms
         End Sub
 
         Private Sub SetActiveMenu(activeBtn As Guna2Button)
-            Dim menuButtons As Guna2Button() = {btnDashboard, btnPasien, btnAntrean, btnKunjungan, btnDokter, btnObat}
+            Dim menuButtons As Guna2Button() = {btnDashboard, btnPasien, btnAntrean, btnKunjungan, btnDokter, btnObat, btnApotek}
             For Each btn As Guna2Button In menuButtons
                 Theme.StyleSidebarButton(btn, btn Is activeBtn)
             Next
@@ -148,6 +166,13 @@ Namespace Forms
             _frmObat.RefreshData()
         End Sub
 
+        Private Sub btnApotek_Click(sender As Object, e As EventArgs) Handles btnApotek.Click
+            If _frmApotek Is Nothing OrElse _frmApotek.IsDisposed Then _frmApotek = New FrmApotek()
+            SetActiveMenu(btnApotek)
+            OpenChild(_frmApotek, "Apotek")
+            _frmApotek.RefreshData()
+        End Sub
+
         Private Sub OpenChild(child As Form, title As String)
             pnlDashboard.Visible = False
             For Each control As Control In pnlContent.Controls
@@ -185,6 +210,9 @@ Namespace Forms
                     New Dictionary(Of String, Object) From {{"@tanggal", today}}))
                 lblKunjunganSelesai.Text = Convert.ToString(Db.ExecuteScalar("SELECT COUNT(*) FROM tb_antrean WHERE tgl_antrean = @tanggal AND status_antrean = 'Selesai';",
                     New Dictionary(Of String, Object) From {{"@tanggal", today}}))
+                lblResepMenunggu.Text = Convert.ToString(Db.ExecuteScalar("SELECT COUNT(*) FROM tb_resep WHERE tgl_resep = @tanggal AND status_resep = 'Menunggu';",
+                    New Dictionary(Of String, Object) From {{"@tanggal", today}}))
+                lblStokMenipis.Text = Convert.ToString(Db.ExecuteScalar("SELECT COUNT(*) FROM tb_obat WHERE stok <= stok_minimum;"))
                 dgvAntreanAktif.DataSource = Db.GetTable("SELECT a.no_antrean, p.nama_pasien, a.poli_tujuan, a.status_antrean FROM tb_antrean a INNER JOIN tb_pasien p ON p.id_pasien = a.id_pasien WHERE a.tgl_antrean = @tanggal AND a.status_antrean IN ('Menunggu','Diperiksa') ORDER BY a.poli_tujuan, a.no_antrean;",
                     New Dictionary(Of String, Object) From {{"@tanggal", today}})
             Catch ex As Exception

@@ -92,5 +92,29 @@ Namespace Helpers
                 End Using
             End Using
         End Sub
+
+        Public Sub BuatPdfStrukObat(path As String, idResep As Integer, namaPasien As String, tanggal As DateTime, detail As DataTable, total As Decimal)
+            Using writer As New PdfWriter(path), pdf As New PdfDocument(writer)
+                pdf.SetDefaultPageSize(PdfPageSize.A7)
+                Using document As New LayoutDocument(pdf)
+                    document.Add(New Paragraph("MEDIKA — APOTEK").SetTextAlignment(TextAlignment.CENTER).SimulateBold())
+                    document.Add(New Paragraph("STRUK RESEP OBAT").SetTextAlignment(TextAlignment.CENTER))
+                    document.Add(New Paragraph($"No. Resep: #{idResep}").SetFontSize(9))
+                    document.Add(New Paragraph($"Pasien: {namaPasien}").SetFontSize(9))
+                    document.Add(New Paragraph($"Tanggal: {tanggal.ToString("dd MMM yyyy HH:mm", IdCulture)}").SetFontSize(9))
+                    document.Add(New Paragraph("--------------------------------").SetFontSize(8))
+                    If detail IsNot Nothing Then
+                        For Each row As DataRow In detail.Rows
+                            Dim namaObat As String = Convert.ToString(row("nama_obat"))
+                            Dim jumlah As Integer = Convert.ToInt32(row("jumlah"))
+                            Dim subtotal As Decimal = Convert.ToDecimal(row("subtotal"), CultureInfo.InvariantCulture)
+                            document.Add(New Paragraph($"{namaObat} x{jumlah} = {subtotal.ToString("C0", IdCulture)}").SetFontSize(8))
+                        Next
+                    End If
+                    document.Add(New Paragraph("--------------------------------").SetFontSize(8))
+                    document.Add(New Paragraph($"Total: {total.ToString("C0", IdCulture)}").SetFontSize(10).SimulateBold())
+                End Using
+            End Using
+        End Sub
     End Module
 End Namespace
