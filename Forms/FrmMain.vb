@@ -1,3 +1,4 @@
+Imports Guna.UI2.WinForms
 Imports KlinikRawatJalan.Data
 Imports KlinikRawatJalan.Helpers
 Imports KlinikRawatJalan.Models
@@ -10,6 +11,83 @@ Namespace Forms
 
         Public Sub New()
             InitializeComponent()
+            ApplyTheme()
+        End Sub
+
+        Private Sub ApplyTheme()
+            BackColor = Theme.WarnaLatar
+            pnlContent.BackColor = Theme.WarnaLatar
+            pnlDashboard.BackColor = Theme.WarnaLatar
+
+            pnlSidebar.BackColor = Theme.WarnaUtama
+            picLogo.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Hospital, Theme.WarnaAksenHijau, 26)
+            lblAppName.Font = Theme.FontJudul
+            lblAppName.ForeColor = Color.White
+
+            btnDashboard.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Dashboard, Color.White, 18)
+            btnPasien.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Pasien, Color.White, 18)
+            btnAntrean.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Antrean, Color.White, 18)
+            btnKunjungan.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Kunjungan, Color.White, 18)
+
+            Theme.StyleDangerButton(btnLogout)
+            btnLogout.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Logout, Color.White, 18)
+            btnLogout.ImageAlign = HorizontalAlignment.Left
+            btnLogout.ImageSize = New Size(18, 18)
+            btnLogout.ImageOffset = New Point(6, 0)
+            btnLogout.TextAlign = HorizontalAlignment.Left
+            btnLogout.TextOffset = New Point(10, 0)
+
+            pnlHeader.BackColor = Theme.WarnaPermukaan
+            lblJudulHalaman.Font = Theme.FontJudul
+            lblJudulHalaman.ForeColor = Theme.WarnaUtama
+            lblPetugas.Font = Theme.FontBiasaBold
+            lblPetugas.ForeColor = Theme.WarnaTeks
+            lblTanggal.Font = Theme.FontKecil
+            lblTanggal.ForeColor = Theme.WarnaTeksRedup
+
+            Theme.StyleCard(pnlKartuPasien)
+            pnlKartuPasien.AccentColor = Theme.WarnaAksenBiru
+            picKartuPasien.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Pasien, Theme.WarnaAksenBiru, 28)
+            lblKartuPasien.Font = Theme.FontKecil
+            lblKartuPasien.ForeColor = Theme.WarnaTeksRedup
+            lblTotalPasien.Font = Theme.FontAngkaKpi
+            lblTotalPasien.ForeColor = Theme.WarnaTeks
+
+            Theme.StyleCard(pnlKartuAktif)
+            pnlKartuAktif.AccentColor = Theme.WarnaPeringatan
+            picKartuAktif.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Antrean, Theme.WarnaPeringatan, 28)
+            lblKartuAktif.Font = Theme.FontKecil
+            lblKartuAktif.ForeColor = Theme.WarnaTeksRedup
+            lblAntreanAktif.Font = Theme.FontAngkaKpi
+            lblAntreanAktif.ForeColor = Theme.WarnaTeks
+
+            Theme.StyleCard(pnlKartuSelesai)
+            pnlKartuSelesai.AccentColor = Theme.WarnaHijauAksi
+            picKartuSelesai.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Kunjungan, Theme.WarnaHijauAksi, 28)
+            lblKartuSelesai.Font = Theme.FontKecil
+            lblKartuSelesai.ForeColor = Theme.WarnaTeksRedup
+            lblKunjunganSelesai.Font = Theme.FontAngkaKpi
+            lblKunjunganSelesai.ForeColor = Theme.WarnaTeks
+
+            lblJudulAntrean.Font = Theme.FontSubJudul
+            lblJudulAntrean.ForeColor = Theme.WarnaUtama
+            Theme.StyleCard(pnlGridAntrean)
+            Theme.StyleGrid(dgvAntreanAktif)
+
+            SetActiveMenu(btnDashboard)
+        End Sub
+
+        Private Sub SetActiveMenu(activeBtn As Guna2Button)
+            Dim menuButtons As Guna2Button() = {btnDashboard, btnPasien, btnAntrean, btnKunjungan}
+            For Each btn As Guna2Button In menuButtons
+                Theme.StyleSidebarButton(btn, btn Is activeBtn)
+            Next
+        End Sub
+
+        Private Sub pnlHeader_Paint(sender As Object, e As PaintEventArgs) Handles pnlHeader.Paint
+            Using pen As New Pen(Theme.WarnaGaris, 1)
+                e.Graphics.DrawLine(pen, 0, pnlHeader.Height - 1, pnlHeader.Width, pnlHeader.Height - 1)
+            End Using
         End Sub
 
         Private Sub FrmMain_Load(sender As Object, e As EventArgs) Handles MyBase.Load
@@ -33,18 +111,21 @@ Namespace Forms
 
         Private Sub btnPasien_Click(sender As Object, e As EventArgs) Handles btnPasien.Click
             If _frmPasien Is Nothing OrElse _frmPasien.IsDisposed Then _frmPasien = New FrmPasien()
+            SetActiveMenu(btnPasien)
             OpenChild(_frmPasien, "Data Pasien")
             _frmPasien.RefreshData()
         End Sub
 
         Private Sub btnAntrean_Click(sender As Object, e As EventArgs) Handles btnAntrean.Click
             If _frmAntrean Is Nothing OrElse _frmAntrean.IsDisposed Then _frmAntrean = New FrmAntrean()
+            SetActiveMenu(btnAntrean)
             OpenChild(_frmAntrean, "Antrean Pasien")
             _frmAntrean.RefreshData()
         End Sub
 
         Private Sub btnKunjungan_Click(sender As Object, e As EventArgs) Handles btnKunjungan.Click
             If _frmKunjungan Is Nothing OrElse _frmKunjungan.IsDisposed Then _frmKunjungan = New FrmKunjungan()
+            SetActiveMenu(btnKunjungan)
             OpenChild(_frmKunjungan, "Data Kunjungan")
             _frmKunjungan.RefreshData()
         End Sub
@@ -63,6 +144,7 @@ Namespace Forms
             child.Visible = True
             child.BringToFront()
             lblJudulHalaman.Text = title
+            Text = $"Medika — {title}"
         End Sub
 
         Private Sub ShowDashboard()
@@ -71,7 +153,9 @@ Namespace Forms
             Next
             pnlDashboard.Visible = True
             pnlDashboard.BringToFront()
+            SetActiveMenu(btnDashboard)
             lblJudulHalaman.Text = "Dashboard"
+            Text = "Medika — Dashboard"
             RefreshDashboard()
         End Sub
 

@@ -1,3 +1,6 @@
+Imports Guna.UI2.WinForms
+Imports KlinikRawatJalan.Controls
+
 Namespace Forms
 <Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()>
 Partial Class FrmMain
@@ -17,191 +20,310 @@ Partial Class FrmMain
     Private Sub InitializeComponent()
         components = New System.ComponentModel.Container()
         pnlSidebar = New Panel()
+        picLogo = New PictureBox()
         lblAppName = New Label()
-        btnDashboard = New Button()
-        btnPasien = New Button()
-        btnAntrean = New Button()
-        btnKunjungan = New Button()
-        btnLogout = New Button()
+        btnDashboard = New Guna2Button()
+        btnPasien = New Guna2Button()
+        btnAntrean = New Guna2Button()
+        btnKunjungan = New Guna2Button()
+        btnLogout = New Guna2Button()
         pnlHeader = New Panel()
         lblJudulHalaman = New Label()
         lblPetugas = New Label()
         lblTanggal = New Label()
         pnlContent = New Panel()
         pnlDashboard = New Panel()
+        pnlKartuPasien = New RoundedPanel()
+        picKartuPasien = New PictureBox()
         lblKartuPasien = New Label()
         lblTotalPasien = New Label()
+        pnlKartuAktif = New RoundedPanel()
+        picKartuAktif = New PictureBox()
         lblKartuAktif = New Label()
         lblAntreanAktif = New Label()
+        pnlKartuSelesai = New RoundedPanel()
+        picKartuSelesai = New PictureBox()
         lblKartuSelesai = New Label()
         lblKunjunganSelesai = New Label()
+        lblJudulAntrean = New Label()
+        pnlGridAntrean = New RoundedPanel()
         dgvAntreanAktif = New DataGridView()
         colNoAntrean = New DataGridViewTextBoxColumn()
         colNama = New DataGridViewTextBoxColumn()
         colPoli = New DataGridViewTextBoxColumn()
         colStatus = New DataGridViewTextBoxColumn()
-        lblJudulAntrean = New Label()
         tmrJam = New Timer(components)
+        CType(picLogo, ComponentModel.ISupportInitialize).BeginInit()
+        CType(picKartuPasien, ComponentModel.ISupportInitialize).BeginInit()
+        CType(picKartuAktif, ComponentModel.ISupportInitialize).BeginInit()
+        CType(picKartuSelesai, ComponentModel.ISupportInitialize).BeginInit()
         CType(dgvAntreanAktif, ComponentModel.ISupportInitialize).BeginInit()
         pnlSidebar.SuspendLayout()
         pnlHeader.SuspendLayout()
         pnlContent.SuspendLayout()
         pnlDashboard.SuspendLayout()
+        pnlKartuPasien.SuspendLayout()
+        pnlKartuAktif.SuspendLayout()
+        pnlKartuSelesai.SuspendLayout()
+        pnlGridAntrean.SuspendLayout()
         SuspendLayout()
-        pnlSidebar.BackColor = Color.FromArgb(22, 75, 91)
+
+        ' pnlSidebar
         pnlSidebar.Controls.Add(btnLogout)
         pnlSidebar.Controls.Add(btnKunjungan)
         pnlSidebar.Controls.Add(btnAntrean)
         pnlSidebar.Controls.Add(btnPasien)
         pnlSidebar.Controls.Add(btnDashboard)
         pnlSidebar.Controls.Add(lblAppName)
+        pnlSidebar.Controls.Add(picLogo)
         pnlSidebar.Dock = DockStyle.Left
         pnlSidebar.Name = "pnlSidebar"
-        pnlSidebar.Size = New Size(220, 720)
+        pnlSidebar.Size = New Size(228, 720)
+
+        ' picLogo
+        picLogo.BackColor = Color.Transparent
+        picLogo.Location = New Point(20, 22)
+        picLogo.Name = "picLogo"
+        picLogo.Size = New Size(28, 28)
+        picLogo.SizeMode = PictureBoxSizeMode.CenterImage
+        picLogo.TabIndex = 0
+        picLogo.TabStop = False
+
+        ' lblAppName
         lblAppName.AutoSize = True
-        lblAppName.Font = New Font("Segoe UI", 16.0F, FontStyle.Bold)
         lblAppName.ForeColor = Color.White
-        lblAppName.Location = New Point(20, 25)
+        lblAppName.Location = New Point(54, 21)
         lblAppName.Name = "lblAppName"
-        lblAppName.Size = New Size(176, 30)
-        lblAppName.TabIndex = 0
-        lblAppName.Text = "Klinik Medika"
-        btnDashboard.Location = New Point(12, 100)
+        lblAppName.Size = New Size(86, 30)
+        lblAppName.TabIndex = 1
+        lblAppName.Text = "Medika"
+
+        ' btnDashboard
+        btnDashboard.Location = New Point(12, 92)
         btnDashboard.Name = "btnDashboard"
-        btnDashboard.Size = New Size(196, 44)
-        btnDashboard.TabIndex = 1
+        btnDashboard.Size = New Size(204, 42)
+        btnDashboard.TabIndex = 2
         btnDashboard.Text = "Dashboard"
-        btnDashboard.UseVisualStyleBackColor = True
-        btnPasien.Location = New Point(12, 154)
+
+        ' btnPasien
+        btnPasien.Location = New Point(12, 142)
         btnPasien.Name = "btnPasien"
-        btnPasien.Size = New Size(196, 44)
-        btnPasien.TabIndex = 2
+        btnPasien.Size = New Size(204, 42)
+        btnPasien.TabIndex = 3
         btnPasien.Text = "Data Pasien"
-        btnPasien.UseVisualStyleBackColor = True
-        btnAntrean.Location = New Point(12, 208)
+
+        ' btnAntrean
+        btnAntrean.Location = New Point(12, 192)
         btnAntrean.Name = "btnAntrean"
-        btnAntrean.Size = New Size(196, 44)
-        btnAntrean.TabIndex = 3
+        btnAntrean.Size = New Size(204, 42)
+        btnAntrean.TabIndex = 4
         btnAntrean.Text = "Antrean"
-        btnAntrean.UseVisualStyleBackColor = True
-        btnKunjungan.Location = New Point(12, 262)
+
+        ' btnKunjungan
+        btnKunjungan.Location = New Point(12, 242)
         btnKunjungan.Name = "btnKunjungan"
-        btnKunjungan.Size = New Size(196, 44)
-        btnKunjungan.TabIndex = 4
+        btnKunjungan.Size = New Size(204, 42)
+        btnKunjungan.TabIndex = 5
         btnKunjungan.Text = "Kunjungan"
-        btnKunjungan.UseVisualStyleBackColor = True
+
+        ' btnLogout
         btnLogout.Anchor = AnchorStyles.Left Or AnchorStyles.Bottom
-        btnLogout.Location = New Point(12, 655)
+        btnLogout.Location = New Point(12, 658)
         btnLogout.Name = "btnLogout"
-        btnLogout.Size = New Size(196, 44)
-        btnLogout.TabIndex = 5
-        btnLogout.Text = "Keluar / Logout"
-        btnLogout.UseVisualStyleBackColor = True
-        pnlHeader.BackColor = Color.White
+        btnLogout.Size = New Size(204, 42)
+        btnLogout.TabIndex = 6
+        btnLogout.Text = "Keluar"
+
+        ' pnlHeader
         pnlHeader.Controls.Add(lblTanggal)
         pnlHeader.Controls.Add(lblPetugas)
         pnlHeader.Controls.Add(lblJudulHalaman)
         pnlHeader.Dock = DockStyle.Top
         pnlHeader.Name = "pnlHeader"
-        pnlHeader.Size = New Size(980, 72)
+        pnlHeader.Size = New Size(972, 68)
+
+        ' lblJudulHalaman
         lblJudulHalaman.AutoSize = True
-        lblJudulHalaman.Font = New Font("Segoe UI", 16.0F, FontStyle.Bold)
-        lblJudulHalaman.Location = New Point(22, 17)
+        lblJudulHalaman.Location = New Point(24, 19)
         lblJudulHalaman.Name = "lblJudulHalaman"
         lblJudulHalaman.Size = New Size(132, 30)
         lblJudulHalaman.TabIndex = 0
         lblJudulHalaman.Text = "Dashboard"
+
+        ' lblPetugas
         lblPetugas.Anchor = AnchorStyles.Top Or AnchorStyles.Right
         lblPetugas.AutoSize = True
-        lblPetugas.Location = New Point(665, 17)
+        lblPetugas.Location = New Point(730, 14)
         lblPetugas.Name = "lblPetugas"
         lblPetugas.Size = New Size(85, 19)
         lblPetugas.TabIndex = 1
         lblPetugas.Text = "Petugas: -"
+
+        ' lblTanggal
         lblTanggal.Anchor = AnchorStyles.Top Or AnchorStyles.Right
         lblTanggal.AutoSize = True
-        lblTanggal.Location = New Point(665, 41)
+        lblTanggal.Location = New Point(730, 38)
         lblTanggal.Name = "lblTanggal"
         lblTanggal.Size = New Size(70, 19)
         lblTanggal.TabIndex = 2
         lblTanggal.Text = "Tanggal: -"
+
+        ' pnlContent
         pnlContent.Controls.Add(pnlDashboard)
         pnlContent.Dock = DockStyle.Fill
         pnlContent.Name = "pnlContent"
-        pnlContent.Padding = New Padding(18)
-        pnlContent.Size = New Size(980, 648)
-        pnlDashboard.Controls.Add(dgvAntreanAktif)
+        pnlContent.Padding = New Padding(24)
+        pnlContent.Size = New Size(972, 652)
+
+        ' pnlDashboard
+        pnlDashboard.Controls.Add(pnlGridAntrean)
         pnlDashboard.Controls.Add(lblJudulAntrean)
-        pnlDashboard.Controls.Add(lblKunjunganSelesai)
-        pnlDashboard.Controls.Add(lblKartuSelesai)
-        pnlDashboard.Controls.Add(lblAntreanAktif)
-        pnlDashboard.Controls.Add(lblKartuAktif)
-        pnlDashboard.Controls.Add(lblTotalPasien)
-        pnlDashboard.Controls.Add(lblKartuPasien)
+        pnlDashboard.Controls.Add(pnlKartuSelesai)
+        pnlDashboard.Controls.Add(pnlKartuAktif)
+        pnlDashboard.Controls.Add(pnlKartuPasien)
         pnlDashboard.Dock = DockStyle.Fill
         pnlDashboard.Name = "pnlDashboard"
-        pnlDashboard.Size = New Size(944, 612)
-        lblKartuPasien.BackColor = Color.FromArgb(226, 242, 240)
-        lblKartuPasien.Font = New Font("Segoe UI", 10.0F, FontStyle.Bold)
-        lblKartuPasien.Location = New Point(10, 12)
+        pnlDashboard.Size = New Size(924, 604)
+
+        ' pnlKartuPasien
+        pnlKartuPasien.AccentWidth = 5
+        pnlKartuPasien.Controls.Add(picKartuPasien)
+        pnlKartuPasien.Controls.Add(lblTotalPasien)
+        pnlKartuPasien.Controls.Add(lblKartuPasien)
+        pnlKartuPasien.Location = New Point(0, 0)
+        pnlKartuPasien.Name = "pnlKartuPasien"
+        pnlKartuPasien.Size = New Size(292, 104)
+        pnlKartuPasien.TabIndex = 0
+
+        ' lblKartuPasien
+        lblKartuPasien.AutoSize = True
+        lblKartuPasien.BackColor = Color.Transparent
+        lblKartuPasien.Location = New Point(20, 16)
         lblKartuPasien.Name = "lblKartuPasien"
-        lblKartuPasien.Size = New Size(285, 96)
+        lblKartuPasien.Size = New Size(156, 17)
         lblKartuPasien.TabIndex = 0
         lblKartuPasien.Text = "Total Pasien Terdaftar"
-        lblKartuPasien.TextAlign = ContentAlignment.TopLeft
+
+        ' lblTotalPasien
         lblTotalPasien.AutoSize = True
-        lblTotalPasien.Font = New Font("Segoe UI", 24.0F, FontStyle.Bold)
-        lblTotalPasien.Location = New Point(28, 43)
+        lblTotalPasien.BackColor = Color.Transparent
+        lblTotalPasien.Location = New Point(18, 42)
         lblTotalPasien.Name = "lblTotalPasien"
         lblTotalPasien.Size = New Size(38, 45)
         lblTotalPasien.TabIndex = 1
         lblTotalPasien.Text = "0"
-        lblKartuAktif.BackColor = Color.FromArgb(226, 242, 240)
-        lblKartuAktif.Font = New Font("Segoe UI", 10.0F, FontStyle.Bold)
-        lblKartuAktif.Location = New Point(315, 12)
+
+        ' picKartuPasien
+        picKartuPasien.BackColor = Color.Transparent
+        picKartuPasien.Location = New Point(236, 16)
+        picKartuPasien.Name = "picKartuPasien"
+        picKartuPasien.Size = New Size(36, 36)
+        picKartuPasien.SizeMode = PictureBoxSizeMode.CenterImage
+        picKartuPasien.TabIndex = 2
+        picKartuPasien.TabStop = False
+
+        ' pnlKartuAktif
+        pnlKartuAktif.AccentWidth = 5
+        pnlKartuAktif.Controls.Add(picKartuAktif)
+        pnlKartuAktif.Controls.Add(lblAntreanAktif)
+        pnlKartuAktif.Controls.Add(lblKartuAktif)
+        pnlKartuAktif.Location = New Point(308, 0)
+        pnlKartuAktif.Name = "pnlKartuAktif"
+        pnlKartuAktif.Size = New Size(292, 104)
+        pnlKartuAktif.TabIndex = 1
+
+        ' lblKartuAktif
+        lblKartuAktif.AutoSize = True
+        lblKartuAktif.BackColor = Color.Transparent
+        lblKartuAktif.Location = New Point(20, 16)
         lblKartuAktif.Name = "lblKartuAktif"
-        lblKartuAktif.Size = New Size(285, 96)
-        lblKartuAktif.TabIndex = 2
+        lblKartuAktif.Size = New Size(140, 17)
+        lblKartuAktif.TabIndex = 0
         lblKartuAktif.Text = "Antrean Aktif Hari Ini"
+
+        ' lblAntreanAktif
         lblAntreanAktif.AutoSize = True
-        lblAntreanAktif.Font = New Font("Segoe UI", 24.0F, FontStyle.Bold)
-        lblAntreanAktif.Location = New Point(333, 43)
+        lblAntreanAktif.BackColor = Color.Transparent
+        lblAntreanAktif.Location = New Point(18, 42)
         lblAntreanAktif.Name = "lblAntreanAktif"
         lblAntreanAktif.Size = New Size(38, 45)
-        lblAntreanAktif.TabIndex = 3
+        lblAntreanAktif.TabIndex = 1
         lblAntreanAktif.Text = "0"
-        lblKartuSelesai.BackColor = Color.FromArgb(226, 242, 240)
-        lblKartuSelesai.Font = New Font("Segoe UI", 10.0F, FontStyle.Bold)
-        lblKartuSelesai.Location = New Point(620, 12)
+
+        ' picKartuAktif
+        picKartuAktif.BackColor = Color.Transparent
+        picKartuAktif.Location = New Point(236, 16)
+        picKartuAktif.Name = "picKartuAktif"
+        picKartuAktif.Size = New Size(36, 36)
+        picKartuAktif.SizeMode = PictureBoxSizeMode.CenterImage
+        picKartuAktif.TabIndex = 2
+        picKartuAktif.TabStop = False
+
+        ' pnlKartuSelesai
+        pnlKartuSelesai.AccentWidth = 5
+        pnlKartuSelesai.Controls.Add(picKartuSelesai)
+        pnlKartuSelesai.Controls.Add(lblKunjunganSelesai)
+        pnlKartuSelesai.Controls.Add(lblKartuSelesai)
+        pnlKartuSelesai.Location = New Point(616, 0)
+        pnlKartuSelesai.Name = "pnlKartuSelesai"
+        pnlKartuSelesai.Size = New Size(292, 104)
+        pnlKartuSelesai.TabIndex = 2
+
+        ' lblKartuSelesai
+        lblKartuSelesai.AutoSize = True
+        lblKartuSelesai.BackColor = Color.Transparent
+        lblKartuSelesai.Location = New Point(20, 16)
         lblKartuSelesai.Name = "lblKartuSelesai"
-        lblKartuSelesai.Size = New Size(285, 96)
-        lblKartuSelesai.TabIndex = 4
+        lblKartuSelesai.Size = New Size(156, 17)
+        lblKartuSelesai.TabIndex = 0
         lblKartuSelesai.Text = "Antrean Selesai Hari Ini"
+
+        ' lblKunjunganSelesai
         lblKunjunganSelesai.AutoSize = True
-        lblKunjunganSelesai.Font = New Font("Segoe UI", 24.0F, FontStyle.Bold)
-        lblKunjunganSelesai.Location = New Point(638, 43)
+        lblKunjunganSelesai.BackColor = Color.Transparent
+        lblKunjunganSelesai.Location = New Point(18, 42)
         lblKunjunganSelesai.Name = "lblKunjunganSelesai"
         lblKunjunganSelesai.Size = New Size(38, 45)
-        lblKunjunganSelesai.TabIndex = 5
+        lblKunjunganSelesai.TabIndex = 1
         lblKunjunganSelesai.Text = "0"
+
+        ' picKartuSelesai
+        picKartuSelesai.BackColor = Color.Transparent
+        picKartuSelesai.Location = New Point(236, 16)
+        picKartuSelesai.Name = "picKartuSelesai"
+        picKartuSelesai.Size = New Size(36, 36)
+        picKartuSelesai.SizeMode = PictureBoxSizeMode.CenterImage
+        picKartuSelesai.TabIndex = 2
+        picKartuSelesai.TabStop = False
+
+        ' lblJudulAntrean
         lblJudulAntrean.AutoSize = True
-        lblJudulAntrean.Font = New Font("Segoe UI", 12.0F, FontStyle.Bold)
-        lblJudulAntrean.Location = New Point(10, 128)
+        lblJudulAntrean.Location = New Point(0, 128)
         lblJudulAntrean.Name = "lblJudulAntrean"
-        lblJudulAntrean.Size = New Size(148, 21)
-        lblJudulAntrean.TabIndex = 6
-        lblJudulAntrean.Text = "Antrean aktif hari ini"
+        lblJudulAntrean.Size = New Size(168, 21)
+        lblJudulAntrean.TabIndex = 3
+        lblJudulAntrean.Text = "Antrean Aktif Hari Ini"
+
+        ' pnlGridAntrean
+        pnlGridAntrean.Anchor = AnchorStyles.Top Or AnchorStyles.Bottom Or AnchorStyles.Left Or AnchorStyles.Right
+        pnlGridAntrean.Controls.Add(dgvAntreanAktif)
+        pnlGridAntrean.Location = New Point(0, 160)
+        pnlGridAntrean.Name = "pnlGridAntrean"
+        pnlGridAntrean.Padding = New Padding(12)
+        pnlGridAntrean.Size = New Size(924, 444)
+        pnlGridAntrean.TabIndex = 4
+
+        ' dgvAntreanAktif
         dgvAntreanAktif.AllowUserToAddRows = False
         dgvAntreanAktif.AllowUserToDeleteRows = False
-        dgvAntreanAktif.Anchor = AnchorStyles.Top Or AnchorStyles.Bottom Or AnchorStyles.Left Or AnchorStyles.Right
         dgvAntreanAktif.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
         dgvAntreanAktif.Columns.AddRange(New DataGridViewColumn() {colNoAntrean, colNama, colPoli, colStatus})
-        dgvAntreanAktif.Location = New Point(10, 162)
+        dgvAntreanAktif.Dock = DockStyle.Fill
         dgvAntreanAktif.Name = "dgvAntreanAktif"
         dgvAntreanAktif.ReadOnly = True
         dgvAntreanAktif.RowHeadersVisible = False
-        dgvAntreanAktif.Size = New Size(895, 420)
-        dgvAntreanAktif.TabIndex = 7
+        dgvAntreanAktif.Size = New Size(900, 420)
+        dgvAntreanAktif.TabIndex = 0
         colNoAntrean.DataPropertyName = "no_antrean"
         colNoAntrean.HeaderText = "No Antrean"
         colNoAntrean.Name = "colNoAntrean"
@@ -214,7 +336,11 @@ Partial Class FrmMain
         colStatus.DataPropertyName = "status_antrean"
         colStatus.HeaderText = "Status"
         colStatus.Name = "colStatus"
+
+        ' tmrJam
         tmrJam.Interval = 1000
+
+        ' FrmMain
         AutoScaleDimensions = New SizeF(7.0F, 17.0F)
         AutoScaleMode = AutoScaleMode.Font
         ClientSize = New Size(1200, 720)
@@ -225,9 +351,21 @@ Partial Class FrmMain
         MinimumSize = New Size(1100, 680)
         Name = "FrmMain"
         StartPosition = FormStartPosition.CenterScreen
-        Text = "Manajemen Administrasi Klinik"
+        Text = "Medika — Dashboard"
         WindowState = FormWindowState.Maximized
+
+        CType(picLogo, ComponentModel.ISupportInitialize).EndInit()
+        CType(picKartuPasien, ComponentModel.ISupportInitialize).EndInit()
+        CType(picKartuAktif, ComponentModel.ISupportInitialize).EndInit()
+        CType(picKartuSelesai, ComponentModel.ISupportInitialize).EndInit()
         CType(dgvAntreanAktif, ComponentModel.ISupportInitialize).EndInit()
+        pnlGridAntrean.ResumeLayout(False)
+        pnlKartuSelesai.ResumeLayout(False)
+        pnlKartuSelesai.PerformLayout()
+        pnlKartuAktif.ResumeLayout(False)
+        pnlKartuAktif.PerformLayout()
+        pnlKartuPasien.ResumeLayout(False)
+        pnlKartuPasien.PerformLayout()
         pnlDashboard.ResumeLayout(False)
         pnlDashboard.PerformLayout()
         pnlContent.ResumeLayout(False)
@@ -239,25 +377,33 @@ Partial Class FrmMain
     End Sub
 
     Friend WithEvents pnlSidebar As Panel
+    Friend WithEvents picLogo As PictureBox
     Friend WithEvents lblAppName As Label
-    Friend WithEvents btnDashboard As Button
-    Friend WithEvents btnPasien As Button
-    Friend WithEvents btnAntrean As Button
-    Friend WithEvents btnKunjungan As Button
-    Friend WithEvents btnLogout As Button
+    Friend WithEvents btnDashboard As Guna2Button
+    Friend WithEvents btnPasien As Guna2Button
+    Friend WithEvents btnAntrean As Guna2Button
+    Friend WithEvents btnKunjungan As Guna2Button
+    Friend WithEvents btnLogout As Guna2Button
     Friend WithEvents pnlHeader As Panel
     Friend WithEvents lblJudulHalaman As Label
     Friend WithEvents lblPetugas As Label
     Friend WithEvents lblTanggal As Label
     Friend WithEvents pnlContent As Panel
     Friend WithEvents pnlDashboard As Panel
+    Friend WithEvents pnlKartuPasien As RoundedPanel
+    Friend WithEvents picKartuPasien As PictureBox
     Friend WithEvents lblTotalPasien As Label
-    Friend WithEvents lblAntreanAktif As Label
-    Friend WithEvents lblKunjunganSelesai As Label
     Friend WithEvents lblKartuPasien As Label
+    Friend WithEvents pnlKartuAktif As RoundedPanel
+    Friend WithEvents picKartuAktif As PictureBox
+    Friend WithEvents lblAntreanAktif As Label
     Friend WithEvents lblKartuAktif As Label
+    Friend WithEvents pnlKartuSelesai As RoundedPanel
+    Friend WithEvents picKartuSelesai As PictureBox
+    Friend WithEvents lblKunjunganSelesai As Label
     Friend WithEvents lblKartuSelesai As Label
     Friend WithEvents lblJudulAntrean As Label
+    Friend WithEvents pnlGridAntrean As RoundedPanel
     Friend WithEvents dgvAntreanAktif As DataGridView
     Friend WithEvents colNoAntrean As DataGridViewTextBoxColumn
     Friend WithEvents colNama As DataGridViewTextBoxColumn

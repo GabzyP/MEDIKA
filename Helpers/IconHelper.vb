@@ -1,0 +1,65 @@
+Imports System.Drawing
+Imports FontAwesome.Sharp
+
+Namespace Helpers
+    Public Module IconHelper
+        Public Enum AppIcon
+            Dashboard
+            Pasien
+            Antrean
+            Kunjungan
+            Dokter
+            Apotek
+            Obat
+            Logout
+            Tambah
+            Edit
+            Hapus
+            Cari
+            Cetak
+            Ekspor
+            Hospital
+        End Enum
+
+        Public Function GetIconChar(icon As AppIcon) As IconChar
+            Select Case icon
+                Case AppIcon.Dashboard
+                    Return IconChar.GaugeHigh
+                Case AppIcon.Pasien
+                    Return IconChar.Users
+                Case AppIcon.Antrean
+                    Return IconChar.ListOl
+                Case AppIcon.Kunjungan
+                    Return IconChar.Stethoscope
+                Case AppIcon.Dokter
+                    Return IconChar.UserDoctor
+                Case AppIcon.Apotek
+                    Return IconChar.PrescriptionBottleMedical
+                Case AppIcon.Obat
+                    Return IconChar.Pills
+                Case AppIcon.Logout
+                    Return IconChar.RightFromBracket
+                Case AppIcon.Tambah
+                    Return IconChar.Plus
+                Case AppIcon.Edit
+                    Return IconChar.PenToSquare
+                Case AppIcon.Hapus
+                    Return IconChar.TrashCan
+                Case AppIcon.Cari
+                    Return IconChar.MagnifyingGlass
+                Case AppIcon.Cetak
+                    Return IconChar.Print
+                Case AppIcon.Ekspor
+                    Return IconChar.FileExport
+                Case AppIcon.Hospital
+                    Return IconChar.Hospital
+                Case Else
+                    Return IconChar.CircleInfo
+            End Select
+        End Function
+
+        Public Function GetIconBitmap(icon As AppIcon, color As Color, Optional size As Integer = 20) As Bitmap
+            Return GetIconChar(icon).ToBitmap(IconFont.Auto, size, color)
+        End Function
+    End Module
+End Namespace
