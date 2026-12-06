@@ -8,6 +8,8 @@ Namespace Forms
         Private _frmPasien As FrmPasien
         Private _frmAntrean As FrmAntrean
         Private _frmKunjungan As FrmKunjungan
+        Private _frmDokter As FrmDokter
+        Private _frmObat As FrmObat
 
         Public Sub New()
             InitializeComponent()
@@ -28,6 +30,8 @@ Namespace Forms
             btnPasien.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Pasien, Color.White, 18)
             btnAntrean.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Antrean, Color.White, 18)
             btnKunjungan.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Kunjungan, Color.White, 18)
+            btnDokter.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Dokter, Color.White, 18)
+            btnObat.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Obat, Color.White, 18)
 
             Theme.StyleDangerButton(btnLogout)
             btnLogout.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Logout, Color.White, 18)
@@ -78,7 +82,7 @@ Namespace Forms
         End Sub
 
         Private Sub SetActiveMenu(activeBtn As Guna2Button)
-            Dim menuButtons As Guna2Button() = {btnDashboard, btnPasien, btnAntrean, btnKunjungan}
+            Dim menuButtons As Guna2Button() = {btnDashboard, btnPasien, btnAntrean, btnKunjungan, btnDokter, btnObat}
             For Each btn As Guna2Button In menuButtons
                 Theme.StyleSidebarButton(btn, btn Is activeBtn)
             Next
@@ -128,6 +132,20 @@ Namespace Forms
             SetActiveMenu(btnKunjungan)
             OpenChild(_frmKunjungan, "Data Kunjungan")
             _frmKunjungan.RefreshData()
+        End Sub
+
+        Private Sub btnDokter_Click(sender As Object, e As EventArgs) Handles btnDokter.Click
+            If _frmDokter Is Nothing OrElse _frmDokter.IsDisposed Then _frmDokter = New FrmDokter()
+            SetActiveMenu(btnDokter)
+            OpenChild(_frmDokter, "Data Dokter")
+            _frmDokter.RefreshData()
+        End Sub
+
+        Private Sub btnObat_Click(sender As Object, e As EventArgs) Handles btnObat.Click
+            If _frmObat Is Nothing OrElse _frmObat.IsDisposed Then _frmObat = New FrmObat()
+            SetActiveMenu(btnObat)
+            OpenChild(_frmObat, "Data Obat")
+            _frmObat.RefreshData()
         End Sub
 
         Private Sub OpenChild(child As Form, title As String)

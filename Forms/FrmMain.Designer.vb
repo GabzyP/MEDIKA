@@ -26,6 +26,8 @@ Partial Class FrmMain
         btnPasien = New Guna2Button()
         btnAntrean = New Guna2Button()
         btnKunjungan = New Guna2Button()
+        btnDokter = New Guna2Button()
+        btnObat = New Guna2Button()
         btnLogout = New Guna2Button()
         pnlHeader = New Panel()
         lblJudulHalaman = New Label()
@@ -70,6 +72,8 @@ Partial Class FrmMain
 
         ' pnlSidebar
         pnlSidebar.Controls.Add(btnLogout)
+        pnlSidebar.Controls.Add(btnObat)
+        pnlSidebar.Controls.Add(btnDokter)
         pnlSidebar.Controls.Add(btnKunjungan)
         pnlSidebar.Controls.Add(btnAntrean)
         pnlSidebar.Controls.Add(btnPasien)
@@ -126,12 +130,26 @@ Partial Class FrmMain
         btnKunjungan.TabIndex = 5
         btnKunjungan.Text = "Kunjungan"
 
+        ' btnDokter
+        btnDokter.Location = New Point(12, 292)
+        btnDokter.Name = "btnDokter"
+        btnDokter.Size = New Size(204, 42)
+        btnDokter.TabIndex = 6
+        btnDokter.Text = "Data Dokter"
+
+        ' btnObat
+        btnObat.Location = New Point(12, 342)
+        btnObat.Name = "btnObat"
+        btnObat.Size = New Size(204, 42)
+        btnObat.TabIndex = 7
+        btnObat.Text = "Data Obat"
+
         ' btnLogout
         btnLogout.Anchor = AnchorStyles.Left Or AnchorStyles.Bottom
         btnLogout.Location = New Point(12, 658)
         btnLogout.Name = "btnLogout"
         btnLogout.Size = New Size(204, 42)
-        btnLogout.TabIndex = 6
+        btnLogout.TabIndex = 8
         btnLogout.Text = "Keluar"
 
         ' pnlHeader
@@ -383,6 +401,8 @@ Partial Class FrmMain
     Friend WithEvents btnPasien As Guna2Button
     Friend WithEvents btnAntrean As Guna2Button
     Friend WithEvents btnKunjungan As Guna2Button
+    Friend WithEvents btnDokter As Guna2Button
+    Friend WithEvents btnObat As Guna2Button
     Friend WithEvents btnLogout As Guna2Button
     Friend WithEvents pnlHeader As Panel
     Friend WithEvents lblJudulHalaman As Label

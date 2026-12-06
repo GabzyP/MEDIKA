@@ -7,6 +7,10 @@ Namespace Helpers
         Public Const PenyakitDalam As String = "Penyakit Dalam"
         Public Const Mata As String = "Mata"
 
+        Public Function GetAllPoli() As String()
+            Return New String() {Umum, Gigi, Anak, Kia, PenyakitDalam, Mata}
+        End Function
+
         Public Function GetKode(poli As String) As String
             Select Case poli
                 Case Umum : Return "UM"

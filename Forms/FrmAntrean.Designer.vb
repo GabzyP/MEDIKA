@@ -30,6 +30,8 @@ Namespace Forms
             lblNomor = New Label()
             cmbStatus = New ComboBox()
             lblStatus = New Label()
+            cmbDokter = New ComboBox()
+            lblDokter = New Label()
             cmbPoli = New ComboBox()
             lblPoli = New Label()
             dtpTglAntrean = New DateTimePicker()
@@ -43,10 +45,12 @@ Namespace Forms
             dgvAntrean = New DataGridView()
             colIdAntrean = New DataGridViewTextBoxColumn()
             colIdPasien = New DataGridViewTextBoxColumn()
-            colNoAntrean = New DataGridViewTextBoxColumn()
+            colIdDokter = New DataGridViewTextBoxColumn()
+        colNoAntrean = New DataGridViewTextBoxColumn()
             colNoRm = New DataGridViewTextBoxColumn()
             colNamaPasien = New DataGridViewTextBoxColumn()
             colPoli = New DataGridViewTextBoxColumn()
+            colDokter = New DataGridViewTextBoxColumn()
             colTanggal = New DataGridViewTextBoxColumn()
             colStatusAntrean = New DataGridViewTextBoxColumn()
             pnlSpacerGrid = New Panel()
@@ -68,6 +72,7 @@ Namespace Forms
             SuspendLayout()
 
             ' pnlEditor
+            pnlEditor.AutoScroll = True
             pnlEditor.Controls.Add(btnCetakStruk)
             pnlEditor.Controls.Add(btnHapus)
             pnlEditor.Controls.Add(btnUbah)
@@ -79,6 +84,8 @@ Namespace Forms
             pnlEditor.Controls.Add(lblNomor)
             pnlEditor.Controls.Add(cmbStatus)
             pnlEditor.Controls.Add(lblStatus)
+            pnlEditor.Controls.Add(cmbDokter)
+            pnlEditor.Controls.Add(lblDokter)
             pnlEditor.Controls.Add(cmbPoli)
             pnlEditor.Controls.Add(lblPoli)
             pnlEditor.Controls.Add(dtpTglAntrean)
@@ -149,76 +156,90 @@ Namespace Forms
             cmbPoli.Size = New Size(318, 25)
             cmbPoli.TabIndex = 7
 
+            lblDokter.AutoSize = True
+            lblDokter.BackColor = Color.Transparent
+            lblDokter.Location = New Point(16, 240)
+            lblDokter.Name = "lblDokter"
+            lblDokter.Size = New Size(49, 19)
+            lblDokter.TabIndex = 8
+            lblDokter.Text = "Dokter"
+
+            cmbDokter.DropDownStyle = ComboBoxStyle.DropDownList
+            cmbDokter.Location = New Point(16, 262)
+            cmbDokter.Name = "cmbDokter"
+            cmbDokter.Size = New Size(318, 25)
+            cmbDokter.TabIndex = 9
+
             lblStatus.AutoSize = True
             lblStatus.BackColor = Color.Transparent
-            lblStatus.Location = New Point(16, 240)
+            lblStatus.Location = New Point(16, 296)
             lblStatus.Name = "lblStatus"
             lblStatus.Size = New Size(45, 19)
-            lblStatus.TabIndex = 8
+            lblStatus.TabIndex = 10
             lblStatus.Text = "Status"
 
             cmbStatus.DropDownStyle = ComboBoxStyle.DropDownList
             cmbStatus.Items.AddRange(New Object() {"Menunggu", "Diperiksa", "Selesai", "Batal"})
-            cmbStatus.Location = New Point(16, 262)
+            cmbStatus.Location = New Point(16, 318)
             cmbStatus.Name = "cmbStatus"
             cmbStatus.Size = New Size(318, 25)
-            cmbStatus.TabIndex = 9
+            cmbStatus.TabIndex = 11
 
             lblNomor.AutoSize = True
             lblNomor.BackColor = Color.Transparent
-            lblNomor.Location = New Point(16, 300)
+            lblNomor.Location = New Point(16, 354)
             lblNomor.Name = "lblNomor"
             lblNomor.Size = New Size(106, 19)
-            lblNomor.TabIndex = 10
+            lblNomor.TabIndex = 12
             lblNomor.Text = "Nomor Antrean"
 
             lblNoAntrean.BackColor = Color.Transparent
-            lblNoAntrean.Location = New Point(16, 322)
+            lblNoAntrean.Location = New Point(16, 376)
             lblNoAntrean.Name = "lblNoAntrean"
             lblNoAntrean.Size = New Size(318, 36)
-            lblNoAntrean.TabIndex = 11
+            lblNoAntrean.TabIndex = 13
             lblNoAntrean.Text = "-"
 
-            btnAmbilAntrean.Location = New Point(16, 368)
+            btnAmbilAntrean.Location = New Point(16, 420)
             btnAmbilAntrean.Name = "btnAmbilAntrean"
             btnAmbilAntrean.Size = New Size(318, 36)
-            btnAmbilAntrean.TabIndex = 12
+            btnAmbilAntrean.TabIndex = 14
             btnAmbilAntrean.Text = "Ambil Antrean"
 
-            btnPanggil.Location = New Point(16, 412)
+            btnPanggil.Location = New Point(16, 464)
             btnPanggil.Name = "btnPanggil"
             btnPanggil.Size = New Size(153, 36)
-            btnPanggil.TabIndex = 13
+            btnPanggil.TabIndex = 15
             btnPanggil.Text = "Panggil"
 
-            btnSelesai.Location = New Point(181, 412)
+            btnSelesai.Location = New Point(181, 464)
             btnSelesai.Name = "btnSelesai"
             btnSelesai.Size = New Size(153, 36)
-            btnSelesai.TabIndex = 14
+            btnSelesai.TabIndex = 16
             btnSelesai.Text = "Selesai"
 
-            btnBatalAntrean.Location = New Point(16, 456)
+            btnBatalAntrean.Location = New Point(16, 508)
             btnBatalAntrean.Name = "btnBatalAntrean"
             btnBatalAntrean.Size = New Size(153, 36)
-            btnBatalAntrean.TabIndex = 15
+            btnBatalAntrean.TabIndex = 17
             btnBatalAntrean.Text = "Batal Antrean"
 
-            btnUbah.Location = New Point(181, 456)
+            btnUbah.Location = New Point(181, 508)
             btnUbah.Name = "btnUbah"
             btnUbah.Size = New Size(153, 36)
-            btnUbah.TabIndex = 16
+            btnUbah.TabIndex = 18
             btnUbah.Text = "Ubah"
 
-            btnHapus.Location = New Point(16, 500)
+            btnHapus.Location = New Point(16, 552)
             btnHapus.Name = "btnHapus"
             btnHapus.Size = New Size(153, 36)
-            btnHapus.TabIndex = 17
+            btnHapus.TabIndex = 19
             btnHapus.Text = "Hapus"
 
-            btnCetakStruk.Location = New Point(181, 500)
+            btnCetakStruk.Location = New Point(181, 552)
             btnCetakStruk.Name = "btnCetakStruk"
             btnCetakStruk.Size = New Size(153, 36)
-            btnCetakStruk.TabIndex = 18
+            btnCetakStruk.TabIndex = 20
             btnCetakStruk.Text = "Cetak Struk"
 
             ' pnlKanan
@@ -315,7 +336,7 @@ Namespace Forms
             dgvAntrean.AllowUserToAddRows = False
             dgvAntrean.AllowUserToDeleteRows = False
             dgvAntrean.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
-            dgvAntrean.Columns.AddRange(New DataGridViewColumn() {colIdAntrean, colIdPasien, colNoAntrean, colNoRm, colNamaPasien, colPoli, colTanggal, colStatusAntrean})
+            dgvAntrean.Columns.AddRange(New DataGridViewColumn() {colIdAntrean, colIdPasien, colIdDokter, colNoAntrean, colNoRm, colNamaPasien, colPoli, colDokter, colTanggal, colStatusAntrean})
             dgvAntrean.Dock = DockStyle.Fill
             dgvAntrean.Name = "dgvAntrean"
             dgvAntrean.ReadOnly = True
@@ -333,6 +354,11 @@ Namespace Forms
             colIdPasien.Name = "colIdPasien"
             colIdPasien.ReadOnly = True
             colIdPasien.Visible = False
+            colIdDokter.DataPropertyName = "id_dokter"
+            colIdDokter.HeaderText = "ID Dokter"
+            colIdDokter.Name = "colIdDokter"
+            colIdDokter.ReadOnly = True
+            colIdDokter.Visible = False
             colNoAntrean.DataPropertyName = "no_antrean"
             colNoAntrean.HeaderText = "No Antrean"
             colNoAntrean.Name = "colNoAntrean"
@@ -349,6 +375,10 @@ Namespace Forms
             colPoli.HeaderText = "Poli"
             colPoli.Name = "colPoli"
             colPoli.ReadOnly = True
+            colDokter.DataPropertyName = "nama_dokter"
+            colDokter.HeaderText = "Dokter"
+            colDokter.Name = "colDokter"
+            colDokter.ReadOnly = True
             colTanggal.DataPropertyName = "tgl_antrean"
             colTanggal.HeaderText = "Tanggal"
             colTanggal.Name = "colTanggal"
@@ -392,6 +422,8 @@ Namespace Forms
         Friend WithEvents dtpTglAntrean As DateTimePicker
         Friend WithEvents lblPoli As Label
         Friend WithEvents cmbPoli As ComboBox
+        Friend WithEvents lblDokter As Label
+        Friend WithEvents cmbDokter As ComboBox
         Friend WithEvents lblStatus As Label
         Friend WithEvents cmbStatus As ComboBox
         Friend WithEvents lblNomor As Label
@@ -417,10 +449,12 @@ Namespace Forms
         Friend WithEvents dgvAntrean As DataGridView
         Friend WithEvents colIdAntrean As DataGridViewTextBoxColumn
         Friend WithEvents colIdPasien As DataGridViewTextBoxColumn
+        Friend WithEvents colIdDokter As DataGridViewTextBoxColumn
         Friend WithEvents colNoAntrean As DataGridViewTextBoxColumn
         Friend WithEvents colNoRm As DataGridViewTextBoxColumn
         Friend WithEvents colNamaPasien As DataGridViewTextBoxColumn
         Friend WithEvents colPoli As DataGridViewTextBoxColumn
+        Friend WithEvents colDokter As DataGridViewTextBoxColumn
         Friend WithEvents colTanggal As DataGridViewTextBoxColumn
         Friend WithEvents colStatusAntrean As DataGridViewTextBoxColumn
         Friend WithEvents dlgSimpanStruk As SaveFileDialog
