@@ -116,5 +116,52 @@ Namespace Helpers
                 End Using
             End Using
         End Sub
+
+        Public Sub BuatPdfLaporanApotek(data As DataTable, path As String, periode As String)
+            QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community
+            QuestPDF.Fluent.Document.Create(Sub(document)
+                document.Page(Sub(page)
+                    page.Size(QuestPDF.Helpers.PageSizes.A4)
+                    page.Margin(24)
+                    page.DefaultTextStyle(Function(style) style.FontSize(8))
+                    page.Header().Column(Sub(header)
+                        header.Item().Text("MEDIKA — APOTEK").FontSize(16).Bold()
+                        header.Item().Text("Laporan Penjualan Resep Selesai")
+                        header.Item().Text($"Periode: {periode}")
+                    End Sub)
+                    page.Content().Column(Sub(content)
+                        content.Item().PaddingVertical(8).Table(Sub(table)
+                            table.ColumnsDefinition(Sub(columns)
+                                For Each column As DataColumn In data.Columns
+                                    columns.RelativeColumn()
+                                Next
+                            End Sub)
+                            table.Header(Sub(header)
+                                For Each column As DataColumn In data.Columns
+                                    header.Cell().BorderBottom(1).Padding(3).Text(column.ColumnName).Bold()
+                                Next
+                            End Sub)
+                            For Each row As DataRow In data.Rows
+                                For Each column As DataColumn In data.Columns
+                                    table.Cell().BorderBottom(0.5F).Padding(3).Text(If(row.IsNull(column), String.Empty, Convert.ToString(row(column), IdCulture)))
+                                Next
+                            Next
+                        End Sub)
+                        Dim total As Decimal = 0D
+                        If data.Columns.Contains("total_harga") Then
+                            For Each row As DataRow In data.Rows
+                                If Not row.IsNull("total_harga") Then total += Convert.ToDecimal(row("total_harga"), CultureInfo.InvariantCulture)
+                            Next
+                        End If
+                        content.Item().AlignRight().Text($"Total penjualan obat: {total.ToString("C0", IdCulture)}").Bold()
+                    End Sub)
+                    page.Footer().AlignCenter().Text(
+                        Sub(text)
+                            text.Span($"Dicetak {DateTime.Now.ToString("dd/MM/yyyy HH:mm", IdCulture)} | Halaman ")
+                            text.CurrentPageNumber()
+                        End Sub)
+                End Sub)
+            End Sub).GeneratePdf(path)
+        End Sub
     End Module
 End Namespace

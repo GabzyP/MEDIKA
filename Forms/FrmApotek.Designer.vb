@@ -39,6 +39,8 @@ Partial Class FrmApotek
         cmbFilterStatus = New ComboBox()
         btnTerapkanFilter = New Guna2Button()
         btnResetFilter = New Guna2Button()
+        btnEksporApotekCsv = New Guna2Button()
+        btnCetakApotekPdf = New Guna2Button()
         pnlDetail = New RoundedPanel()
         lblJudulDetail = New Label()
         lblInfoResep = New Label()
@@ -54,6 +56,8 @@ Partial Class FrmApotek
         btnBatalResep = New Guna2Button()
         btnCetakStrukObat = New Guna2Button()
         dlgSimpanStrukObat = New SaveFileDialog()
+        dlgSimpanCsv = New SaveFileDialog()
+        dlgSimpanPdf = New SaveFileDialog()
         pnlKiri.SuspendLayout()
         pnlGridResep.SuspendLayout()
         pnlFilter.SuspendLayout()
@@ -171,6 +175,8 @@ Partial Class FrmApotek
         pnlKiri.Size = New Size(732, 640)
 
         ' pnlFilter
+        pnlFilter.Controls.Add(btnCetakApotekPdf)
+        pnlFilter.Controls.Add(btnEksporApotekCsv)
         pnlFilter.Controls.Add(btnResetFilter)
         pnlFilter.Controls.Add(btnTerapkanFilter)
         pnlFilter.Controls.Add(cmbFilterStatus)
@@ -238,6 +244,18 @@ Partial Class FrmApotek
         btnResetFilter.TabIndex = 7
         btnResetFilter.Text = "Reset"
 
+        btnEksporApotekCsv.Location = New Point(240, 48)
+        btnEksporApotekCsv.Name = "btnEksporApotekCsv"
+        btnEksporApotekCsv.Size = New Size(118, 32)
+        btnEksporApotekCsv.TabIndex = 8
+        btnEksporApotekCsv.Text = "Ekspor CSV"
+
+        btnCetakApotekPdf.Location = New Point(368, 48)
+        btnCetakApotekPdf.Name = "btnCetakApotekPdf"
+        btnCetakApotekPdf.Size = New Size(118, 32)
+        btnCetakApotekPdf.TabIndex = 9
+        btnCetakApotekPdf.Text = "Cetak PDF"
+
         ' pnlSpacerKiri
         pnlSpacerKiri.Dock = DockStyle.Top
         pnlSpacerKiri.Name = "pnlSpacerKiri"
@@ -293,6 +311,14 @@ Partial Class FrmApotek
         dlgSimpanStrukObat.Filter = "PDF (*.pdf)|*.pdf"
         dlgSimpanStrukObat.Title = "Simpan Struk Resep Obat"
 
+        dlgSimpanCsv.DefaultExt = "csv"
+        dlgSimpanCsv.Filter = "CSV (*.csv)|*.csv"
+        dlgSimpanCsv.Title = "Ekspor Laporan Apotek ke CSV"
+
+        dlgSimpanPdf.DefaultExt = "pdf"
+        dlgSimpanPdf.Filter = "PDF (*.pdf)|*.pdf"
+        dlgSimpanPdf.Title = "Simpan Laporan Apotek"
+
         AutoScaleDimensions = New SizeF(7.0F, 17.0F)
         AutoScaleMode = AutoScaleMode.Font
         ClientSize = New Size(1160, 640)
@@ -326,6 +352,8 @@ Partial Class FrmApotek
     Friend WithEvents cmbFilterStatus As ComboBox
     Friend WithEvents btnTerapkanFilter As Guna2Button
     Friend WithEvents btnResetFilter As Guna2Button
+    Friend WithEvents btnEksporApotekCsv As Guna2Button
+    Friend WithEvents btnCetakApotekPdf As Guna2Button
     Friend WithEvents dgvResep As DataGridView
     Friend WithEvents colIdResep As DataGridViewTextBoxColumn
     Friend WithEvents colTglResep As DataGridViewTextBoxColumn
@@ -350,5 +378,7 @@ Partial Class FrmApotek
     Friend WithEvents btnBatalResep As Guna2Button
     Friend WithEvents btnCetakStrukObat As Guna2Button
     Friend WithEvents dlgSimpanStrukObat As SaveFileDialog
+    Friend WithEvents dlgSimpanCsv As SaveFileDialog
+    Friend WithEvents dlgSimpanPdf As SaveFileDialog
 End Class
 End Namespace

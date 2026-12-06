@@ -48,6 +48,16 @@ Namespace Forms
             Theme.StyleSecondaryButton(btnResetFilter)
             btnResetFilter.Height = 32
 
+            Theme.StyleSecondaryButton(btnEksporApotekCsv)
+            btnEksporApotekCsv.Height = 32
+            btnEksporApotekCsv.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Ekspor, Theme.WarnaUtama, 15)
+            btnEksporApotekCsv.ImageOffset = New Point(-4, 0)
+
+            Theme.StyleSecondaryButton(btnCetakApotekPdf)
+            btnCetakApotekPdf.Height = 32
+            btnCetakApotekPdf.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Cetak, Theme.WarnaUtama, 15)
+            btnCetakApotekPdf.ImageOffset = New Point(-4, 0)
+
             Theme.StyleAccentButton(btnSiapkan)
             Theme.StyleSuccessButton(btnSelesaikan)
             Theme.StyleDangerButton(btnBatalResep)
@@ -262,6 +272,56 @@ Namespace Forms
             cmbFilterStatus.SelectedIndex = 0
             RefreshData()
             ClearSelectionState()
+        End Sub
+
+        Private Function GetCompletedReportTable() As DataTable
+            If dtpDari.Value.Date > dtpSampai.Value.Date Then Return New DataTable()
+            Return Db.GetTable("SELECT r.id_resep, strftime('%d/%m/%Y', r.tgl_resep) AS tanggal, a.no_antrean, p.nama_pasien, a.poli_tujuan, r.total_harga " &
+                "FROM tb_resep r " &
+                "INNER JOIN tb_kunjungan k ON k.id_kunjungan = r.id_kunjungan " &
+                "INNER JOIN tb_antrean a ON a.id_antrean = k.id_antrean " &
+                "INNER JOIN tb_pasien p ON p.id_pasien = k.id_pasien " &
+                "WHERE r.status_resep = 'Selesai' AND r.tgl_resep BETWEEN @dari AND @sampai " &
+                "ORDER BY r.tgl_resep DESC, r.id_resep DESC;",
+                New Dictionary(Of String, Object) From {
+                    {"@dari", dtpDari.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)},
+                    {"@sampai", dtpSampai.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}
+                })
+        End Function
+
+        Private Sub btnEksporApotekCsv_Click(sender As Object, e As EventArgs) Handles btnEksporApotekCsv.Click
+            Dim reportData As DataTable = GetCompletedReportTable()
+            If reportData.Rows.Count = 0 Then
+                MessageBox.Show("Tidak ada resep selesai pada rentang tanggal tersebut.", "Informasi", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                Return
+            End If
+            dlgSimpanCsv.FileName = "apotek_" & Date.Today.ToString("yyyyMMdd", CultureInfo.InvariantCulture) & ".csv"
+            If dlgSimpanCsv.ShowDialog() <> DialogResult.OK Then Return
+            Try
+                Exporter.ExportCsv(reportData, dlgSimpanCsv.FileName)
+                MessageBox.Show("Laporan Apotek CSV berhasil diekspor.", "Informasi", MessageBoxButtons.OK, MessageBoxIcon.Information)
+            Catch ex As Exception
+                MessageBox.Show("File CSV tidak dapat dibuat.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            End Try
+        End Sub
+
+        Private Sub btnCetakApotekPdf_Click(sender As Object, e As EventArgs) Handles btnCetakApotekPdf.Click
+            Dim reportData As DataTable = GetCompletedReportTable()
+            If reportData.Rows.Count = 0 Then
+                MessageBox.Show("Tidak ada resep selesai pada rentang tanggal tersebut.", "Informasi", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                Return
+            End If
+            dlgSimpanPdf.FileName = "laporan_apotek_" & Date.Today.ToString("yyyyMMdd", CultureInfo.InvariantCulture) & ".pdf"
+            If dlgSimpanPdf.ShowDialog() <> DialogResult.OK Then Return
+            Try
+                Dim periode As String = dtpDari.Value.ToString("dd/MM/yyyy", _idCulture) & " - " & dtpSampai.Value.ToString("dd/MM/yyyy", _idCulture)
+                Exporter.BuatPdfLaporanApotek(reportData, dlgSimpanPdf.FileName, periode)
+                If MessageBox.Show("Laporan Apotek PDF berhasil disimpan. Buka sekarang?", "Laporan PDF", MessageBoxButtons.YesNo, MessageBoxIcon.Question) = DialogResult.Yes Then
+                    Process.Start(New ProcessStartInfo(dlgSimpanPdf.FileName) With {.UseShellExecute = True})
+                End If
+            Catch ex As Exception
+                MessageBox.Show("Laporan PDF Apotek tidak dapat dibuat.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            End Try
         End Sub
 
         Private Sub ClearSelectionState()

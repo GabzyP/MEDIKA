@@ -56,9 +56,15 @@ Partial Class FrmMain
         picKartuStok = New PictureBox()
         lblKartuStok = New Label()
         lblStokMenipis = New Label()
+        pnlKartuPendapatan = New RoundedPanel()
+        picKartuPendapatan = New PictureBox()
+        lblKartuPendapatan = New Label()
+        lblPendapatanHariIni = New Label()
         lblJudulAntrean = New Label()
         pnlGridAntrean = New RoundedPanel()
         dgvAntreanAktif = New DataGridView()
+        pnlGrafik = New RoundedPanel()
+        grafikKunjungan = New GrafikBatang()
         colNoAntrean = New DataGridViewTextBoxColumn()
         colNama = New DataGridViewTextBoxColumn()
         colPoli = New DataGridViewTextBoxColumn()
@@ -70,6 +76,7 @@ Partial Class FrmMain
         CType(picKartuSelesai, ComponentModel.ISupportInitialize).BeginInit()
         CType(picKartuResep, ComponentModel.ISupportInitialize).BeginInit()
         CType(picKartuStok, ComponentModel.ISupportInitialize).BeginInit()
+        CType(picKartuPendapatan, ComponentModel.ISupportInitialize).BeginInit()
         CType(dgvAntreanAktif, ComponentModel.ISupportInitialize).BeginInit()
         pnlSidebar.SuspendLayout()
         pnlHeader.SuspendLayout()
@@ -80,7 +87,9 @@ Partial Class FrmMain
         pnlKartuSelesai.SuspendLayout()
         pnlKartuResep.SuspendLayout()
         pnlKartuStok.SuspendLayout()
+        pnlKartuPendapatan.SuspendLayout()
         pnlGridAntrean.SuspendLayout()
+        pnlGrafik.SuspendLayout()
         SuspendLayout()
 
         ' pnlSidebar
@@ -215,8 +224,10 @@ Partial Class FrmMain
         pnlContent.Size = New Size(972, 652)
 
         ' pnlDashboard
+        pnlDashboard.Controls.Add(pnlGrafik)
         pnlDashboard.Controls.Add(pnlGridAntrean)
         pnlDashboard.Controls.Add(lblJudulAntrean)
+        pnlDashboard.Controls.Add(pnlKartuPendapatan)
         pnlDashboard.Controls.Add(pnlKartuStok)
         pnlDashboard.Controls.Add(pnlKartuResep)
         pnlDashboard.Controls.Add(pnlKartuSelesai)
@@ -405,12 +416,46 @@ Partial Class FrmMain
         picKartuStok.TabIndex = 2
         picKartuStok.TabStop = False
 
+        ' pnlKartuPendapatan
+        pnlKartuPendapatan.AccentWidth = 5
+        pnlKartuPendapatan.Controls.Add(picKartuPendapatan)
+        pnlKartuPendapatan.Controls.Add(lblPendapatanHariIni)
+        pnlKartuPendapatan.Controls.Add(lblKartuPendapatan)
+        pnlKartuPendapatan.Location = New Point(568, 112)
+        pnlKartuPendapatan.Name = "pnlKartuPendapatan"
+        pnlKartuPendapatan.Size = New Size(268, 96)
+        pnlKartuPendapatan.TabIndex = 5
+
+        lblKartuPendapatan.AutoSize = True
+        lblKartuPendapatan.BackColor = Color.Transparent
+        lblKartuPendapatan.Location = New Point(18, 14)
+        lblKartuPendapatan.Name = "lblKartuPendapatan"
+        lblKartuPendapatan.Size = New Size(134, 17)
+        lblKartuPendapatan.TabIndex = 0
+        lblKartuPendapatan.Text = "Pendapatan Hari Ini"
+
+        lblPendapatanHariIni.AutoSize = True
+        lblPendapatanHariIni.BackColor = Color.Transparent
+        lblPendapatanHariIni.Location = New Point(16, 44)
+        lblPendapatanHariIni.Name = "lblPendapatanHariIni"
+        lblPendapatanHariIni.Size = New Size(56, 36)
+        lblPendapatanHariIni.TabIndex = 1
+        lblPendapatanHariIni.Text = "Rp0"
+
+        picKartuPendapatan.BackColor = Color.Transparent
+        picKartuPendapatan.Location = New Point(216, 14)
+        picKartuPendapatan.Name = "picKartuPendapatan"
+        picKartuPendapatan.Size = New Size(36, 36)
+        picKartuPendapatan.SizeMode = PictureBoxSizeMode.CenterImage
+        picKartuPendapatan.TabIndex = 2
+        picKartuPendapatan.TabStop = False
+
         ' lblJudulAntrean
         lblJudulAntrean.AutoSize = True
         lblJudulAntrean.Location = New Point(0, 228)
         lblJudulAntrean.Name = "lblJudulAntrean"
         lblJudulAntrean.Size = New Size(168, 21)
-        lblJudulAntrean.TabIndex = 5
+        lblJudulAntrean.TabIndex = 6
         lblJudulAntrean.Text = "Antrean Aktif Hari Ini"
 
         ' pnlGridAntrean
@@ -419,8 +464,24 @@ Partial Class FrmMain
         pnlGridAntrean.Location = New Point(0, 258)
         pnlGridAntrean.Name = "pnlGridAntrean"
         pnlGridAntrean.Padding = New Padding(12)
-        pnlGridAntrean.Size = New Size(924, 346)
-        pnlGridAntrean.TabIndex = 6
+        pnlGridAntrean.Size = New Size(552, 346)
+        pnlGridAntrean.TabIndex = 7
+
+        ' pnlGrafik
+        pnlGrafik.Anchor = AnchorStyles.Top Or AnchorStyles.Bottom Or AnchorStyles.Right
+        pnlGrafik.Controls.Add(grafikKunjungan)
+        pnlGrafik.Location = New Point(568, 258)
+        pnlGrafik.Name = "pnlGrafik"
+        pnlGrafik.Padding = New Padding(8)
+        pnlGrafik.Size = New Size(356, 346)
+        pnlGrafik.TabIndex = 8
+
+        ' grafikKunjungan
+        grafikKunjungan.Dock = DockStyle.Fill
+        grafikKunjungan.Judul = "Kunjungan 7 Hari Terakhir"
+        grafikKunjungan.Name = "grafikKunjungan"
+        grafikKunjungan.Size = New Size(340, 330)
+        grafikKunjungan.TabIndex = 0
 
         ' dgvAntreanAktif
         dgvAntreanAktif.AllowUserToAddRows = False
@@ -469,8 +530,12 @@ Partial Class FrmMain
         CType(picKartuSelesai, ComponentModel.ISupportInitialize).EndInit()
         CType(picKartuResep, ComponentModel.ISupportInitialize).EndInit()
         CType(picKartuStok, ComponentModel.ISupportInitialize).EndInit()
+        CType(picKartuPendapatan, ComponentModel.ISupportInitialize).EndInit()
         CType(dgvAntreanAktif, ComponentModel.ISupportInitialize).EndInit()
+        pnlGrafik.ResumeLayout(False)
         pnlGridAntrean.ResumeLayout(False)
+        pnlKartuPendapatan.ResumeLayout(False)
+        pnlKartuPendapatan.PerformLayout()
         pnlKartuStok.ResumeLayout(False)
         pnlKartuStok.PerformLayout()
         pnlKartuResep.ResumeLayout(False)
@@ -528,9 +593,15 @@ Partial Class FrmMain
     Friend WithEvents picKartuStok As PictureBox
     Friend WithEvents lblStokMenipis As Label
     Friend WithEvents lblKartuStok As Label
+    Friend WithEvents pnlKartuPendapatan As RoundedPanel
+    Friend WithEvents picKartuPendapatan As PictureBox
+    Friend WithEvents lblPendapatanHariIni As Label
+    Friend WithEvents lblKartuPendapatan As Label
     Friend WithEvents lblJudulAntrean As Label
     Friend WithEvents pnlGridAntrean As RoundedPanel
     Friend WithEvents dgvAntreanAktif As DataGridView
+    Friend WithEvents pnlGrafik As RoundedPanel
+    Friend WithEvents grafikKunjungan As GrafikBatang
     Friend WithEvents colNoAntrean As DataGridViewTextBoxColumn
     Friend WithEvents colNama As DataGridViewTextBoxColumn
     Friend WithEvents colPoli As DataGridViewTextBoxColumn

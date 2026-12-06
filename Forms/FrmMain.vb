@@ -91,6 +91,16 @@ Namespace Forms
             lblStokMenipis.Font = Theme.FontAngkaKpi
             lblStokMenipis.ForeColor = Theme.WarnaTeks
 
+            Theme.StyleCard(pnlKartuPendapatan)
+            pnlKartuPendapatan.AccentColor = Theme.WarnaHijauAksi
+            picKartuPendapatan.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Hospital, Theme.WarnaHijauAksi, 28)
+            lblKartuPendapatan.Font = Theme.FontKecil
+            lblKartuPendapatan.ForeColor = Theme.WarnaTeksRedup
+            lblPendapatanHariIni.Font = New Font(Theme.FontAngkaKpi.FontFamily, 18.0F, FontStyle.Bold)
+            lblPendapatanHariIni.ForeColor = Theme.WarnaTeks
+
+            Theme.StyleCard(pnlGrafik)
+
             lblJudulAntrean.Font = Theme.FontSubJudul
             lblJudulAntrean.ForeColor = Theme.WarnaUtama
             Theme.StyleCard(pnlGridAntrean)
@@ -213,6 +223,32 @@ Namespace Forms
                 lblResepMenunggu.Text = Convert.ToString(Db.ExecuteScalar("SELECT COUNT(*) FROM tb_resep WHERE tgl_resep = @tanggal AND status_resep = 'Menunggu';",
                     New Dictionary(Of String, Object) From {{"@tanggal", today}}))
                 lblStokMenipis.Text = Convert.ToString(Db.ExecuteScalar("SELECT COUNT(*) FROM tb_obat WHERE stok <= stok_minimum;"))
+
+                Dim idCulture As Globalization.CultureInfo = Globalization.CultureInfo.GetCultureInfo("id-ID")
+                Dim biayaJasa As Decimal = Convert.ToDecimal(Db.ExecuteScalar("SELECT COALESCE(SUM(biaya), 0) FROM tb_kunjungan WHERE tgl_kunjungan = @tanggal;",
+                    New Dictionary(Of String, Object) From {{"@tanggal", today}}), Globalization.CultureInfo.InvariantCulture)
+                Dim biayaObat As Decimal = Convert.ToDecimal(Db.ExecuteScalar("SELECT COALESCE(SUM(total_harga), 0) FROM tb_resep WHERE tgl_resep = @tanggal AND status_resep = 'Selesai';",
+                    New Dictionary(Of String, Object) From {{"@tanggal", today}}), Globalization.CultureInfo.InvariantCulture)
+                lblPendapatanHariIni.Text = (biayaJasa + biayaObat).ToString("C0", idCulture)
+
+                Dim startDate As Date = Date.Today.AddDays(-6)
+                Dim chartRows As DataTable = Db.GetTable("SELECT tgl_kunjungan, COUNT(*) AS jumlah FROM tb_kunjungan WHERE tgl_kunjungan BETWEEN @dari AND @sampai GROUP BY tgl_kunjungan;",
+                    New Dictionary(Of String, Object) From {
+                        {"@dari", startDate.ToString("yyyy-MM-dd", Globalization.CultureInfo.InvariantCulture)},
+                        {"@sampai", today}
+                    })
+                Dim countsByDate As New Dictionary(Of String, Integer)()
+                For Each r As DataRow In chartRows.Rows
+                    countsByDate(Convert.ToString(r("tgl_kunjungan"))) = Convert.ToInt32(r("jumlah"))
+                Next
+                Dim series As New List(Of KeyValuePair(Of String, Integer))()
+                For offset As Integer = 0 To 6
+                    Dim d As Date = startDate.AddDays(offset)
+                    Dim iso As String = d.ToString("yyyy-MM-dd", Globalization.CultureInfo.InvariantCulture)
+                    Dim count As Integer = If(countsByDate.ContainsKey(iso), countsByDate(iso), 0)
+                    series.Add(New KeyValuePair(Of String, Integer)(d.ToString("dd/MM", idCulture), count))
+                Next
+                grafikKunjungan.SetData(series)
                 dgvAntreanAktif.DataSource = Db.GetTable("SELECT a.no_antrean, p.nama_pasien, a.poli_tujuan, a.status_antrean FROM tb_antrean a INNER JOIN tb_pasien p ON p.id_pasien = a.id_pasien WHERE a.tgl_antrean = @tanggal AND a.status_antrean IN ('Menunggu','Diperiksa') ORDER BY a.poli_tujuan, a.no_antrean;",
                     New Dictionary(Of String, Object) From {{"@tanggal", today}})
             Catch ex As Exception
