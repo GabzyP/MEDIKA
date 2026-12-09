@@ -27,7 +27,10 @@ Namespace Forms
             tlpKiri.BackColor = Theme.WarnaLatar
             tlpAntrean.BackColor = Theme.WarnaPermukaan
             pnlAntreanBody.BackColor = Theme.WarnaPermukaan
+            pnlAntreanKosong.BackColor = Theme.WarnaPermukaan
             flpAntreanResep.BackColor = Theme.WarnaPermukaan
+            Dim emptyImg As Image = IconHelper.LoadAssetImage("empty_state.png")
+            picEmptyApotek.Image = If(emptyImg, IconHelper.GetIconBitmap(IconHelper.AppIcon.Apotek, Theme.WarnaAksenHijau, 48))
             tlpRiwayat.BackColor = Theme.WarnaPermukaan
             tlpDetail.BackColor = Theme.WarnaPermukaan
             tlpAksi.BackColor = Theme.WarnaPermukaan
@@ -182,7 +185,7 @@ Namespace Forms
                     flpAntreanResep.Controls.Add(card)
                 Next
 
-                lblAntreanKosong.Visible = table.Rows.Count = 0
+                pnlAntreanKosong.Visible = table.Rows.Count = 0
                 flpAntreanResep.Visible = table.Rows.Count > 0
             Finally
                 flpAntreanResep.ResumeLayout()

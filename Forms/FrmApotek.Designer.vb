@@ -35,6 +35,8 @@ Partial Class FrmApotek
         tlpAntrean = New TableLayoutPanel()
         lblJudulAntreanResep = New Label()
         pnlAntreanBody = New Panel()
+        pnlAntreanKosong = New TableLayoutPanel()
+        picEmptyApotek = New PictureBox()
         lblAntreanKosong = New Label()
         flpAntreanResep = New FlowLayoutPanel()
         pnlGridResep = New RoundedPanel()
@@ -74,6 +76,8 @@ Partial Class FrmApotek
         pnlAntreanResep.SuspendLayout()
         tlpAntrean.SuspendLayout()
         pnlAntreanBody.SuspendLayout()
+        pnlAntreanKosong.SuspendLayout()
+        CType(picEmptyApotek, ComponentModel.ISupportInitialize).BeginInit()
         pnlGridResep.SuspendLayout()
         tlpRiwayat.SuspendLayout()
         pnlDetail.SuspendLayout()
@@ -228,7 +232,7 @@ Partial Class FrmApotek
         lblJudulAntreanResep.Text = "Antrean Resep Aktif"
         lblJudulAntreanResep.TextAlign = ContentAlignment.MiddleLeft
 
-        pnlAntreanBody.Controls.Add(lblAntreanKosong)
+        pnlAntreanBody.Controls.Add(pnlAntreanKosong)
         pnlAntreanBody.Controls.Add(flpAntreanResep)
         pnlAntreanBody.Dock = DockStyle.Fill
         pnlAntreanBody.Margin = New Padding(0, 4, 0, 0)
@@ -245,14 +249,34 @@ Partial Class FrmApotek
         flpAntreanResep.TabIndex = 0
         flpAntreanResep.WrapContents = True
 
+        pnlAntreanKosong.ColumnCount = 1
+        pnlAntreanKosong.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100.0F))
+        pnlAntreanKosong.Controls.Add(picEmptyApotek, 0, 0)
+        pnlAntreanKosong.Controls.Add(lblAntreanKosong, 0, 1)
+        pnlAntreanKosong.Dock = DockStyle.Fill
+        pnlAntreanKosong.Name = "pnlAntreanKosong"
+        pnlAntreanKosong.RowCount = 2
+        pnlAntreanKosong.RowStyles.Add(New RowStyle(SizeType.Percent, 70.0F))
+        pnlAntreanKosong.RowStyles.Add(New RowStyle(SizeType.Percent, 30.0F))
+        pnlAntreanKosong.Size = New Size(704, 170)
+        pnlAntreanKosong.TabIndex = 1
+        pnlAntreanKosong.Visible = False
+
+        picEmptyApotek.Anchor = AnchorStyles.Bottom
+        picEmptyApotek.BackColor = Color.Transparent
+        picEmptyApotek.Name = "picEmptyApotek"
+        picEmptyApotek.Size = New Size(112, 84)
+        picEmptyApotek.SizeMode = PictureBoxSizeMode.Zoom
+        picEmptyApotek.TabIndex = 0
+        picEmptyApotek.TabStop = False
+
         lblAntreanKosong.BackColor = Color.Transparent
         lblAntreanKosong.Dock = DockStyle.Fill
         lblAntreanKosong.Name = "lblAntreanKosong"
-        lblAntreanKosong.Size = New Size(704, 170)
+        lblAntreanKosong.Size = New Size(704, 50)
         lblAntreanKosong.TabIndex = 1
         lblAntreanKosong.Text = "Tidak ada resep aktif yang menunggu."
-        lblAntreanKosong.TextAlign = ContentAlignment.MiddleCenter
-        lblAntreanKosong.Visible = False
+        lblAntreanKosong.TextAlign = ContentAlignment.TopCenter
 
         ' pnlGridResep (Riwayat)
         pnlGridResep.Controls.Add(tlpRiwayat)
@@ -484,6 +508,8 @@ Partial Class FrmApotek
         tlpRiwayat.ResumeLayout(False)
         tlpRiwayat.PerformLayout()
         pnlGridResep.ResumeLayout(False)
+        CType(picEmptyApotek, ComponentModel.ISupportInitialize).EndInit()
+        pnlAntreanKosong.ResumeLayout(False)
         pnlAntreanBody.ResumeLayout(False)
         tlpAntrean.ResumeLayout(False)
         tlpAntrean.PerformLayout()
@@ -512,6 +538,8 @@ Partial Class FrmApotek
     Friend WithEvents tlpAntrean As TableLayoutPanel
     Friend WithEvents lblJudulAntreanResep As Label
     Friend WithEvents pnlAntreanBody As Panel
+    Friend WithEvents pnlAntreanKosong As TableLayoutPanel
+    Friend WithEvents picEmptyApotek As PictureBox
     Friend WithEvents flpAntreanResep As FlowLayoutPanel
     Friend WithEvents lblAntreanKosong As Label
     Friend WithEvents pnlGridResep As RoundedPanel

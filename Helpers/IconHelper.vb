@@ -96,5 +96,20 @@ Namespace Helpers
             End If
             Return Nothing
         End Function
+
+        Public Function LoadAssetImage(fileName As String) As Image
+            Dim assetPath As String = Path.Combine(Application.StartupPath, "Assets", fileName)
+            If Not File.Exists(assetPath) Then Return Nothing
+            Try
+                Dim bytes As Byte() = File.ReadAllBytes(assetPath)
+                Using ms As New MemoryStream(bytes)
+                    Using temp As Image = Image.FromStream(ms)
+                        Return New Bitmap(temp)
+                    End Using
+                End Using
+            Catch
+                Return Nothing
+            End Try
+        End Function
     End Module
 End Namespace
