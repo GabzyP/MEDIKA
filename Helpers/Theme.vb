@@ -29,6 +29,7 @@ Namespace Helpers
         Public ReadOnly WarnaStatusBiruLatar As Color = Color.FromArgb(227, 236, 253)     ' #E3ECFD
         Public ReadOnly WarnaStatusSelesaiLatar As Color = WarnaPanelLembut               ' #E4F4E9
         Public ReadOnly WarnaStatusBatalLatar As Color = Color.FromArgb(253, 236, 236)    ' #FDECEC
+        Public ReadOnly WarnaStatusAbuLatar As Color = Color.FromArgb(234, 239, 242)      ' #EAEFF2
 
         ' Skala radius & spasi
         Public Const RadiusKecil As Integer = 6
