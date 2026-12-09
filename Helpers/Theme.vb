@@ -215,6 +215,32 @@ Namespace Helpers
             End Select
         End Function
 
+        Public Function PoliBackColor(poli As String) As Color
+            Select Case If(poli, String.Empty).Trim().ToLowerInvariant()
+                Case "umum", "penyakit dalam"
+                    Return WarnaStatusBiruLatar
+                Case "gigi", "mata"
+                    Return WarnaStatusSelesaiLatar
+                Case "anak", "kia"
+                    Return WarnaStatusMenungguLatar
+                Case Else
+                    Return WarnaPanelLembut
+            End Select
+        End Function
+
+        Public Function PoliForeColor(poli As String) As Color
+            Select Case If(poli, String.Empty).Trim().ToLowerInvariant()
+                Case "umum", "penyakit dalam"
+                    Return WarnaAksenBiru
+                Case "gigi", "mata"
+                    Return WarnaHijauAksi
+                Case "anak", "kia"
+                    Return WarnaPeringatan
+                Case Else
+                    Return WarnaUtama
+            End Select
+        End Function
+
         Public Sub FormatStatusCell(grid As DataGridView, statusColumnName As String, e As DataGridViewCellFormattingEventArgs)
             If grid Is Nothing OrElse e.RowIndex < 0 OrElse e.ColumnIndex < 0 Then Return
             If grid.Columns(e.ColumnIndex).Name <> statusColumnName Then Return

@@ -1,3 +1,4 @@
+Imports KlinikRawatJalan.Controls
 Imports KlinikRawatJalan.Data
 Imports KlinikRawatJalan.Helpers
 Imports System.Data
@@ -13,13 +14,19 @@ Namespace Forms
 
         Private Sub ApplyTheme()
             BackColor = Theme.WarnaLatar
-            pnlKanan.BackColor = Theme.WarnaLatar
-            pnlSpacerGrid.BackColor = Theme.WarnaLatar
+            tlpMain.BackColor = Theme.WarnaLatar
+            tlpKiri.BackColor = Theme.WarnaLatar
+            tlpFilter.BackColor = Theme.WarnaPermukaan
+            flpDokter.BackColor = Theme.WarnaPermukaan
 
             Theme.StyleCard(pnlEditor)
             Theme.StyleCard(pnlGridAtas)
-            Theme.StyleCard(pnlGridDokter)
-            Theme.StyleGrid(dgvDokter)
+            Theme.StyleCard(pnlDaftarDokter)
+
+            lblJudulEditor.Font = Theme.FontSubJudul
+            lblJudulEditor.ForeColor = Theme.WarnaUtama
+            lblKosong.Font = Theme.FontBiasa
+            lblKosong.ForeColor = Theme.WarnaTeksRedup
 
             For Each lbl As Label In New Label() {lblNamaDokter, lblPoli, lblJadwalHari, lblJamMulai, lblJamSelesai, lblCari, lblFilterPoli}
                 lbl.Font = Theme.FontBiasaBold
@@ -58,17 +65,84 @@ Namespace Forms
 
         Public Sub RefreshData()
             Try
-                Dim sql As String = "SELECT id_dokter, nama_dokter, poli, jadwal_hari, jam_mulai, jam_selesai, CASE WHEN aktif = 1 THEN 'Aktif' ELSE 'Nonaktif' END AS status_aktif FROM tb_dokter WHERE nama_dokter LIKE @cari"
+                Dim sql As String = "SELECT id_dokter, nama_dokter, poli, jadwal_hari, jam_mulai, jam_selesai, aktif FROM tb_dokter WHERE nama_dokter LIKE @cari"
                 Dim parameters As New Dictionary(Of String, Object) From {{"@cari", "%" & txtCari.Text.Trim() & "%"}}
                 If cmbFilterPoli.SelectedIndex > 0 Then
                     sql &= " AND poli = @poli"
                     parameters.Add("@poli", Convert.ToString(cmbFilterPoli.SelectedItem))
                 End If
                 sql &= " ORDER BY poli, nama_dokter;"
-                dgvDokter.DataSource = Db.GetTable(sql, parameters)
+                Dim table As DataTable = Db.GetTable(sql, parameters)
+                RenderDoctorCards(table)
             Catch ex As Exception
                 MessageBox.Show("Data dokter tidak dapat dimuat.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
+        End Sub
+
+        Private Sub RenderDoctorCards(table As DataTable)
+            flpDokter.SuspendLayout()
+            Try
+                For Each ctrl As Control In flpDokter.Controls
+                    ctrl.Dispose()
+                Next
+                flpDokter.Controls.Clear()
+
+                For Each row As DataRow In table.Rows
+                    Dim id As Integer = Convert.ToInt32(row("id_dokter"))
+                    Dim nama As String = Convert.ToString(row("nama_dokter"))
+                    Dim poli As String = Convert.ToString(row("poli"))
+                    Dim hari As String = If(row.IsNull("jadwal_hari"), String.Empty, Convert.ToString(row("jadwal_hari")))
+                    Dim mulai As String = If(row.IsNull("jam_mulai"), String.Empty, Convert.ToString(row("jam_mulai")))
+                    Dim selesai As String = If(row.IsNull("jam_selesai"), String.Empty, Convert.ToString(row("jam_selesai")))
+                    Dim aktif As Boolean = Convert.ToInt32(row("aktif")) = 1
+
+                    Dim card As New DokterCard(id, nama, poli, hari, mulai, selesai, aktif)
+                    card.IsSelected = _selectedId.HasValue AndAlso _selectedId.Value = id
+                    AddHandler card.CardClicked, AddressOf DokterCard_Clicked
+                    flpDokter.Controls.Add(card)
+                Next
+
+                lblKosong.Visible = table.Rows.Count = 0
+                flpDokter.Visible = table.Rows.Count > 0
+            Finally
+                flpDokter.ResumeLayout()
+            End Try
+        End Sub
+
+        Private Sub DokterCard_Clicked(sender As Object, e As EventArgs)
+            Dim clicked As DokterCard = TryCast(sender, DokterCard)
+            If clicked Is Nothing Then Return
+            LoadDoctorIntoEditor(clicked.DokterId)
+        End Sub
+
+        Private Sub LoadDoctorIntoEditor(id As Integer)
+            Try
+                Dim result As DataTable = Db.GetTable("SELECT * FROM tb_dokter WHERE id_dokter=@id;", New Dictionary(Of String, Object) From {{"@id", id}})
+                If result.Rows.Count = 0 Then Return
+                Dim row As DataRow = result.Rows(0)
+                _selectedId = id
+                txtNamaDokter.Text = Convert.ToString(row("nama_dokter"))
+                cmbPoli.SelectedItem = Convert.ToString(row("poli"))
+                txtJadwalHari.Text = If(row.IsNull("jadwal_hari"), String.Empty, Convert.ToString(row("jadwal_hari")))
+                txtJamMulai.Text = If(row.IsNull("jam_mulai"), String.Empty, Convert.ToString(row("jam_mulai")))
+                txtJamSelesai.Text = If(row.IsNull("jam_selesai"), String.Empty, Convert.ToString(row("jam_selesai")))
+                chkAktif.Checked = Convert.ToInt32(row("aktif")) = 1
+                btnSimpan.Enabled = False
+                btnUbah.Enabled = True
+                btnHapus.Enabled = True
+                UpdateSelectedCardVisual()
+            Catch ex As Exception
+                MessageBox.Show("Data dokter yang dipilih tidak dapat dibuka.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            End Try
+        End Sub
+
+        Private Sub UpdateSelectedCardVisual()
+            For Each ctrl As Control In flpDokter.Controls
+                Dim card As DokterCard = TryCast(ctrl, DokterCard)
+                If card IsNot Nothing Then
+                    card.IsSelected = _selectedId.HasValue AndAlso card.DokterId = _selectedId.Value
+                End If
+            Next
         End Sub
 
         Private Function ValidateInput() As Boolean
@@ -99,8 +173,8 @@ Namespace Forms
             If Not ValidateInput() Then Return
             Try
                 Db.ExecuteNonQuery("INSERT INTO tb_dokter (nama_dokter, poli, jadwal_hari, jam_mulai, jam_selesai, aktif) VALUES (@nama, @poli, @hari, @mulai, @selesai, @aktif);", DokterParameters())
-                RefreshData()
                 SetNewMode()
+                RefreshData()
                 AppEvents.RaiseDataChanged()
             Catch ex As Exception
                 MessageBox.Show("Data dokter tidak dapat disimpan.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
@@ -113,8 +187,8 @@ Namespace Forms
                 Dim parameters As Dictionary(Of String, Object) = DokterParameters()
                 parameters.Add("@id", _selectedId.Value)
                 Db.ExecuteNonQuery("UPDATE tb_dokter SET nama_dokter=@nama, poli=@poli, jadwal_hari=@hari, jam_mulai=@mulai, jam_selesai=@selesai, aktif=@aktif WHERE id_dokter=@id;", parameters)
-                RefreshData()
                 SetNewMode()
+                RefreshData()
                 AppEvents.RaiseDataChanged()
             Catch ex As Exception
                 MessageBox.Show("Data dokter tidak dapat diperbarui.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
@@ -130,33 +204,11 @@ Namespace Forms
             If MessageBox.Show("Hapus data dokter yang dipilih?", "Konfirmasi", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) <> DialogResult.Yes Then Return
             Try
                 Db.ExecuteNonQuery("DELETE FROM tb_dokter WHERE id_dokter=@id;", New Dictionary(Of String, Object) From {{"@id", _selectedId.Value}})
-                RefreshData()
                 SetNewMode()
+                RefreshData()
                 AppEvents.RaiseDataChanged()
             Catch ex As Exception
                 MessageBox.Show("Data dokter tidak dapat dihapus.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
-            End Try
-        End Sub
-
-        Private Sub dgvDokter_CellClick(sender As Object, e As DataGridViewCellEventArgs) Handles dgvDokter.CellClick
-            If e.RowIndex < 0 Then Return
-            Dim id As Integer = Convert.ToInt32(dgvDokter.Rows(e.RowIndex).Cells(colIdDokter.Name).Value)
-            Try
-                Dim result As DataTable = Db.GetTable("SELECT * FROM tb_dokter WHERE id_dokter=@id;", New Dictionary(Of String, Object) From {{"@id", id}})
-                If result.Rows.Count = 0 Then Return
-                Dim row As DataRow = result.Rows(0)
-                _selectedId = id
-                txtNamaDokter.Text = Convert.ToString(row("nama_dokter"))
-                cmbPoli.SelectedItem = Convert.ToString(row("poli"))
-                txtJadwalHari.Text = If(row.IsNull("jadwal_hari"), String.Empty, Convert.ToString(row("jadwal_hari")))
-                txtJamMulai.Text = If(row.IsNull("jam_mulai"), String.Empty, Convert.ToString(row("jam_mulai")))
-                txtJamSelesai.Text = If(row.IsNull("jam_selesai"), String.Empty, Convert.ToString(row("jam_selesai")))
-                chkAktif.Checked = Convert.ToInt32(row("aktif")) = 1
-                btnSimpan.Enabled = False
-                btnUbah.Enabled = True
-                btnHapus.Enabled = True
-            Catch ex As Exception
-                MessageBox.Show("Data dokter yang dipilih tidak dapat dibuka.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
 
@@ -184,6 +236,7 @@ Namespace Forms
             btnSimpan.Enabled = True
             btnUbah.Enabled = False
             btnHapus.Enabled = False
+            UpdateSelectedCardVisual()
         End Sub
     End Class
 End Namespace
