@@ -1,3 +1,4 @@
+Imports KlinikRawatJalan.Controls
 Imports KlinikRawatJalan.Data
 Imports KlinikRawatJalan.Helpers
 Imports Microsoft.Data.Sqlite
@@ -22,10 +23,17 @@ Namespace Forms
 
         Private Sub ApplyTheme()
             BackColor = Theme.WarnaLatar
-            pnlKiri.BackColor = Theme.WarnaLatar
-            pnlSpacerKiri.BackColor = Theme.WarnaLatar
+            tlpMain.BackColor = Theme.WarnaLatar
+            tlpKiri.BackColor = Theme.WarnaLatar
+            tlpAntrean.BackColor = Theme.WarnaPermukaan
+            pnlAntreanBody.BackColor = Theme.WarnaPermukaan
+            flpAntreanResep.BackColor = Theme.WarnaPermukaan
+            tlpRiwayat.BackColor = Theme.WarnaPermukaan
+            tlpDetail.BackColor = Theme.WarnaPermukaan
+            tlpAksi.BackColor = Theme.WarnaPermukaan
 
             Theme.StyleCard(pnlFilter)
+            Theme.StyleCard(pnlAntreanResep)
             Theme.StyleCard(pnlGridResep)
             Theme.StyleCard(pnlDetail)
             Theme.StyleGrid(dgvResep)
@@ -35,6 +43,13 @@ Namespace Forms
                 lbl.Font = Theme.FontBiasaBold
                 lbl.ForeColor = Theme.WarnaTeks
             Next
+
+            lblJudulAntreanResep.Font = Theme.FontSubJudul
+            lblJudulAntreanResep.ForeColor = Theme.WarnaUtama
+            lblJudulRiwayat.Font = Theme.FontSubJudul
+            lblJudulRiwayat.ForeColor = Theme.WarnaUtama
+            lblAntreanKosong.Font = Theme.FontBiasa
+            lblAntreanKosong.ForeColor = Theme.WarnaTeksRedup
 
             lblJudulDetail.Font = Theme.FontSubJudul
             lblJudulDetail.ForeColor = Theme.WarnaUtama
@@ -85,32 +100,137 @@ Namespace Forms
         Public Sub RefreshData()
             Try
                 If dtpDari.Value.Date > dtpSampai.Value.Date Then
+                    RenderActiveCards(New DataTable())
                     dgvResep.DataSource = New DataTable()
                     ClearSelectionState()
                     Return
                 End If
 
-                Dim sql As String = "SELECT r.id_resep, strftime('%d/%m/%Y', r.tgl_resep) AS tgl_tampil, r.tgl_resep, a.no_antrean, p.nama_pasien, a.poli_tujuan, r.status_resep, r.total_harga " &
-                    "FROM tb_resep r " &
-                    "INNER JOIN tb_kunjungan k ON k.id_kunjungan = r.id_kunjungan " &
-                    "INNER JOIN tb_antrean a ON a.id_antrean = k.id_antrean " &
-                    "INNER JOIN tb_pasien p ON p.id_pasien = k.id_pasien " &
-                    "WHERE r.tgl_resep BETWEEN @dari AND @sampai"
-                Dim parameters As New Dictionary(Of String, Object) From {
-                    {"@dari", dtpDari.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)},
-                    {"@sampai", dtpSampai.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}
-                }
+                Dim dariIso As String = dtpDari.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
+                Dim sampaiIso As String = dtpSampai.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
+                Dim selectedFilter As String = If(cmbFilterStatus.SelectedIndex > 0, Convert.ToString(cmbFilterStatus.SelectedItem), String.Empty)
 
-                If cmbFilterStatus.SelectedIndex > 0 Then
-                    sql &= " AND r.status_resep = @status"
-                    parameters.Add("@status", Convert.ToString(cmbFilterStatus.SelectedItem))
+                ' 1. Daftar kartu resep aktif (Menunggu / Disiapkan)
+                If String.IsNullOrEmpty(selectedFilter) OrElse selectedFilter = "Menunggu" OrElse selectedFilter = "Disiapkan" Then
+                    Dim activeSql As String = "SELECT r.id_resep, r.tgl_resep, a.no_antrean, p.nama_pasien, a.poli_tujuan, r.status_resep, r.total_harga, COUNT(d.id_detail) AS jumlah_item " &
+                        "FROM tb_resep r " &
+                        "INNER JOIN tb_kunjungan k ON k.id_kunjungan = r.id_kunjungan " &
+                        "INNER JOIN tb_antrean a ON a.id_antrean = k.id_antrean " &
+                        "INNER JOIN tb_pasien p ON p.id_pasien = k.id_pasien " &
+                        "LEFT JOIN tb_resep_detail d ON d.id_resep = r.id_resep " &
+                        "WHERE r.tgl_resep BETWEEN @dari AND @sampai"
+                    Dim activeParams As New Dictionary(Of String, Object) From {{"@dari", dariIso}, {"@sampai", sampaiIso}}
+                    If String.IsNullOrEmpty(selectedFilter) Then
+                        activeSql &= " AND r.status_resep IN ('Menunggu', 'Disiapkan')"
+                    Else
+                        activeSql &= " AND r.status_resep = @status"
+                        activeParams.Add("@status", selectedFilter)
+                    End If
+                    activeSql &= " GROUP BY r.id_resep, r.tgl_resep, a.no_antrean, p.nama_pasien, a.poli_tujuan, r.status_resep, r.total_harga ORDER BY r.tgl_resep ASC, r.id_resep ASC;"
+                    RenderActiveCards(Db.GetTable(activeSql, activeParams))
+                Else
+                    RenderActiveCards(New DataTable())
                 End If
 
-                sql &= " ORDER BY r.tgl_resep DESC, r.id_resep DESC;"
-                dgvResep.DataSource = Db.GetTable(sql, parameters)
+                ' 2. Tabel riwayat resep (Selesai / Batal)
+                If String.IsNullOrEmpty(selectedFilter) OrElse selectedFilter = "Selesai" OrElse selectedFilter = "Batal" Then
+                    Dim historySql As String = "SELECT r.id_resep, strftime('%d/%m/%Y', r.tgl_resep) AS tgl_tampil, r.tgl_resep, a.no_antrean, p.nama_pasien, a.poli_tujuan, r.status_resep, r.total_harga " &
+                        "FROM tb_resep r " &
+                        "INNER JOIN tb_kunjungan k ON k.id_kunjungan = r.id_kunjungan " &
+                        "INNER JOIN tb_antrean a ON a.id_antrean = k.id_antrean " &
+                        "INNER JOIN tb_pasien p ON p.id_pasien = k.id_pasien " &
+                        "WHERE r.tgl_resep BETWEEN @dari AND @sampai"
+                    Dim historyParams As New Dictionary(Of String, Object) From {{"@dari", dariIso}, {"@sampai", sampaiIso}}
+                    If String.IsNullOrEmpty(selectedFilter) Then
+                        historySql &= " AND r.status_resep IN ('Selesai', 'Batal')"
+                    Else
+                        historySql &= " AND r.status_resep = @status"
+                        historyParams.Add("@status", selectedFilter)
+                    End If
+                    historySql &= " ORDER BY r.tgl_resep DESC, r.id_resep DESC;"
+                    dgvResep.DataSource = Db.GetTable(historySql, historyParams)
+                Else
+                    dgvResep.DataSource = New DataTable()
+                End If
             Catch ex As Exception
                 MessageBox.Show("Data resep apotek tidak dapat dimuat.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
+        End Sub
+
+        Private Sub RenderActiveCards(table As DataTable)
+            flpAntreanResep.SuspendLayout()
+            Try
+                For Each ctrl As Control In flpAntreanResep.Controls
+                    ctrl.Dispose()
+                Next
+                flpAntreanResep.Controls.Clear()
+
+                For Each row As DataRow In table.Rows
+                    Dim id As Integer = Convert.ToInt32(row("id_resep"))
+                    Dim noAntrean As String = Convert.ToString(row("no_antrean"))
+                    Dim namaPasien As String = Convert.ToString(row("nama_pasien"))
+                    Dim poli As String = Convert.ToString(row("poli_tujuan"))
+                    Dim status As String = Convert.ToString(row("status_resep"))
+                    Dim tglIso As String = Convert.ToString(row("tgl_resep"))
+                    Dim jumlahItem As Integer = Convert.ToInt32(row("jumlah_item"))
+                    Dim totalHarga As Decimal = Convert.ToDecimal(row("total_harga"), CultureInfo.InvariantCulture)
+
+                    Dim card As New ResepCard(id, noAntrean, namaPasien, poli, status, tglIso, jumlahItem, totalHarga)
+                    card.IsSelected = _selectedResepId.HasValue AndAlso _selectedResepId.Value = id
+                    AddHandler card.CardClicked, AddressOf ResepCard_Clicked
+                    AddHandler card.CompleteClicked, AddressOf ResepCard_CompleteClicked
+                    flpAntreanResep.Controls.Add(card)
+                Next
+
+                lblAntreanKosong.Visible = table.Rows.Count = 0
+                flpAntreanResep.Visible = table.Rows.Count > 0
+            Finally
+                flpAntreanResep.ResumeLayout()
+            End Try
+        End Sub
+
+        Private Sub ResepCard_Clicked(sender As Object, e As EventArgs)
+            Dim card As ResepCard = TryCast(sender, ResepCard)
+            If card Is Nothing Then Return
+            SelectRecipe(card.ResepId, card.StatusResep, card.NamaPasien, card.TanggalIso, card.TotalHarga)
+        End Sub
+
+        Private Sub ResepCard_CompleteClicked(sender As Object, e As EventArgs)
+            Dim card As ResepCard = TryCast(sender, ResepCard)
+            If card Is Nothing Then Return
+            SelectRecipe(card.ResepId, card.StatusResep, card.NamaPasien, card.TanggalIso, card.TotalHarga)
+            CompletePrescription(card.ResepId)
+        End Sub
+
+        Private Sub SelectRecipe(idResep As Integer, status As String, namaPasien As String, tanggalIso As String, totalHarga As Decimal)
+            Try
+                _selectedResepId = idResep
+                _selectedStatus = status
+                _selectedPasien = namaPasien
+                _selectedTanggalIso = tanggalIso
+                _selectedTotal = totalHarga
+
+                lblInfoResep.Text = $"Resep #{idResep} | {namaPasien} | {status}"
+                lblTotalResep.Text = $"Total: {totalHarga.ToString("C0", _idCulture)}"
+                LoadDetail(idResep)
+
+                btnSiapkan.Enabled = status = "Menunggu"
+                btnSelesaikan.Enabled = status = "Menunggu" OrElse status = "Disiapkan"
+                btnBatalResep.Enabled = status = "Menunggu" OrElse status = "Disiapkan"
+                btnCetakStrukObat.Enabled = True
+                UpdateSelectedCardVisual()
+            Catch ex As Exception
+                MessageBox.Show("Detail resep tidak dapat dibuka.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            End Try
+        End Sub
+
+        Private Sub UpdateSelectedCardVisual()
+            For Each ctrl As Control In flpAntreanResep.Controls
+                Dim card As ResepCard = TryCast(ctrl, ResepCard)
+                If card IsNot Nothing Then
+                    card.IsSelected = _selectedResepId.HasValue AndAlso card.ResepId = _selectedResepId.Value
+                End If
+            Next
         End Sub
 
         Private Sub LoadDetail(idResep As Integer)
@@ -124,25 +244,13 @@ Namespace Forms
 
         Private Sub dgvResep_CellClick(sender As Object, e As DataGridViewCellEventArgs) Handles dgvResep.CellClick
             If e.RowIndex < 0 Then Return
-            Try
-                Dim row As DataGridViewRow = dgvResep.Rows(e.RowIndex)
-                _selectedResepId = Convert.ToInt32(row.Cells(colIdResep.Name).Value)
-                _selectedStatus = Convert.ToString(row.Cells(colStatusResep.Name).Value)
-                _selectedPasien = Convert.ToString(row.Cells(colNamaPasien.Name).Value)
-                _selectedTanggalIso = Convert.ToString(row.Cells(colTglIso.Name).Value)
-                _selectedTotal = Convert.ToDecimal(row.Cells(colTotalHarga.Name).Value, CultureInfo.InvariantCulture)
-
-                lblInfoResep.Text = $"Resep #{_selectedResepId.Value} | {_selectedPasien} | {_selectedStatus}"
-                lblTotalResep.Text = $"Total: {_selectedTotal.ToString("C0", _idCulture)}"
-                LoadDetail(_selectedResepId.Value)
-
-                btnSiapkan.Enabled = _selectedStatus = "Menunggu"
-                btnSelesaikan.Enabled = _selectedStatus = "Disiapkan"
-                btnBatalResep.Enabled = _selectedStatus = "Menunggu" OrElse _selectedStatus = "Disiapkan"
-                btnCetakStrukObat.Enabled = True
-            Catch ex As Exception
-                MessageBox.Show("Detail resep tidak dapat dibuka.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
-            End Try
+            Dim row As DataGridViewRow = dgvResep.Rows(e.RowIndex)
+            SelectRecipe(
+                Convert.ToInt32(row.Cells(colIdResep.Name).Value),
+                Convert.ToString(row.Cells(colStatusResep.Name).Value),
+                Convert.ToString(row.Cells(colNamaPasien.Name).Value),
+                Convert.ToString(row.Cells(colTglIso.Name).Value),
+                Convert.ToDecimal(row.Cells(colTotalHarga.Name).Value, CultureInfo.InvariantCulture))
         End Sub
 
         Private Sub dgvResep_CellFormatting(sender As Object, e As DataGridViewCellFormattingEventArgs) Handles dgvResep.CellFormatting
@@ -154,8 +262,8 @@ Namespace Forms
             Try
                 Db.ExecuteNonQuery("UPDATE tb_resep SET status_resep = 'Disiapkan' WHERE id_resep = @id AND status_resep = 'Menunggu';",
                     New Dictionary(Of String, Object) From {{"@id", _selectedResepId.Value}})
-                RefreshData()
                 ClearSelectionState()
+                RefreshData()
                 AppEvents.RaiseDataChanged()
             Catch ex As Exception
                 MessageBox.Show("Status resep tidak dapat diperbarui.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
@@ -163,16 +271,19 @@ Namespace Forms
         End Sub
 
         Private Sub btnSelesaikan_Click(sender As Object, e As EventArgs) Handles btnSelesaikan.Click
-            If Not _selectedResepId.HasValue OrElse _selectedStatus <> "Disiapkan" Then Return
+            If Not _selectedResepId.HasValue Then Return
+            CompletePrescription(_selectedResepId.Value)
+        End Sub
 
+        Private Sub CompletePrescription(idResep As Integer)
             Dim todayIso As String = Date.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
             Try
                 Using connection As SqliteConnection = Db.GetConnection(), transaction As SqliteTransaction = connection.BeginTransaction()
                     Dim currentStatus As String = Convert.ToString(Db.ExecuteScalar("SELECT status_resep FROM tb_resep WHERE id_resep = @id;",
-                        New Dictionary(Of String, Object) From {{"@id", _selectedResepId.Value}}, transaction))
-                    If currentStatus <> "Disiapkan" Then
+                        New Dictionary(Of String, Object) From {{"@id", idResep}}, transaction))
+                    If currentStatus <> "Menunggu" AndAlso currentStatus <> "Disiapkan" Then
                         transaction.Rollback()
-                        MessageBox.Show("Hanya resep berstatus Disiapkan yang dapat diselesaikan.", "Informasi", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                        MessageBox.Show("Resep yang sudah selesai atau batal tidak dapat diproses lagi.", "Informasi", MessageBoxButtons.OK, MessageBoxIcon.Information)
                         Return
                     End If
 
@@ -180,7 +291,7 @@ Namespace Forms
                     Using cmd As SqliteCommand = connection.CreateCommand()
                         cmd.Transaction = transaction
                         cmd.CommandText = "SELECT d.id_obat, o.nama_obat, d.jumlah, o.stok FROM tb_resep_detail d INNER JOIN tb_obat o ON o.id_obat = d.id_obat WHERE d.id_resep = @id;"
-                        cmd.Parameters.AddWithValue("@id", _selectedResepId.Value)
+                        cmd.Parameters.AddWithValue("@id", idResep)
                         Using reader As SqliteDataReader = cmd.ExecuteReader()
                             While reader.Read()
                                 items.Add((reader.GetInt32(0), reader.GetString(1), reader.GetInt32(2), reader.GetInt32(3)))
@@ -205,19 +316,19 @@ Namespace Forms
                                 {"@id", item.IdObat},
                                 {"@perubahan", -item.Jumlah},
                                 {"@akhir", stokAkhir},
-                                {"@ket", $"Resep #{_selectedResepId.Value}"},
+                                {"@ket", $"Resep #{idResep}"},
                                 {"@tgl", todayIso}
                             }, transaction)
                     Next
 
                     Db.ExecuteNonQuery("UPDATE tb_resep SET status_resep = 'Selesai' WHERE id_resep = @id;",
-                        New Dictionary(Of String, Object) From {{"@id", _selectedResepId.Value}}, transaction)
+                        New Dictionary(Of String, Object) From {{"@id", idResep}}, transaction)
 
                     transaction.Commit()
                 End Using
 
-                RefreshData()
                 ClearSelectionState()
+                RefreshData()
                 AppEvents.RaiseDataChanged()
                 MessageBox.Show("Resep selesai diproses dan stok obat telah diperbarui.", "Informasi", MessageBoxButtons.OK, MessageBoxIcon.Information)
             Catch ex As Exception
@@ -236,8 +347,8 @@ Namespace Forms
             Try
                 Db.ExecuteNonQuery("UPDATE tb_resep SET status_resep = 'Batal' WHERE id_resep = @id;",
                     New Dictionary(Of String, Object) From {{"@id", _selectedResepId.Value}})
-                RefreshData()
                 ClearSelectionState()
+                RefreshData()
                 AppEvents.RaiseDataChanged()
             Catch ex As Exception
                 MessageBox.Show("Resep tidak dapat dibatalkan.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
@@ -262,16 +373,16 @@ Namespace Forms
         End Sub
 
         Private Sub btnTerapkanFilter_Click(sender As Object, e As EventArgs) Handles btnTerapkanFilter.Click
-            RefreshData()
             ClearSelectionState()
+            RefreshData()
         End Sub
 
         Private Sub btnResetFilter_Click(sender As Object, e As EventArgs) Handles btnResetFilter.Click
             dtpDari.Value = Date.Today.AddDays(-30)
             dtpSampai.Value = Date.Today
             cmbFilterStatus.SelectedIndex = 0
-            RefreshData()
             ClearSelectionState()
+            RefreshData()
         End Sub
 
         Private Function GetCompletedReportTable() As DataTable
@@ -338,6 +449,7 @@ Namespace Forms
             btnSelesaikan.Enabled = False
             btnBatalResep.Enabled = False
             btnCetakStrukObat.Enabled = False
+            UpdateSelectedCardVisual()
         End Sub
     End Class
 End Namespace
