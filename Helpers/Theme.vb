@@ -29,6 +29,7 @@ Namespace Helpers
         Public ReadOnly WarnaStatusBiruLatar As Color = Color.FromArgb(227, 236, 253)     ' #E3ECFD
         Public ReadOnly WarnaStatusSelesaiLatar As Color = WarnaPanelLembut               ' #E4F4E9
         Public ReadOnly WarnaStatusBatalLatar As Color = Color.FromArgb(253, 236, 236)    ' #FDECEC
+        Public ReadOnly WarnaStatusAbuLatar As Color = Color.FromArgb(234, 239, 242)      ' #EAEFF2
 
         ' Skala radius & spasi
         Public Const RadiusKecil As Integer = 6
@@ -212,6 +213,32 @@ Namespace Helpers
                     Return WarnaBahaya
                 Case Else
                     Return WarnaTeks
+            End Select
+        End Function
+
+        Public Function PoliBackColor(poli As String) As Color
+            Select Case If(poli, String.Empty).Trim().ToLowerInvariant()
+                Case "umum", "penyakit dalam"
+                    Return WarnaStatusBiruLatar
+                Case "gigi", "mata"
+                    Return WarnaStatusSelesaiLatar
+                Case "anak", "kia"
+                    Return WarnaStatusMenungguLatar
+                Case Else
+                    Return WarnaPanelLembut
+            End Select
+        End Function
+
+        Public Function PoliForeColor(poli As String) As Color
+            Select Case If(poli, String.Empty).Trim().ToLowerInvariant()
+                Case "umum", "penyakit dalam"
+                    Return WarnaAksenBiru
+                Case "gigi", "mata"
+                    Return WarnaHijauAksi
+                Case "anak", "kia"
+                    Return WarnaPeringatan
+                Case Else
+                    Return WarnaUtama
             End Select
         End Function
 

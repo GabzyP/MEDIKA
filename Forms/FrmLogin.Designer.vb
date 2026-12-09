@@ -53,17 +53,17 @@ Namespace Forms
 
             ' picBrandIcon
             picBrandIcon.BackColor = Color.Transparent
-            picBrandIcon.Location = New Point(96, 118)
+            picBrandIcon.Location = New Point(44, 52)
             picBrandIcon.Name = "picBrandIcon"
-            picBrandIcon.Size = New Size(88, 88)
-            picBrandIcon.SizeMode = PictureBoxSizeMode.CenterImage
+            picBrandIcon.Size = New Size(192, 192)
+            picBrandIcon.SizeMode = PictureBoxSizeMode.Zoom
             picBrandIcon.TabIndex = 0
             picBrandIcon.TabStop = False
 
             ' lblBrandName
             lblBrandName.AutoSize = False
             lblBrandName.ForeColor = Color.White
-            lblBrandName.Location = New Point(16, 214)
+            lblBrandName.Location = New Point(16, 256)
             lblBrandName.Name = "lblBrandName"
             lblBrandName.Size = New Size(248, 38)
             lblBrandName.TabIndex = 1
@@ -72,7 +72,7 @@ Namespace Forms
 
             ' lblBrandTagline
             lblBrandTagline.AutoSize = False
-            lblBrandTagline.Location = New Point(16, 254)
+            lblBrandTagline.Location = New Point(16, 296)
             lblBrandTagline.Name = "lblBrandTagline"
             lblBrandTagline.Size = New Size(248, 24)
             lblBrandTagline.TabIndex = 2

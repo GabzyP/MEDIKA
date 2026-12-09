@@ -1,3 +1,4 @@
+Imports KlinikRawatJalan.Controls
 Imports KlinikRawatJalan.Data
 Imports KlinikRawatJalan.Helpers
 Imports System.Data
@@ -16,13 +17,41 @@ Namespace Forms
 
         Private Sub ApplyTheme()
             BackColor = Theme.WarnaLatar
-            pnlKanan.BackColor = Theme.WarnaLatar
-            pnlSpacerGrid.BackColor = Theme.WarnaLatar
+            tlpMain.BackColor = Theme.WarnaLatar
+            tlpKiri.BackColor = Theme.WarnaLatar
+            tlpRingkasan.BackColor = Theme.WarnaLatar
+            tlpFilter.BackColor = Theme.WarnaPermukaan
+            flpObat.BackColor = Theme.WarnaPermukaan
 
             Theme.StyleCard(pnlEditor)
             Theme.StyleCard(pnlGridAtas)
-            Theme.StyleCard(pnlGridObat)
-            Theme.StyleGrid(dgvObat)
+            Theme.StyleCard(pnlDaftarObat)
+
+            Theme.StyleCard(pnlRingkasanSku)
+            pnlRingkasanSku.AccentColor = Theme.WarnaAksenBiru
+            lblJudulSku.Font = Theme.FontKecil
+            lblJudulSku.ForeColor = Theme.WarnaTeksRedup
+            lblTotalSku.Font = Theme.FontAngkaKpi
+            lblTotalSku.ForeColor = Theme.WarnaTeks
+
+            Theme.StyleCard(pnlRingkasanMenipis)
+            pnlRingkasanMenipis.AccentColor = Theme.WarnaPeringatan
+            lblJudulMenipis.Font = Theme.FontKecil
+            lblJudulMenipis.ForeColor = Theme.WarnaTeksRedup
+            lblTotalMenipis.Font = Theme.FontAngkaKpi
+            lblTotalMenipis.ForeColor = Theme.WarnaPeringatan
+
+            Theme.StyleCard(pnlRingkasanExp)
+            pnlRingkasanExp.AccentColor = Theme.WarnaBahaya
+            lblJudulExp.Font = Theme.FontKecil
+            lblJudulExp.ForeColor = Theme.WarnaTeksRedup
+            lblTotalKedaluwarsa.Font = Theme.FontAngkaKpi
+            lblTotalKedaluwarsa.ForeColor = Theme.WarnaBahaya
+
+            lblJudulEditor.Font = Theme.FontSubJudul
+            lblJudulEditor.ForeColor = Theme.WarnaUtama
+            lblKosong.Font = Theme.FontBiasa
+            lblKosong.ForeColor = Theme.WarnaTeksRedup
 
             For Each lbl As Label In New Label() {lblKodeObat, lblNamaObat, lblSatuan, lblStok, lblStokMin, lblHarga, lblKedaluwarsa, lblCari, lblFilterStatus}
                 lbl.Font = Theme.FontBiasaBold
@@ -50,36 +79,121 @@ Namespace Forms
 
         Private Sub FrmObat_Load(sender As Object, e As EventArgs) Handles MyBase.Load
             cmbFilterStatus.SelectedIndex = 0
-            dgvObat.Columns(colHarga.Name).DefaultCellStyle.Format = "C0"
-            dgvObat.Columns(colHarga.Name).DefaultCellStyle.FormatProvider = _idCulture
             SetNewMode()
             RefreshData()
         End Sub
 
+        Private Sub RefreshSummary()
+            Dim todayIso As String = Date.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
+            lblTotalSku.Text = Convert.ToString(Db.ExecuteScalar("SELECT COUNT(*) FROM tb_obat;"))
+            lblTotalMenipis.Text = Convert.ToString(Db.ExecuteScalar("SELECT COUNT(*) FROM tb_obat WHERE stok <= stok_minimum;"))
+            lblTotalKedaluwarsa.Text = Convert.ToString(Db.ExecuteScalar("SELECT COUNT(*) FROM tb_obat WHERE tgl_kedaluwarsa IS NOT NULL AND tgl_kedaluwarsa <> '' AND tgl_kedaluwarsa < @today;",
+                New Dictionary(Of String, Object) From {{"@today", todayIso}}))
+        End Sub
+
         Public Sub RefreshData()
             Try
+                RefreshSummary()
+
                 Dim todayIso As String = Date.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
                 Dim limitIso As String = Date.Today.AddDays(30).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
-                Dim sql As String = "SELECT id_obat, kode_obat, nama_obat, satuan, stok, stok_minimum, harga, COALESCE(strftime('%d/%m/%Y', tgl_kedaluwarsa), '-') AS tgl_kedaluwarsa_tampil, COALESCE(tgl_kedaluwarsa, '') AS tgl_kedaluwarsa FROM tb_obat WHERE (nama_obat LIKE @cari OR kode_obat LIKE @cari)"
+                Dim sql As String = "SELECT id_obat, kode_obat, nama_obat, satuan, stok, stok_minimum, harga, COALESCE(tgl_kedaluwarsa, '') AS tgl_kedaluwarsa FROM tb_obat WHERE (nama_obat LIKE @cari OR kode_obat LIKE @cari)"
                 Dim parameters As New Dictionary(Of String, Object) From {{"@cari", "%" & txtCari.Text.Trim() & "%"}}
 
                 Select Case cmbFilterStatus.SelectedIndex
                     Case 1 ' Stok Menipis
-                        sql &= " AND stok <= stok_minimum"
-                    Case 2 ' Mendekati Kedaluwarsa
+                        sql &= " AND stok <= stok_minimum AND stok > 0"
+                    Case 2 ' Habis
+                        sql &= " AND stok <= 0"
+                    Case 3 ' Mendekati Kedaluwarsa
                         sql &= " AND tgl_kedaluwarsa >= @today AND tgl_kedaluwarsa <= @limit"
                         parameters.Add("@today", todayIso)
                         parameters.Add("@limit", limitIso)
-                    Case 3 ' Kedaluwarsa
+                    Case 4 ' Kedaluwarsa
                         sql &= " AND tgl_kedaluwarsa <> '' AND tgl_kedaluwarsa < @today"
                         parameters.Add("@today", todayIso)
                 End Select
 
                 sql &= " ORDER BY nama_obat;"
-                dgvObat.DataSource = Db.GetTable(sql, parameters)
+                Dim table As DataTable = Db.GetTable(sql, parameters)
+                RenderObatCards(table)
             Catch ex As Exception
                 MessageBox.Show("Data obat tidak dapat dimuat.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
+        End Sub
+
+        Private Sub RenderObatCards(table As DataTable)
+            flpObat.SuspendLayout()
+            Try
+                For Each ctrl As Control In flpObat.Controls
+                    ctrl.Dispose()
+                Next
+                flpObat.Controls.Clear()
+
+                For Each row As DataRow In table.Rows
+                    Dim id As Integer = Convert.ToInt32(row("id_obat"))
+                    Dim kode As String = Convert.ToString(row("kode_obat"))
+                    Dim nama As String = Convert.ToString(row("nama_obat"))
+                    Dim satuan As String = Convert.ToString(row("satuan"))
+                    Dim stok As Integer = Convert.ToInt32(row("stok"))
+                    Dim stokMin As Integer = Convert.ToInt32(row("stok_minimum"))
+                    Dim harga As Decimal = Convert.ToDecimal(row("harga"), CultureInfo.InvariantCulture)
+                    Dim expIso As String = Convert.ToString(row("tgl_kedaluwarsa"))
+
+                    Dim card As New ObatCard(id, kode, nama, satuan, stok, stokMin, harga, expIso)
+                    card.IsSelected = _selectedId.HasValue AndAlso _selectedId.Value = id
+                    AddHandler card.CardClicked, AddressOf ObatCard_Clicked
+                    flpObat.Controls.Add(card)
+                Next
+
+                lblKosong.Visible = table.Rows.Count = 0
+                flpObat.Visible = table.Rows.Count > 0
+            Finally
+                flpObat.ResumeLayout()
+            End Try
+        End Sub
+
+        Private Sub ObatCard_Clicked(sender As Object, e As EventArgs)
+            Dim clicked As ObatCard = TryCast(sender, ObatCard)
+            If clicked Is Nothing Then Return
+            LoadObatIntoEditor(clicked.ObatId)
+        End Sub
+
+        Private Sub LoadObatIntoEditor(id As Integer)
+            Try
+                Dim result As DataTable = Db.GetTable("SELECT * FROM tb_obat WHERE id_obat=@id;", New Dictionary(Of String, Object) From {{"@id", id}})
+                If result.Rows.Count = 0 Then Return
+                Dim row As DataRow = result.Rows(0)
+                _selectedId = id
+                _selectedStok = Convert.ToInt32(row("stok"))
+                txtKodeObat.Text = Convert.ToString(row("kode_obat"))
+                txtNamaObat.Text = Convert.ToString(row("nama_obat"))
+                cmbSatuan.SelectedItem = Convert.ToString(row("satuan"))
+                txtStok.Text = _selectedStok.ToString(CultureInfo.InvariantCulture)
+                txtStokMin.Text = Convert.ToString(row("stok_minimum"))
+                txtHarga.Text = Convert.ToDecimal(row("harga"), CultureInfo.InvariantCulture).ToString("N0", _idCulture)
+                Dim expStr As String = If(row.IsNull("tgl_kedaluwarsa"), String.Empty, Convert.ToString(row("tgl_kedaluwarsa")))
+                Dim expDate As Date
+                If Date.TryParseExact(expStr, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, expDate) Then
+                    dtpKedaluwarsa.Value = expDate
+                End If
+                btnSimpan.Enabled = False
+                btnUbah.Enabled = True
+                btnHapus.Enabled = True
+                btnObatMasuk.Enabled = True
+                UpdateSelectedCardVisual()
+            Catch ex As Exception
+                MessageBox.Show("Data obat yang dipilih tidak dapat dibuka.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            End Try
+        End Sub
+
+        Private Sub UpdateSelectedCardVisual()
+            For Each ctrl As Control In flpObat.Controls
+                Dim card As ObatCard = TryCast(ctrl, ObatCard)
+                If card IsNot Nothing Then
+                    card.IsSelected = _selectedId.HasValue AndAlso card.ObatId = _selectedId.Value
+                End If
+            Next
         End Sub
 
         Private Function ValidateInput() As Boolean
@@ -138,8 +252,8 @@ Namespace Forms
             If Not ValidateInput() Then Return
             Try
                 Db.ExecuteNonQuery("INSERT INTO tb_obat (kode_obat, nama_obat, satuan, stok, stok_minimum, harga, tgl_kedaluwarsa) VALUES (@kode, @nama, @satuan, 0, @min, @harga, @exp);", ObatParameters())
-                RefreshData()
                 SetNewMode()
+                RefreshData()
                 AppEvents.RaiseDataChanged()
             Catch ex As Exception
                 MessageBox.Show("Data obat tidak dapat disimpan.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
@@ -152,8 +266,8 @@ Namespace Forms
                 Dim parameters As Dictionary(Of String, Object) = ObatParameters()
                 parameters.Add("@id", _selectedId.Value)
                 Db.ExecuteNonQuery("UPDATE tb_obat SET kode_obat=@kode, nama_obat=@nama, satuan=@satuan, stok_minimum=@min, harga=@harga, tgl_kedaluwarsa=@exp WHERE id_obat=@id;", parameters)
-                RefreshData()
                 SetNewMode()
+                RefreshData()
                 AppEvents.RaiseDataChanged()
             Catch ex As Exception
                 MessageBox.Show("Data obat tidak dapat diperbarui.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
@@ -171,8 +285,8 @@ Namespace Forms
             If MessageBox.Show("Hapus data obat yang dipilih?", "Konfirmasi", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) <> DialogResult.Yes Then Return
             Try
                 Db.ExecuteNonQuery("DELETE FROM tb_obat WHERE id_obat=@id;", New Dictionary(Of String, Object) From {{"@id", _selectedId.Value}})
-                RefreshData()
                 SetNewMode()
+                RefreshData()
                 AppEvents.RaiseDataChanged()
             Catch ex As Exception
                 MessageBox.Show("Data obat tidak dapat dihapus.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
@@ -189,53 +303,6 @@ Namespace Forms
                     txtStok.Text = _selectedStok.ToString(CultureInfo.InvariantCulture)
                 End If
             End Using
-        End Sub
-
-        Private Sub dgvObat_CellClick(sender As Object, e As DataGridViewCellEventArgs) Handles dgvObat.CellClick
-            If e.RowIndex < 0 Then Return
-            Dim id As Integer = Convert.ToInt32(dgvObat.Rows(e.RowIndex).Cells(colIdObat.Name).Value)
-            Try
-                Dim result As DataTable = Db.GetTable("SELECT * FROM tb_obat WHERE id_obat=@id;", New Dictionary(Of String, Object) From {{"@id", id}})
-                If result.Rows.Count = 0 Then Return
-                Dim row As DataRow = result.Rows(0)
-                _selectedId = id
-                _selectedStok = Convert.ToInt32(row("stok"))
-                txtKodeObat.Text = Convert.ToString(row("kode_obat"))
-                txtNamaObat.Text = Convert.ToString(row("nama_obat"))
-                cmbSatuan.SelectedItem = Convert.ToString(row("satuan"))
-                txtStok.Text = _selectedStok.ToString(CultureInfo.InvariantCulture)
-                txtStokMin.Text = Convert.ToString(row("stok_minimum"))
-                txtHarga.Text = Convert.ToDecimal(row("harga"), CultureInfo.InvariantCulture).ToString("N0", _idCulture)
-                Dim expStr As String = If(row.IsNull("tgl_kedaluwarsa"), String.Empty, Convert.ToString(row("tgl_kedaluwarsa")))
-                Dim expDate As Date
-                If Date.TryParseExact(expStr, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, expDate) Then
-                    dtpKedaluwarsa.Value = expDate
-                End If
-                btnSimpan.Enabled = False
-                btnUbah.Enabled = True
-                btnHapus.Enabled = True
-                btnObatMasuk.Enabled = True
-            Catch ex As Exception
-                MessageBox.Show("Data obat yang dipilih tidak dapat dibuka.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
-            End Try
-        End Sub
-
-        Private Sub dgvObat_CellFormatting(sender As Object, e As DataGridViewCellFormattingEventArgs) Handles dgvObat.CellFormatting
-            If e.RowIndex < 0 Then Return
-            Dim row As DataGridViewRow = dgvObat.Rows(e.RowIndex)
-            Dim stok As Integer = Convert.ToInt32(row.Cells(colStok.Name).Value)
-            Dim stokMin As Integer = Convert.ToInt32(row.Cells(colStokMinimum.Name).Value)
-            Dim expIso As String = Convert.ToString(row.Cells(colKedaluwarsaIso.Name).Value)
-            Dim expDate As Date
-            Dim hasExp As Boolean = Date.TryParseExact(expIso, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, expDate)
-
-            If hasExp AndAlso expDate.Date < Date.Today Then
-                e.CellStyle.BackColor = Theme.WarnaStatusBatalLatar
-                e.CellStyle.ForeColor = Theme.WarnaBahaya
-            ElseIf stok <= stokMin OrElse (hasExp AndAlso expDate.Date <= Date.Today.AddDays(30)) Then
-                e.CellStyle.BackColor = Theme.WarnaStatusMenungguLatar
-                e.CellStyle.ForeColor = Theme.WarnaPeringatan
-            End If
         End Sub
 
         Private Sub txtCari_TextChanged(sender As Object, e As EventArgs) Handles txtCari.TextChanged
@@ -265,6 +332,7 @@ Namespace Forms
             btnUbah.Enabled = False
             btnHapus.Enabled = False
             btnObatMasuk.Enabled = False
+            UpdateSelectedCardVisual()
         End Sub
     End Class
 End Namespace

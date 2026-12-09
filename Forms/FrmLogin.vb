@@ -17,7 +17,8 @@ Namespace Forms
             If appIcon IsNot Nothing Then Icon = appIcon
             BackColor = Theme.WarnaLatar
             pnlBrand.BackColor = Theme.WarnaUtama
-            picBrandIcon.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Hospital, Theme.WarnaAksenHijau, 64)
+            Dim loginImg As Image = IconHelper.LoadAssetImage("login_illustration.png")
+            picBrandIcon.Image = If(loginImg, IconHelper.GetIconBitmap(IconHelper.AppIcon.Hospital, Theme.WarnaAksenHijau, 64))
             lblBrandName.Font = New Font(Theme.FontJudul.FontFamily, 22.0F, FontStyle.Bold)
             lblBrandName.ForeColor = Color.White
             lblBrandTagline.Font = Theme.FontBiasa

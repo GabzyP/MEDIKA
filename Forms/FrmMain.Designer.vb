@@ -36,6 +36,12 @@ Partial Class FrmMain
         lblTanggal = New Label()
         pnlContent = New Panel()
         pnlDashboard = New Panel()
+        tlpDashboard = New TableLayoutPanel()
+        pnlBanner = New RoundedPanel()
+        picBanner = New PictureBox()
+        lblSapaan = New Label()
+        lblSubSapaan = New Label()
+        tlpKpi = New TableLayoutPanel()
         pnlKartuPasien = New RoundedPanel()
         picKartuPasien = New PictureBox()
         lblKartuPasien = New Label()
@@ -61,7 +67,11 @@ Partial Class FrmMain
         lblKartuPendapatan = New Label()
         lblPendapatanHariIni = New Label()
         lblJudulAntrean = New Label()
+        tlpBottom = New TableLayoutPanel()
         pnlGridAntrean = New RoundedPanel()
+        pnlEmptyAntrean = New TableLayoutPanel()
+        picEmptyAntrean = New PictureBox()
+        lblEmptyAntrean = New Label()
         dgvAntreanAktif = New DataGridView()
         pnlGrafik = New RoundedPanel()
         grafikKunjungan = New GrafikBatang()
@@ -71,24 +81,31 @@ Partial Class FrmMain
         colStatus = New DataGridViewTextBoxColumn()
         tmrJam = New Timer(components)
         CType(picLogo, ComponentModel.ISupportInitialize).BeginInit()
+        CType(picBanner, ComponentModel.ISupportInitialize).BeginInit()
         CType(picKartuPasien, ComponentModel.ISupportInitialize).BeginInit()
         CType(picKartuAktif, ComponentModel.ISupportInitialize).BeginInit()
         CType(picKartuSelesai, ComponentModel.ISupportInitialize).BeginInit()
         CType(picKartuResep, ComponentModel.ISupportInitialize).BeginInit()
         CType(picKartuStok, ComponentModel.ISupportInitialize).BeginInit()
         CType(picKartuPendapatan, ComponentModel.ISupportInitialize).BeginInit()
+        CType(picEmptyAntrean, ComponentModel.ISupportInitialize).BeginInit()
         CType(dgvAntreanAktif, ComponentModel.ISupportInitialize).BeginInit()
         pnlSidebar.SuspendLayout()
         pnlHeader.SuspendLayout()
         pnlContent.SuspendLayout()
         pnlDashboard.SuspendLayout()
+        tlpDashboard.SuspendLayout()
+        pnlBanner.SuspendLayout()
+        tlpKpi.SuspendLayout()
         pnlKartuPasien.SuspendLayout()
         pnlKartuAktif.SuspendLayout()
         pnlKartuSelesai.SuspendLayout()
         pnlKartuResep.SuspendLayout()
         pnlKartuStok.SuspendLayout()
         pnlKartuPendapatan.SuspendLayout()
+        tlpBottom.SuspendLayout()
         pnlGridAntrean.SuspendLayout()
+        pnlEmptyAntrean.SuspendLayout()
         pnlGrafik.SuspendLayout()
         SuspendLayout()
 
@@ -107,7 +124,6 @@ Partial Class FrmMain
         pnlSidebar.Name = "pnlSidebar"
         pnlSidebar.Size = New Size(228, 720)
 
-        ' picLogo
         picLogo.BackColor = Color.Transparent
         picLogo.Location = New Point(20, 22)
         picLogo.Name = "picLogo"
@@ -116,7 +132,6 @@ Partial Class FrmMain
         picLogo.TabIndex = 0
         picLogo.TabStop = False
 
-        ' lblAppName
         lblAppName.AutoSize = True
         lblAppName.ForeColor = Color.White
         lblAppName.Location = New Point(54, 21)
@@ -125,56 +140,48 @@ Partial Class FrmMain
         lblAppName.TabIndex = 1
         lblAppName.Text = "Medika"
 
-        ' btnDashboard
         btnDashboard.Location = New Point(12, 92)
         btnDashboard.Name = "btnDashboard"
         btnDashboard.Size = New Size(204, 42)
         btnDashboard.TabIndex = 2
         btnDashboard.Text = "Dashboard"
 
-        ' btnPasien
         btnPasien.Location = New Point(12, 142)
         btnPasien.Name = "btnPasien"
         btnPasien.Size = New Size(204, 42)
         btnPasien.TabIndex = 3
         btnPasien.Text = "Data Pasien"
 
-        ' btnAntrean
         btnAntrean.Location = New Point(12, 192)
         btnAntrean.Name = "btnAntrean"
         btnAntrean.Size = New Size(204, 42)
         btnAntrean.TabIndex = 4
         btnAntrean.Text = "Antrean"
 
-        ' btnKunjungan
         btnKunjungan.Location = New Point(12, 242)
         btnKunjungan.Name = "btnKunjungan"
         btnKunjungan.Size = New Size(204, 42)
         btnKunjungan.TabIndex = 5
         btnKunjungan.Text = "Kunjungan"
 
-        ' btnDokter
         btnDokter.Location = New Point(12, 292)
         btnDokter.Name = "btnDokter"
         btnDokter.Size = New Size(204, 42)
         btnDokter.TabIndex = 6
         btnDokter.Text = "Data Dokter"
 
-        ' btnObat
         btnObat.Location = New Point(12, 342)
         btnObat.Name = "btnObat"
         btnObat.Size = New Size(204, 42)
         btnObat.TabIndex = 7
         btnObat.Text = "Data Obat"
 
-        ' btnApotek
         btnApotek.Location = New Point(12, 392)
         btnApotek.Name = "btnApotek"
         btnApotek.Size = New Size(204, 42)
         btnApotek.TabIndex = 8
         btnApotek.Text = "Apotek"
 
-        ' btnLogout
         btnLogout.Anchor = AnchorStyles.Left Or AnchorStyles.Bottom
         btnLogout.Location = New Point(12, 658)
         btnLogout.Name = "btnLogout"
@@ -190,7 +197,6 @@ Partial Class FrmMain
         pnlHeader.Name = "pnlHeader"
         pnlHeader.Size = New Size(972, 68)
 
-        ' lblJudulHalaman
         lblJudulHalaman.AutoSize = True
         lblJudulHalaman.Location = New Point(24, 19)
         lblJudulHalaman.Name = "lblJudulHalaman"
@@ -198,7 +204,6 @@ Partial Class FrmMain
         lblJudulHalaman.TabIndex = 0
         lblJudulHalaman.Text = "Dashboard"
 
-        ' lblPetugas
         lblPetugas.Anchor = AnchorStyles.Top Or AnchorStyles.Right
         lblPetugas.AutoSize = True
         lblPetugas.Location = New Point(730, 14)
@@ -207,7 +212,6 @@ Partial Class FrmMain
         lblPetugas.TabIndex = 1
         lblPetugas.Text = "Petugas: -"
 
-        ' lblTanggal
         lblTanggal.Anchor = AnchorStyles.Top Or AnchorStyles.Right
         lblTanggal.AutoSize = True
         lblTanggal.Location = New Point(730, 38)
@@ -224,50 +228,111 @@ Partial Class FrmMain
         pnlContent.Size = New Size(972, 652)
 
         ' pnlDashboard
-        pnlDashboard.Controls.Add(pnlGrafik)
-        pnlDashboard.Controls.Add(pnlGridAntrean)
-        pnlDashboard.Controls.Add(lblJudulAntrean)
-        pnlDashboard.Controls.Add(pnlKartuPendapatan)
-        pnlDashboard.Controls.Add(pnlKartuStok)
-        pnlDashboard.Controls.Add(pnlKartuResep)
-        pnlDashboard.Controls.Add(pnlKartuSelesai)
-        pnlDashboard.Controls.Add(pnlKartuAktif)
-        pnlDashboard.Controls.Add(pnlKartuPasien)
+        pnlDashboard.Controls.Add(tlpDashboard)
         pnlDashboard.Dock = DockStyle.Fill
         pnlDashboard.Name = "pnlDashboard"
         pnlDashboard.Size = New Size(924, 604)
+
+        ' tlpDashboard
+        tlpDashboard.ColumnCount = 1
+        tlpDashboard.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100.0F))
+        tlpDashboard.Controls.Add(pnlBanner, 0, 0)
+        tlpDashboard.Controls.Add(tlpKpi, 0, 1)
+        tlpDashboard.Controls.Add(lblJudulAntrean, 0, 2)
+        tlpDashboard.Controls.Add(tlpBottom, 0, 3)
+        tlpDashboard.Dock = DockStyle.Fill
+        tlpDashboard.Name = "tlpDashboard"
+        tlpDashboard.RowCount = 4
+        tlpDashboard.RowStyles.Add(New RowStyle(SizeType.Absolute, 90.0F))
+        tlpDashboard.RowStyles.Add(New RowStyle(SizeType.Absolute, 200.0F))
+        tlpDashboard.RowStyles.Add(New RowStyle(SizeType.Absolute, 30.0F))
+        tlpDashboard.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F))
+        tlpDashboard.Size = New Size(924, 604)
+        tlpDashboard.TabIndex = 0
+
+        ' pnlBanner
+        pnlBanner.Controls.Add(lblSubSapaan)
+        pnlBanner.Controls.Add(lblSapaan)
+        pnlBanner.Controls.Add(picBanner)
+        pnlBanner.Dock = DockStyle.Fill
+        pnlBanner.Margin = New Padding(0, 0, 0, 12)
+        pnlBanner.Name = "pnlBanner"
+        pnlBanner.Size = New Size(924, 78)
+        pnlBanner.TabIndex = 0
+
+        picBanner.Dock = DockStyle.Right
+        picBanner.Name = "picBanner"
+        picBanner.Size = New Size(460, 78)
+        picBanner.SizeMode = PictureBoxSizeMode.Zoom
+        picBanner.TabIndex = 0
+        picBanner.TabStop = False
+
+        lblSapaan.AutoSize = True
+        lblSapaan.BackColor = Color.Transparent
+        lblSapaan.Location = New Point(22, 16)
+        lblSapaan.Name = "lblSapaan"
+        lblSapaan.Size = New Size(220, 24)
+        lblSapaan.TabIndex = 1
+        lblSapaan.Text = "Selamat bertugas"
+
+        lblSubSapaan.AutoSize = True
+        lblSubSapaan.BackColor = Color.Transparent
+        lblSubSapaan.Location = New Point(22, 44)
+        lblSubSapaan.Name = "lblSubSapaan"
+        lblSubSapaan.Size = New Size(240, 18)
+        lblSubSapaan.TabIndex = 2
+        lblSubSapaan.Text = "Ringkasan operasional Medika hari ini"
+
+        ' tlpKpi
+        tlpKpi.ColumnCount = 3
+        tlpKpi.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 33.33333F))
+        tlpKpi.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 33.33333F))
+        tlpKpi.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 33.33334F))
+        tlpKpi.Controls.Add(pnlKartuPasien, 0, 0)
+        tlpKpi.Controls.Add(pnlKartuAktif, 1, 0)
+        tlpKpi.Controls.Add(pnlKartuSelesai, 2, 0)
+        tlpKpi.Controls.Add(pnlKartuResep, 0, 1)
+        tlpKpi.Controls.Add(pnlKartuStok, 1, 1)
+        tlpKpi.Controls.Add(pnlKartuPendapatan, 2, 1)
+        tlpKpi.Dock = DockStyle.Fill
+        tlpKpi.Margin = New Padding(0, 0, 0, 8)
+        tlpKpi.Name = "tlpKpi"
+        tlpKpi.RowCount = 2
+        tlpKpi.RowStyles.Add(New RowStyle(SizeType.Percent, 50.0F))
+        tlpKpi.RowStyles.Add(New RowStyle(SizeType.Percent, 50.0F))
+        tlpKpi.Size = New Size(924, 192)
+        tlpKpi.TabIndex = 1
 
         ' pnlKartuPasien
         pnlKartuPasien.AccentWidth = 5
         pnlKartuPasien.Controls.Add(picKartuPasien)
         pnlKartuPasien.Controls.Add(lblTotalPasien)
         pnlKartuPasien.Controls.Add(lblKartuPasien)
-        pnlKartuPasien.Location = New Point(0, 0)
+        pnlKartuPasien.Dock = DockStyle.Fill
+        pnlKartuPasien.Margin = New Padding(0, 0, 8, 8)
         pnlKartuPasien.Name = "pnlKartuPasien"
-        pnlKartuPasien.Size = New Size(268, 96)
+        pnlKartuPasien.Size = New Size(300, 88)
         pnlKartuPasien.TabIndex = 0
 
-        ' lblKartuPasien
         lblKartuPasien.AutoSize = True
         lblKartuPasien.BackColor = Color.Transparent
-        lblKartuPasien.Location = New Point(18, 14)
+        lblKartuPasien.Location = New Point(18, 12)
         lblKartuPasien.Name = "lblKartuPasien"
         lblKartuPasien.Size = New Size(156, 17)
         lblKartuPasien.TabIndex = 0
         lblKartuPasien.Text = "Total Pasien Terdaftar"
 
-        ' lblTotalPasien
         lblTotalPasien.AutoSize = True
         lblTotalPasien.BackColor = Color.Transparent
-        lblTotalPasien.Location = New Point(16, 40)
+        lblTotalPasien.Location = New Point(16, 36)
         lblTotalPasien.Name = "lblTotalPasien"
         lblTotalPasien.Size = New Size(38, 45)
         lblTotalPasien.TabIndex = 1
         lblTotalPasien.Text = "0"
 
-        ' picKartuPasien
+        picKartuPasien.Anchor = AnchorStyles.Top Or AnchorStyles.Right
         picKartuPasien.BackColor = Color.Transparent
-        picKartuPasien.Location = New Point(216, 14)
+        picKartuPasien.Location = New Point(248, 12)
         picKartuPasien.Name = "picKartuPasien"
         picKartuPasien.Size = New Size(36, 36)
         picKartuPasien.SizeMode = PictureBoxSizeMode.CenterImage
@@ -279,32 +344,31 @@ Partial Class FrmMain
         pnlKartuAktif.Controls.Add(picKartuAktif)
         pnlKartuAktif.Controls.Add(lblAntreanAktif)
         pnlKartuAktif.Controls.Add(lblKartuAktif)
-        pnlKartuAktif.Location = New Point(284, 0)
+        pnlKartuAktif.Dock = DockStyle.Fill
+        pnlKartuAktif.Margin = New Padding(4, 0, 4, 8)
         pnlKartuAktif.Name = "pnlKartuAktif"
-        pnlKartuAktif.Size = New Size(268, 96)
+        pnlKartuAktif.Size = New Size(300, 88)
         pnlKartuAktif.TabIndex = 1
 
-        ' lblKartuAktif
         lblKartuAktif.AutoSize = True
         lblKartuAktif.BackColor = Color.Transparent
-        lblKartuAktif.Location = New Point(18, 14)
+        lblKartuAktif.Location = New Point(18, 12)
         lblKartuAktif.Name = "lblKartuAktif"
         lblKartuAktif.Size = New Size(140, 17)
         lblKartuAktif.TabIndex = 0
         lblKartuAktif.Text = "Antrean Aktif Hari Ini"
 
-        ' lblAntreanAktif
         lblAntreanAktif.AutoSize = True
         lblAntreanAktif.BackColor = Color.Transparent
-        lblAntreanAktif.Location = New Point(16, 40)
+        lblAntreanAktif.Location = New Point(16, 36)
         lblAntreanAktif.Name = "lblAntreanAktif"
         lblAntreanAktif.Size = New Size(38, 45)
         lblAntreanAktif.TabIndex = 1
         lblAntreanAktif.Text = "0"
 
-        ' picKartuAktif
+        picKartuAktif.Anchor = AnchorStyles.Top Or AnchorStyles.Right
         picKartuAktif.BackColor = Color.Transparent
-        picKartuAktif.Location = New Point(216, 14)
+        picKartuAktif.Location = New Point(248, 12)
         picKartuAktif.Name = "picKartuAktif"
         picKartuAktif.Size = New Size(36, 36)
         picKartuAktif.SizeMode = PictureBoxSizeMode.CenterImage
@@ -316,32 +380,31 @@ Partial Class FrmMain
         pnlKartuSelesai.Controls.Add(picKartuSelesai)
         pnlKartuSelesai.Controls.Add(lblKunjunganSelesai)
         pnlKartuSelesai.Controls.Add(lblKartuSelesai)
-        pnlKartuSelesai.Location = New Point(568, 0)
+        pnlKartuSelesai.Dock = DockStyle.Fill
+        pnlKartuSelesai.Margin = New Padding(8, 0, 0, 8)
         pnlKartuSelesai.Name = "pnlKartuSelesai"
-        pnlKartuSelesai.Size = New Size(268, 96)
+        pnlKartuSelesai.Size = New Size(300, 88)
         pnlKartuSelesai.TabIndex = 2
 
-        ' lblKartuSelesai
         lblKartuSelesai.AutoSize = True
         lblKartuSelesai.BackColor = Color.Transparent
-        lblKartuSelesai.Location = New Point(18, 14)
+        lblKartuSelesai.Location = New Point(18, 12)
         lblKartuSelesai.Name = "lblKartuSelesai"
         lblKartuSelesai.Size = New Size(156, 17)
         lblKartuSelesai.TabIndex = 0
         lblKartuSelesai.Text = "Antrean Selesai Hari Ini"
 
-        ' lblKunjunganSelesai
         lblKunjunganSelesai.AutoSize = True
         lblKunjunganSelesai.BackColor = Color.Transparent
-        lblKunjunganSelesai.Location = New Point(16, 40)
+        lblKunjunganSelesai.Location = New Point(16, 36)
         lblKunjunganSelesai.Name = "lblKunjunganSelesai"
         lblKunjunganSelesai.Size = New Size(38, 45)
         lblKunjunganSelesai.TabIndex = 1
         lblKunjunganSelesai.Text = "0"
 
-        ' picKartuSelesai
+        picKartuSelesai.Anchor = AnchorStyles.Top Or AnchorStyles.Right
         picKartuSelesai.BackColor = Color.Transparent
-        picKartuSelesai.Location = New Point(216, 14)
+        picKartuSelesai.Location = New Point(248, 12)
         picKartuSelesai.Name = "picKartuSelesai"
         picKartuSelesai.Size = New Size(36, 36)
         picKartuSelesai.SizeMode = PictureBoxSizeMode.CenterImage
@@ -353,14 +416,15 @@ Partial Class FrmMain
         pnlKartuResep.Controls.Add(picKartuResep)
         pnlKartuResep.Controls.Add(lblResepMenunggu)
         pnlKartuResep.Controls.Add(lblKartuResep)
-        pnlKartuResep.Location = New Point(0, 112)
+        pnlKartuResep.Dock = DockStyle.Fill
+        pnlKartuResep.Margin = New Padding(0, 4, 8, 4)
         pnlKartuResep.Name = "pnlKartuResep"
-        pnlKartuResep.Size = New Size(268, 96)
+        pnlKartuResep.Size = New Size(300, 88)
         pnlKartuResep.TabIndex = 3
 
         lblKartuResep.AutoSize = True
         lblKartuResep.BackColor = Color.Transparent
-        lblKartuResep.Location = New Point(18, 14)
+        lblKartuResep.Location = New Point(18, 12)
         lblKartuResep.Name = "lblKartuResep"
         lblKartuResep.Size = New Size(156, 17)
         lblKartuResep.TabIndex = 0
@@ -368,14 +432,15 @@ Partial Class FrmMain
 
         lblResepMenunggu.AutoSize = True
         lblResepMenunggu.BackColor = Color.Transparent
-        lblResepMenunggu.Location = New Point(16, 40)
+        lblResepMenunggu.Location = New Point(16, 36)
         lblResepMenunggu.Name = "lblResepMenunggu"
         lblResepMenunggu.Size = New Size(38, 45)
         lblResepMenunggu.TabIndex = 1
         lblResepMenunggu.Text = "0"
 
+        picKartuResep.Anchor = AnchorStyles.Top Or AnchorStyles.Right
         picKartuResep.BackColor = Color.Transparent
-        picKartuResep.Location = New Point(216, 14)
+        picKartuResep.Location = New Point(248, 12)
         picKartuResep.Name = "picKartuResep"
         picKartuResep.Size = New Size(36, 36)
         picKartuResep.SizeMode = PictureBoxSizeMode.CenterImage
@@ -387,14 +452,15 @@ Partial Class FrmMain
         pnlKartuStok.Controls.Add(picKartuStok)
         pnlKartuStok.Controls.Add(lblStokMenipis)
         pnlKartuStok.Controls.Add(lblKartuStok)
-        pnlKartuStok.Location = New Point(284, 112)
+        pnlKartuStok.Dock = DockStyle.Fill
+        pnlKartuStok.Margin = New Padding(4, 4, 4, 4)
         pnlKartuStok.Name = "pnlKartuStok"
-        pnlKartuStok.Size = New Size(268, 96)
+        pnlKartuStok.Size = New Size(300, 88)
         pnlKartuStok.TabIndex = 4
 
         lblKartuStok.AutoSize = True
         lblKartuStok.BackColor = Color.Transparent
-        lblKartuStok.Location = New Point(18, 14)
+        lblKartuStok.Location = New Point(18, 12)
         lblKartuStok.Name = "lblKartuStok"
         lblKartuStok.Size = New Size(128, 17)
         lblKartuStok.TabIndex = 0
@@ -402,14 +468,15 @@ Partial Class FrmMain
 
         lblStokMenipis.AutoSize = True
         lblStokMenipis.BackColor = Color.Transparent
-        lblStokMenipis.Location = New Point(16, 40)
+        lblStokMenipis.Location = New Point(16, 36)
         lblStokMenipis.Name = "lblStokMenipis"
         lblStokMenipis.Size = New Size(38, 45)
         lblStokMenipis.TabIndex = 1
         lblStokMenipis.Text = "0"
 
+        picKartuStok.Anchor = AnchorStyles.Top Or AnchorStyles.Right
         picKartuStok.BackColor = Color.Transparent
-        picKartuStok.Location = New Point(216, 14)
+        picKartuStok.Location = New Point(248, 12)
         picKartuStok.Name = "picKartuStok"
         picKartuStok.Size = New Size(36, 36)
         picKartuStok.SizeMode = PictureBoxSizeMode.CenterImage
@@ -421,14 +488,15 @@ Partial Class FrmMain
         pnlKartuPendapatan.Controls.Add(picKartuPendapatan)
         pnlKartuPendapatan.Controls.Add(lblPendapatanHariIni)
         pnlKartuPendapatan.Controls.Add(lblKartuPendapatan)
-        pnlKartuPendapatan.Location = New Point(568, 112)
+        pnlKartuPendapatan.Dock = DockStyle.Fill
+        pnlKartuPendapatan.Margin = New Padding(8, 4, 0, 4)
         pnlKartuPendapatan.Name = "pnlKartuPendapatan"
-        pnlKartuPendapatan.Size = New Size(268, 96)
+        pnlKartuPendapatan.Size = New Size(300, 88)
         pnlKartuPendapatan.TabIndex = 5
 
         lblKartuPendapatan.AutoSize = True
         lblKartuPendapatan.BackColor = Color.Transparent
-        lblKartuPendapatan.Location = New Point(18, 14)
+        lblKartuPendapatan.Location = New Point(18, 12)
         lblKartuPendapatan.Name = "lblKartuPendapatan"
         lblKartuPendapatan.Size = New Size(134, 17)
         lblKartuPendapatan.TabIndex = 0
@@ -436,14 +504,15 @@ Partial Class FrmMain
 
         lblPendapatanHariIni.AutoSize = True
         lblPendapatanHariIni.BackColor = Color.Transparent
-        lblPendapatanHariIni.Location = New Point(16, 44)
+        lblPendapatanHariIni.Location = New Point(16, 40)
         lblPendapatanHariIni.Name = "lblPendapatanHariIni"
         lblPendapatanHariIni.Size = New Size(56, 36)
         lblPendapatanHariIni.TabIndex = 1
         lblPendapatanHariIni.Text = "Rp0"
 
+        picKartuPendapatan.Anchor = AnchorStyles.Top Or AnchorStyles.Right
         picKartuPendapatan.BackColor = Color.Transparent
-        picKartuPendapatan.Location = New Point(216, 14)
+        picKartuPendapatan.Location = New Point(248, 12)
         picKartuPendapatan.Name = "picKartuPendapatan"
         picKartuPendapatan.Size = New Size(36, 36)
         picKartuPendapatan.SizeMode = PictureBoxSizeMode.CenterImage
@@ -452,36 +521,67 @@ Partial Class FrmMain
 
         ' lblJudulAntrean
         lblJudulAntrean.AutoSize = True
-        lblJudulAntrean.Location = New Point(0, 228)
+        lblJudulAntrean.Dock = DockStyle.Left
+        lblJudulAntrean.Margin = New Padding(0, 4, 0, 4)
         lblJudulAntrean.Name = "lblJudulAntrean"
-        lblJudulAntrean.Size = New Size(168, 21)
-        lblJudulAntrean.TabIndex = 6
+        lblJudulAntrean.Size = New Size(168, 22)
+        lblJudulAntrean.TabIndex = 2
         lblJudulAntrean.Text = "Antrean Aktif Hari Ini"
+        lblJudulAntrean.TextAlign = ContentAlignment.MiddleLeft
+
+        ' tlpBottom
+        tlpBottom.ColumnCount = 2
+        tlpBottom.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 58.0F))
+        tlpBottom.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 42.0F))
+        tlpBottom.Controls.Add(pnlGridAntrean, 0, 0)
+        tlpBottom.Controls.Add(pnlGrafik, 1, 0)
+        tlpBottom.Dock = DockStyle.Fill
+        tlpBottom.Margin = New Padding(0)
+        tlpBottom.Name = "tlpBottom"
+        tlpBottom.RowCount = 1
+        tlpBottom.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F))
+        tlpBottom.Size = New Size(924, 284)
+        tlpBottom.TabIndex = 3
 
         ' pnlGridAntrean
-        pnlGridAntrean.Anchor = AnchorStyles.Top Or AnchorStyles.Bottom Or AnchorStyles.Left Or AnchorStyles.Right
+        pnlGridAntrean.Controls.Add(pnlEmptyAntrean)
         pnlGridAntrean.Controls.Add(dgvAntreanAktif)
-        pnlGridAntrean.Location = New Point(0, 258)
+        pnlGridAntrean.Dock = DockStyle.Fill
+        pnlGridAntrean.Margin = New Padding(0, 0, 8, 0)
         pnlGridAntrean.Name = "pnlGridAntrean"
         pnlGridAntrean.Padding = New Padding(12)
-        pnlGridAntrean.Size = New Size(552, 346)
-        pnlGridAntrean.TabIndex = 7
+        pnlGridAntrean.Size = New Size(528, 284)
+        pnlGridAntrean.TabIndex = 0
 
-        ' pnlGrafik
-        pnlGrafik.Anchor = AnchorStyles.Top Or AnchorStyles.Bottom Or AnchorStyles.Right
-        pnlGrafik.Controls.Add(grafikKunjungan)
-        pnlGrafik.Location = New Point(568, 258)
-        pnlGrafik.Name = "pnlGrafik"
-        pnlGrafik.Padding = New Padding(8)
-        pnlGrafik.Size = New Size(356, 346)
-        pnlGrafik.TabIndex = 8
+        ' pnlEmptyAntrean
+        pnlEmptyAntrean.ColumnCount = 1
+        pnlEmptyAntrean.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100.0F))
+        pnlEmptyAntrean.Controls.Add(picEmptyAntrean, 0, 0)
+        pnlEmptyAntrean.Controls.Add(lblEmptyAntrean, 0, 1)
+        pnlEmptyAntrean.Dock = DockStyle.Fill
+        pnlEmptyAntrean.Name = "pnlEmptyAntrean"
+        pnlEmptyAntrean.RowCount = 2
+        pnlEmptyAntrean.RowStyles.Add(New RowStyle(SizeType.Percent, 68.0F))
+        pnlEmptyAntrean.RowStyles.Add(New RowStyle(SizeType.Percent, 32.0F))
+        pnlEmptyAntrean.Size = New Size(504, 260)
+        pnlEmptyAntrean.TabIndex = 1
+        pnlEmptyAntrean.Visible = False
 
-        ' grafikKunjungan
-        grafikKunjungan.Dock = DockStyle.Fill
-        grafikKunjungan.Judul = "Kunjungan 7 Hari Terakhir"
-        grafikKunjungan.Name = "grafikKunjungan"
-        grafikKunjungan.Size = New Size(340, 330)
-        grafikKunjungan.TabIndex = 0
+        picEmptyAntrean.Anchor = AnchorStyles.Bottom
+        picEmptyAntrean.BackColor = Color.Transparent
+        picEmptyAntrean.Name = "picEmptyAntrean"
+        picEmptyAntrean.Size = New Size(136, 102)
+        picEmptyAntrean.SizeMode = PictureBoxSizeMode.Zoom
+        picEmptyAntrean.TabIndex = 0
+        picEmptyAntrean.TabStop = False
+
+        lblEmptyAntrean.BackColor = Color.Transparent
+        lblEmptyAntrean.Dock = DockStyle.Fill
+        lblEmptyAntrean.Name = "lblEmptyAntrean"
+        lblEmptyAntrean.Size = New Size(504, 80)
+        lblEmptyAntrean.TabIndex = 1
+        lblEmptyAntrean.Text = "Belum ada antrean aktif hari ini."
+        lblEmptyAntrean.TextAlign = ContentAlignment.TopCenter
 
         ' dgvAntreanAktif
         dgvAntreanAktif.AllowUserToAddRows = False
@@ -492,7 +592,7 @@ Partial Class FrmMain
         dgvAntreanAktif.Name = "dgvAntreanAktif"
         dgvAntreanAktif.ReadOnly = True
         dgvAntreanAktif.RowHeadersVisible = False
-        dgvAntreanAktif.Size = New Size(900, 420)
+        dgvAntreanAktif.Size = New Size(504, 260)
         dgvAntreanAktif.TabIndex = 0
         colNoAntrean.DataPropertyName = "no_antrean"
         colNoAntrean.HeaderText = "No Antrean"
@@ -506,6 +606,21 @@ Partial Class FrmMain
         colStatus.DataPropertyName = "status_antrean"
         colStatus.HeaderText = "Status"
         colStatus.Name = "colStatus"
+
+        ' pnlGrafik
+        pnlGrafik.Controls.Add(grafikKunjungan)
+        pnlGrafik.Dock = DockStyle.Fill
+        pnlGrafik.Margin = New Padding(8, 0, 0, 0)
+        pnlGrafik.Name = "pnlGrafik"
+        pnlGrafik.Padding = New Padding(8)
+        pnlGrafik.Size = New Size(380, 284)
+        pnlGrafik.TabIndex = 1
+
+        grafikKunjungan.Dock = DockStyle.Fill
+        grafikKunjungan.Judul = "Kunjungan 7 Hari Terakhir"
+        grafikKunjungan.Name = "grafikKunjungan"
+        grafikKunjungan.Size = New Size(364, 268)
+        grafikKunjungan.TabIndex = 0
 
         ' tmrJam
         tmrJam.Interval = 1000
@@ -525,15 +640,19 @@ Partial Class FrmMain
         WindowState = FormWindowState.Maximized
 
         CType(picLogo, ComponentModel.ISupportInitialize).EndInit()
+        CType(picBanner, ComponentModel.ISupportInitialize).EndInit()
         CType(picKartuPasien, ComponentModel.ISupportInitialize).EndInit()
         CType(picKartuAktif, ComponentModel.ISupportInitialize).EndInit()
         CType(picKartuSelesai, ComponentModel.ISupportInitialize).EndInit()
         CType(picKartuResep, ComponentModel.ISupportInitialize).EndInit()
         CType(picKartuStok, ComponentModel.ISupportInitialize).EndInit()
         CType(picKartuPendapatan, ComponentModel.ISupportInitialize).EndInit()
+        CType(picEmptyAntrean, ComponentModel.ISupportInitialize).EndInit()
         CType(dgvAntreanAktif, ComponentModel.ISupportInitialize).EndInit()
         pnlGrafik.ResumeLayout(False)
+        pnlEmptyAntrean.ResumeLayout(False)
         pnlGridAntrean.ResumeLayout(False)
+        tlpBottom.ResumeLayout(False)
         pnlKartuPendapatan.ResumeLayout(False)
         pnlKartuPendapatan.PerformLayout()
         pnlKartuStok.ResumeLayout(False)
@@ -546,8 +665,12 @@ Partial Class FrmMain
         pnlKartuAktif.PerformLayout()
         pnlKartuPasien.ResumeLayout(False)
         pnlKartuPasien.PerformLayout()
+        tlpKpi.ResumeLayout(False)
+        pnlBanner.ResumeLayout(False)
+        pnlBanner.PerformLayout()
+        tlpDashboard.ResumeLayout(False)
+        tlpDashboard.PerformLayout()
         pnlDashboard.ResumeLayout(False)
-        pnlDashboard.PerformLayout()
         pnlContent.ResumeLayout(False)
         pnlHeader.ResumeLayout(False)
         pnlHeader.PerformLayout()
@@ -573,6 +696,12 @@ Partial Class FrmMain
     Friend WithEvents lblTanggal As Label
     Friend WithEvents pnlContent As Panel
     Friend WithEvents pnlDashboard As Panel
+    Friend WithEvents tlpDashboard As TableLayoutPanel
+    Friend WithEvents pnlBanner As RoundedPanel
+    Friend WithEvents picBanner As PictureBox
+    Friend WithEvents lblSapaan As Label
+    Friend WithEvents lblSubSapaan As Label
+    Friend WithEvents tlpKpi As TableLayoutPanel
     Friend WithEvents pnlKartuPasien As RoundedPanel
     Friend WithEvents picKartuPasien As PictureBox
     Friend WithEvents lblTotalPasien As Label
@@ -598,7 +727,11 @@ Partial Class FrmMain
     Friend WithEvents lblPendapatanHariIni As Label
     Friend WithEvents lblKartuPendapatan As Label
     Friend WithEvents lblJudulAntrean As Label
+    Friend WithEvents tlpBottom As TableLayoutPanel
     Friend WithEvents pnlGridAntrean As RoundedPanel
+    Friend WithEvents pnlEmptyAntrean As TableLayoutPanel
+    Friend WithEvents picEmptyAntrean As PictureBox
+    Friend WithEvents lblEmptyAntrean As Label
     Friend WithEvents dgvAntreanAktif As DataGridView
     Friend WithEvents pnlGrafik As RoundedPanel
     Friend WithEvents grafikKunjungan As GrafikBatang

@@ -23,6 +23,20 @@ Namespace Forms
             BackColor = Theme.WarnaLatar
             pnlContent.BackColor = Theme.WarnaLatar
             pnlDashboard.BackColor = Theme.WarnaLatar
+            tlpDashboard.BackColor = Theme.WarnaLatar
+            tlpKpi.BackColor = Theme.WarnaLatar
+            tlpBottom.BackColor = Theme.WarnaLatar
+
+            pnlBanner.FillColor = Theme.WarnaUtama
+            pnlBanner.BorderColor = Theme.WarnaUtama
+            pnlBanner.CornerRadius = Theme.RadiusBesar
+            picBanner.BackColor = Theme.WarnaUtama
+            Dim bannerImg As Image = IconHelper.LoadAssetImage("dashboard_banner.png")
+            If bannerImg IsNot Nothing Then picBanner.Image = bannerImg
+            lblSapaan.Font = Theme.FontSubJudul
+            lblSapaan.ForeColor = Color.White
+            lblSubSapaan.Font = Theme.FontKecil
+            lblSubSapaan.ForeColor = Theme.WarnaAksenHijau
 
             pnlSidebar.BackColor = Theme.WarnaUtama
             picLogo.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Hospital, Theme.WarnaAksenHijau, 26)
@@ -107,6 +121,11 @@ Namespace Forms
             lblJudulAntrean.ForeColor = Theme.WarnaUtama
             Theme.StyleCard(pnlGridAntrean)
             Theme.StyleGrid(dgvAntreanAktif)
+            pnlEmptyAntrean.BackColor = Theme.WarnaPermukaan
+            lblEmptyAntrean.Font = Theme.FontBiasa
+            lblEmptyAntrean.ForeColor = Theme.WarnaTeksRedup
+            Dim emptyImg As Image = IconHelper.LoadAssetImage("empty_state.png")
+            picEmptyAntrean.Image = If(emptyImg, IconHelper.GetIconBitmap(IconHelper.AppIcon.Antrean, Theme.WarnaAksenHijau, 48))
 
             SetActiveMenu(btnDashboard)
         End Sub
@@ -251,8 +270,12 @@ Namespace Forms
                     series.Add(New KeyValuePair(Of String, Integer)(d.ToString("dd/MM", idCulture), count))
                 Next
                 grafikKunjungan.SetData(series)
-                dgvAntreanAktif.DataSource = Db.GetTable("SELECT a.no_antrean, p.nama_pasien, a.poli_tujuan, a.status_antrean FROM tb_antrean a INNER JOIN tb_pasien p ON p.id_pasien = a.id_pasien WHERE a.tgl_antrean = @tanggal AND a.status_antrean IN ('Menunggu','Diperiksa') ORDER BY a.poli_tujuan, a.no_antrean;",
+                lblSapaan.Text = $"Selamat bertugas, {SessionInfo.NamaPetugas}"
+                Dim antreanAktifTable As DataTable = Db.GetTable("SELECT a.no_antrean, p.nama_pasien, a.poli_tujuan, a.status_antrean FROM tb_antrean a INNER JOIN tb_pasien p ON p.id_pasien = a.id_pasien WHERE a.tgl_antrean = @tanggal AND a.status_antrean IN ('Menunggu','Diperiksa') ORDER BY a.poli_tujuan, a.no_antrean;",
                     New Dictionary(Of String, Object) From {{"@tanggal", today}})
+                dgvAntreanAktif.DataSource = antreanAktifTable
+                pnlEmptyAntrean.Visible = antreanAktifTable.Rows.Count = 0
+                dgvAntreanAktif.Visible = antreanAktifTable.Rows.Count > 0
             Catch ex As Exception
                 MessageBox.Show("Data dashboard tidak dapat dimuat.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try

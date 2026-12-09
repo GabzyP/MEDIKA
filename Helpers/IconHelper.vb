@@ -70,12 +70,46 @@ Namespace Helpers
             Return GetIconChar(icon).ToBitmap(IconFont.Auto, size, color)
         End Function
 
+        Public Function GetSatuanIconBitmap(satuan As String, color As Color, Optional size As Integer = 20) As Bitmap
+            Dim iconChar As IconChar
+            Select Case If(satuan, String.Empty).Trim().ToLowerInvariant()
+                Case "tablet"
+                    iconChar = IconChar.Tablets
+                Case "kapsul"
+                    iconChar = IconChar.Capsules
+                Case "sirup", "botol"
+                    iconChar = IconChar.PrescriptionBottleMedical
+                Case "sachet"
+                    iconChar = IconChar.PrescriptionBottle
+                Case "pcs"
+                    iconChar = IconChar.BriefcaseMedical
+                Case Else
+                    iconChar = IconChar.Pills
+            End Select
+            Return iconChar.ToBitmap(IconFont.Auto, size, color)
+        End Function
+
         Public Function GetAppIcon() As System.Drawing.Icon
             Dim icoPath As String = Path.Combine(Application.StartupPath, "Assets", "app.ico")
             If File.Exists(icoPath) Then
                 Return New System.Drawing.Icon(icoPath)
             End If
             Return Nothing
+        End Function
+
+        Public Function LoadAssetImage(fileName As String) As Image
+            Dim assetPath As String = Path.Combine(Application.StartupPath, "Assets", fileName)
+            If Not File.Exists(assetPath) Then Return Nothing
+            Try
+                Dim bytes As Byte() = File.ReadAllBytes(assetPath)
+                Using ms As New MemoryStream(bytes)
+                    Using temp As Image = Image.FromStream(ms)
+                        Return New Bitmap(temp)
+                    End Using
+                End Using
+            Catch
+                Return Nothing
+            End Try
         End Function
     End Module
 End Namespace
