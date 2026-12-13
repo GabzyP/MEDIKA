@@ -50,9 +50,20 @@ Namespace Forms
             tlpPoli.BackColor = Theme.WarnaLatar
 
             pnlHeader.BackColor = Theme.WarnaUtama
-            picLogo.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Hospital, Theme.WarnaAksenHijau, 32)
+            Dim displayBannerImg As Image = IconHelper.LoadAssetImage("display_banner.png")
+            If displayBannerImg IsNot Nothing Then
+                pnlHeader.BackgroundImage = displayBannerImg
+                pnlHeader.BackgroundImageLayout = ImageLayout.Stretch
+            End If
+
+            picLogo.BackColor = Color.Transparent
+            picLogo.SizeMode = PictureBoxSizeMode.Zoom
+            Dim logoImg As Image = IconHelper.LoadAssetImage("logo_medika.png")
+            picLogo.Image = If(logoImg, IconHelper.GetIconBitmap(IconHelper.AppIcon.Hospital, Theme.WarnaAksenHijau, 32))
+            lblJudul.BackColor = Color.Transparent
             lblJudul.Font = Theme.FontDisplayJudul
             lblJudul.ForeColor = Color.White
+            lblJam.BackColor = Color.Transparent
             lblJam.Font = Theme.FontDisplayJam
             lblJam.ForeColor = Theme.WarnaAksenHijau
 
@@ -88,6 +99,12 @@ Namespace Forms
             RemoveHandler AppEvents.DataChanged, AddressOf OnAppDataChanged
             tmrJam.Stop()
             tmrRefresh.Stop()
+            Dim oldHeaderBg As Image = pnlHeader.BackgroundImage
+            pnlHeader.BackgroundImage = Nothing
+            If oldHeaderBg IsNot Nothing Then oldHeaderBg.Dispose()
+            Dim oldLogo As Image = picLogo.Image
+            picLogo.Image = Nothing
+            If oldLogo IsNot Nothing Then oldLogo.Dispose()
             If Object.ReferenceEquals(_instance, Me) Then _instance = Nothing
         End Sub
 

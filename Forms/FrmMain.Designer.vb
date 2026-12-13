@@ -168,16 +168,16 @@ Partial Class FrmMain
         pnlSidebar.Size = New Size(228, 720)
 
         picLogo.BackColor = Color.Transparent
-        picLogo.Location = New Point(18, 16)
+        picLogo.Location = New Point(16, 13)
         picLogo.Name = "picLogo"
-        picLogo.Size = New Size(28, 28)
-        picLogo.SizeMode = PictureBoxSizeMode.CenterImage
+        picLogo.Size = New Size(32, 32)
+        picLogo.SizeMode = PictureBoxSizeMode.Zoom
         picLogo.TabIndex = 0
         picLogo.TabStop = False
 
         lblAppName.AutoSize = True
         lblAppName.ForeColor = Color.White
-        lblAppName.Location = New Point(52, 12)
+        lblAppName.Location = New Point(54, 12)
         lblAppName.Name = "lblAppName"
         lblAppName.Size = New Size(86, 30)
         lblAppName.TabIndex = 1

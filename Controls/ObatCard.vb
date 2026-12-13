@@ -33,8 +33,7 @@ Namespace Controls
             End If
 
             Dim loadedPhoto As Image = PhotoHelper.LoadPhoto(fotoPath)
-            Dim hasPhoto As Boolean = loadedPhoto IsNot Nothing
-            _cardImage = If(hasPhoto, loadedPhoto, IconHelper.GetSatuanIconBitmap(satuan, Theme.WarnaUtama, 44))
+            _cardImage = If(loadedPhoto, IconHelper.GetSatuanAssetImage(satuan))
 
             Size = New Size(Math.Max(150, cardWidth), Math.Max(205, cardHeight))
             Margin = New Padding(0, 0, 10, 10)
@@ -60,7 +59,7 @@ Namespace Controls
                 .Dock = DockStyle.Fill,
                 .BackColor = Theme.WarnaPanelLembut,
                 .Image = _cardImage,
-                .SizeMode = If(hasPhoto, PictureBoxSizeMode.Zoom, PictureBoxSizeMode.CenterImage),
+                .SizeMode = PictureBoxSizeMode.Zoom,
                 .Margin = New Padding(0, 0, 0, 8),
                 .Cursor = Cursors.Hand
             }

@@ -55,7 +55,9 @@ Namespace Forms
             lblSubSapaan.ForeColor = Theme.WarnaAksenHijau
 
             pnlSidebar.BackColor = Theme.WarnaUtama
-            picLogo.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Hospital, Theme.WarnaAksenHijau, 26)
+            Dim logoImg As Image = IconHelper.LoadAssetImage("logo_medika.png")
+            picLogo.SizeMode = PictureBoxSizeMode.Zoom
+            picLogo.Image = If(logoImg, IconHelper.GetIconBitmap(IconHelper.AppIcon.Hospital, Theme.WarnaAksenHijau, 26))
             lblAppName.Font = Theme.FontJudul
             lblAppName.ForeColor = Color.White
             lblAppSub.Font = Theme.FontKecil
@@ -190,7 +192,8 @@ Namespace Forms
             pnlEmptyAntrean.BackColor = Theme.WarnaPermukaan
             lblEmptyAntrean.Font = Theme.FontBiasa
             lblEmptyAntrean.ForeColor = Theme.WarnaTeksRedup
-            Dim emptyImg As Image = IconHelper.LoadAssetImage("empty_state.png")
+            Dim emptyImg As Image = If(IconHelper.LoadAssetImage("empty_antrean.png"), IconHelper.LoadAssetImage("empty_state.png"))
+            picEmptyAntrean.SizeMode = PictureBoxSizeMode.Zoom
             picEmptyAntrean.Image = If(emptyImg, IconHelper.GetIconBitmap(IconHelper.AppIcon.Antrean, Theme.WarnaAksenHijau, 48))
 
             SetActiveMenu(btnDashboard)
@@ -274,6 +277,11 @@ Namespace Forms
                     If oldImg IsNot Nothing Then oldImg.Dispose()
                 Next
             End If
+            For Each pic As PictureBox In New PictureBox() {picLogo, picBanner, picEmptyAntrean}
+                Dim oldPic As Image = pic.Image
+                pic.Image = Nothing
+                If oldPic IsNot Nothing Then oldPic.Dispose()
+            Next
         End Sub
 
         Private Sub tmrJam_Tick(sender As Object, e As EventArgs) Handles tmrJam.Tick

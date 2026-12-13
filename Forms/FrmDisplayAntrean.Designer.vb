@@ -74,7 +74,7 @@ Namespace Forms
             picLogo.Location = New Point(24, 20)
             picLogo.Name = "picLogo"
             picLogo.Size = New Size(36, 36)
-            picLogo.SizeMode = PictureBoxSizeMode.CenterImage
+            picLogo.SizeMode = PictureBoxSizeMode.Zoom
             picLogo.TabIndex = 0
             picLogo.TabStop = False
 

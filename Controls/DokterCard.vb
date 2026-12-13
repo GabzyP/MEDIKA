@@ -21,7 +21,8 @@ Namespace Controls
             MyBase.New()
             _idDokter = idDokter
             _inisial = ExtractInitials(namaDokter)
-            _fotoImage = PhotoHelper.LoadPhoto(fotoPath)
+            Dim loadedPhoto As Image = PhotoHelper.LoadPhoto(fotoPath)
+            _fotoImage = If(loadedPhoto, IconHelper.LoadAssetImage("dokter_placeholder.png"))
 
             Dim hariStr As String = If(String.IsNullOrWhiteSpace(jadwalHari), "Jadwal belum diatur", jadwalHari.Trim())
             Dim jamStr As String = If(String.IsNullOrWhiteSpace(jamMulai) AndAlso String.IsNullOrWhiteSpace(jamSelesai), String.Empty, $"{jamMulai.Trim()}–{jamSelesai.Trim()}")

@@ -30,7 +30,8 @@ Namespace Forms
             pnlAntreanKosong.BackColor = Theme.WarnaPermukaan
             flpAntreanResep.BackColor = Theme.WarnaPermukaan
             Theme.EnableDoubleBuffering(flpAntreanResep)
-            Dim emptyImg As Image = IconHelper.LoadAssetImage("empty_state.png")
+            Dim emptyImg As Image = If(IconHelper.LoadAssetImage("empty_apotek.png"), IconHelper.LoadAssetImage("empty_state.png"))
+            picEmptyApotek.SizeMode = PictureBoxSizeMode.Zoom
             picEmptyApotek.Image = If(emptyImg, IconHelper.GetIconBitmap(IconHelper.AppIcon.Apotek, Theme.WarnaAksenHijau, 48))
             tlpRiwayat.BackColor = Theme.WarnaPermukaan
             tlpDetail.BackColor = Theme.WarnaPermukaan
@@ -96,6 +97,12 @@ Namespace Forms
 
             ClearSelectionState()
             RefreshData()
+        End Sub
+
+        Private Sub FrmApotek_FormClosed(sender As Object, e As FormClosedEventArgs) Handles MyBase.FormClosed
+            Dim oldEmpty As Image = picEmptyApotek.Image
+            picEmptyApotek.Image = Nothing
+            If oldEmpty IsNot Nothing Then oldEmpty.Dispose()
         End Sub
 
         Public Sub RefreshData()

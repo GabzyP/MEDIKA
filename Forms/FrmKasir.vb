@@ -1,3 +1,4 @@
+Imports KlinikRawatJalan.Controls
 Imports KlinikRawatJalan.Data
 Imports KlinikRawatJalan.Helpers
 Imports KlinikRawatJalan.Models
@@ -21,6 +22,8 @@ Namespace Forms
         Private _selectedTotalTagihan As Decimal
         Private _selectedHistoryPaymentId As Integer?
         Private _riwayatTable As DataTable
+        Private _pnlEmptyTagihan As EmptyStatePanel
+        Private _pnlEmptyRiwayat As EmptyStatePanel
 
         Public Sub New()
             InitializeComponent()
@@ -99,7 +102,34 @@ Namespace Forms
             btnBayarLunas.ImageOffset = New Point(-4, 0)
 
             Theme.StyleSecondaryButton(btnBatalPilih)
+
+            _pnlEmptyTagihan = New EmptyStatePanel("empty_kasir.png", IconHelper.AppIcon.Kasir, "Tidak ada tagihan yang belum lunas.", 110, 82)
+            WrapGridWithEmptyState(tlpTagihan, dgvTagihan, _pnlEmptyTagihan)
+
+            _pnlEmptyRiwayat = New EmptyStatePanel("empty_kasir.png", IconHelper.AppIcon.Kasir, "Belum ada riwayat pembayaran pada rentang tanggal ini.", 110, 82)
+            WrapGridWithEmptyState(tlpRiwayat, dgvRiwayat, _pnlEmptyRiwayat)
+
             Theme.NormalizeNativeInputs(Me)
+        End Sub
+
+        Private Shared Sub WrapGridWithEmptyState(parentLayout As TableLayoutPanel, grid As DataGridView, emptyPanel As EmptyStatePanel)
+            Dim pos As TableLayoutPanelCellPosition = parentLayout.GetPositionFromControl(grid)
+            parentLayout.Controls.Remove(grid)
+            Dim host As New Panel() With {
+                .Dock = DockStyle.Fill,
+                .BackColor = Theme.WarnaPermukaan,
+                .Margin = New Padding(0)
+            }
+            grid.Dock = DockStyle.Fill
+            host.Controls.Add(grid)
+            host.Controls.Add(emptyPanel)
+            emptyPanel.BringToFront()
+            parentLayout.Controls.Add(host, pos.Column, pos.Row)
+        End Sub
+
+        Private Sub FrmKasir_FormClosed(sender As Object, e As FormClosedEventArgs) Handles MyBase.FormClosed
+            If _pnlEmptyTagihan IsNot Nothing Then _pnlEmptyTagihan.ReleaseImage()
+            If _pnlEmptyRiwayat IsNot Nothing Then _pnlEmptyRiwayat.ReleaseImage()
         End Sub
 
         Private Sub FrmKasir_Load(sender As Object, e As EventArgs) Handles MyBase.Load
@@ -158,7 +188,11 @@ Namespace Forms
                     "ORDER BY k.tgl_kunjungan DESC, k.id_kunjungan DESC;"
 
                 Dim parameters As New Dictionary(Of String, Object) From {{"@cari", "%" & txtCariTagihan.Text.Trim() & "%"}}
-                dgvTagihan.DataSource = Db.GetTable(sql, parameters)
+                Dim tagihanTable As DataTable = Db.GetTable(sql, parameters)
+                dgvTagihan.DataSource = tagihanTable
+                Dim isEmpty As Boolean = (tagihanTable.Rows.Count = 0)
+                If _pnlEmptyTagihan IsNot Nothing Then _pnlEmptyTagihan.Visible = isEmpty
+                dgvTagihan.Visible = Not isEmpty
             Catch ex As Exception
                 AppLogger.LogError("FrmKasir.RefreshUnpaidBills", ex)
                 MessageBox.Show("Daftar tagihan belum lunas tidak dapat dimuat.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
@@ -173,6 +207,8 @@ Namespace Forms
                 If dtpDari.Value.Date > dtpSampai.Value.Date Then
                     _riwayatTable = New DataTable()
                     dgvRiwayat.DataSource = _riwayatTable
+                    If _pnlEmptyRiwayat IsNot Nothing Then _pnlEmptyRiwayat.Visible = True
+                    dgvRiwayat.Visible = False
                     UpdateHistorySummary()
                     Return
                 End If
@@ -204,6 +240,9 @@ Namespace Forms
                 sql &= " ORDER BY b.tgl_bayar DESC, b.id_pembayaran DESC;"
                 _riwayatTable = Db.GetTable(sql, parameters)
                 dgvRiwayat.DataSource = _riwayatTable
+                Dim isRiwayatEmpty As Boolean = (_riwayatTable.Rows.Count = 0)
+                If _pnlEmptyRiwayat IsNot Nothing Then _pnlEmptyRiwayat.Visible = isRiwayatEmpty
+                dgvRiwayat.Visible = Not isRiwayatEmpty
                 UpdateHistorySummary()
             Catch ex As Exception
                 AppLogger.LogError("FrmKasir.RefreshPaymentHistory", ex)

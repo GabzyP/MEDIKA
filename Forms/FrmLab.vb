@@ -1,3 +1,4 @@
+Imports KlinikRawatJalan.Controls
 Imports KlinikRawatJalan.Data
 Imports KlinikRawatJalan.Helpers
 Imports KlinikRawatJalan.Models
@@ -11,6 +12,7 @@ Namespace Forms
         Private _selectedOrderId As Integer?
         Private _selectedKunjunganId As Integer?
         Private _selectedStatus As String = String.Empty
+        Private _pnlEmptyLab As EmptyStatePanel
 
         Public Sub New()
             InitializeComponent()
@@ -58,7 +60,16 @@ Namespace Forms
             Theme.StyleSecondaryButton(btnCetakPdf)
             btnCetakPdf.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Cetak, Theme.WarnaUtama, 16)
             btnCetakPdf.ImageOffset = New Point(-4, 0)
+
+            _pnlEmptyLab = New EmptyStatePanel("empty_lab.png", IconHelper.AppIcon.Laboratorium, "Belum ada order laboratorium untuk filter yang dipilih.")
+            pnlGrid.Controls.Add(_pnlEmptyLab)
+            _pnlEmptyLab.BringToFront()
+
             Theme.NormalizeNativeInputs(Me)
+        End Sub
+
+        Private Sub FrmLab_FormClosed(sender As Object, e As FormClosedEventArgs) Handles MyBase.FormClosed
+            If _pnlEmptyLab IsNot Nothing Then _pnlEmptyLab.ReleaseImage()
         End Sub
 
         Private Sub FrmLab_Load(sender As Object, e As EventArgs) Handles MyBase.Load
@@ -84,6 +95,8 @@ Namespace Forms
             Try
                 If dtpDari.Value.Date > dtpSampai.Value.Date Then
                     dgvOrderLab.DataSource = New DataTable()
+                    If _pnlEmptyLab IsNot Nothing Then _pnlEmptyLab.Visible = True
+                    dgvOrderLab.Visible = False
                     ClearSelectionState()
                     Return
                 End If
@@ -114,7 +127,11 @@ Namespace Forms
                 End If
 
                 sql &= " ORDER BY o.tgl_order DESC, o.id_order_lab DESC;"
-                dgvOrderLab.DataSource = Db.GetTable(sql, parameters)
+                Dim labTable As DataTable = Db.GetTable(sql, parameters)
+                dgvOrderLab.DataSource = labTable
+                Dim isEmpty As Boolean = (labTable.Rows.Count = 0)
+                If _pnlEmptyLab IsNot Nothing Then _pnlEmptyLab.Visible = isEmpty
+                dgvOrderLab.Visible = Not isEmpty
             Catch ex As Exception
                 AppLogger.LogError("FrmLab.RefreshData", ex)
                 MessageBox.Show("Daftar order laboratorium tidak dapat dimuat.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)

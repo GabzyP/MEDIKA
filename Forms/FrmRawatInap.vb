@@ -14,6 +14,8 @@ Namespace Forms
         Private _selectedStatus As String = String.Empty
         Private _selectedTglMasuk As Date
         Private _selectedTarifHarian As Decimal
+        Private _pnlEmptyKamar As EmptyStatePanel
+        Private _pnlEmptyRawatInap As EmptyStatePanel
 
         Public Sub New()
             InitializeComponent()
@@ -68,7 +70,31 @@ Namespace Forms
             Theme.StyleSuccessButton(btnPulang)
             Theme.StyleDangerButton(btnBatalInap)
             Theme.StyleSecondaryButton(btnBersihkan)
+
+            _pnlEmptyKamar = New EmptyStatePanel("empty_kamar.png", IconHelper.AppIcon.RawatInap, "Belum ada kamar rawat inap yang aktif.", 110, 82)
+            Dim kamarPos As TableLayoutPanelCellPosition = tlpKamar.GetPositionFromControl(flpKamar)
+            tlpKamar.Controls.Remove(flpKamar)
+            Dim kamarHost As New Panel() With {
+                .Dock = DockStyle.Fill,
+                .BackColor = Theme.WarnaPermukaan,
+                .Margin = New Padding(0)
+            }
+            flpKamar.Dock = DockStyle.Fill
+            kamarHost.Controls.Add(flpKamar)
+            kamarHost.Controls.Add(_pnlEmptyKamar)
+            _pnlEmptyKamar.BringToFront()
+            tlpKamar.Controls.Add(kamarHost, kamarPos.Column, kamarPos.Row)
+
+            _pnlEmptyRawatInap = New EmptyStatePanel("empty_kamar.png", IconHelper.AppIcon.RawatInap, "Belum ada data rawat inap untuk filter yang dipilih.")
+            pnlGrid.Controls.Add(_pnlEmptyRawatInap)
+            _pnlEmptyRawatInap.BringToFront()
+
             Theme.NormalizeNativeInputs(Me)
+        End Sub
+
+        Private Sub FrmRawatInap_FormClosed(sender As Object, e As FormClosedEventArgs) Handles MyBase.FormClosed
+            If _pnlEmptyKamar IsNot Nothing Then _pnlEmptyKamar.ReleaseImage()
+            If _pnlEmptyRawatInap IsNot Nothing Then _pnlEmptyRawatInap.ReleaseImage()
         End Sub
 
         Private Sub FrmRawatInap_Load(sender As Object, e As EventArgs) Handles MyBase.Load
@@ -138,6 +164,10 @@ Namespace Forms
                 Finally
                     flpKamar.ResumeLayout()
                 End Try
+
+                Dim hasRooms As Boolean = (rooms.Rows.Count > 0)
+                If _pnlEmptyKamar IsNot Nothing Then _pnlEmptyKamar.Visible = Not hasRooms
+                flpKamar.Visible = hasRooms
             Catch ex As Exception
                 AppLogger.LogError("FrmRawatInap.RefreshRoomBoard", ex)
                 MessageBox.Show("Papan status kamar tidak dapat dimuat.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
@@ -236,7 +266,11 @@ Namespace Forms
                     parameters.Add("@status", Convert.ToString(cmbFilterStatus.SelectedItem))
                 End If
                 sql &= " ORDER BY CASE WHEN ri.status_inap = 'Dirawat' THEN 0 ELSE 1 END, ri.tgl_masuk DESC, ri.id_rawat_inap DESC;"
-                dgvRawatInap.DataSource = Db.GetTable(sql, parameters)
+                Dim inapTable As DataTable = Db.GetTable(sql, parameters)
+                dgvRawatInap.DataSource = inapTable
+                Dim isEmpty As Boolean = (inapTable.Rows.Count = 0)
+                If _pnlEmptyRawatInap IsNot Nothing Then _pnlEmptyRawatInap.Visible = isEmpty
+                dgvRawatInap.Visible = Not isEmpty
             Catch ex As Exception
                 AppLogger.LogError("FrmRawatInap.RefreshInpatientGrid", ex)
                 MessageBox.Show("Daftar pasien rawat inap tidak dapat dimuat.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)

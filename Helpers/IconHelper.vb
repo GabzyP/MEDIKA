@@ -128,6 +128,28 @@ Namespace Helpers
             Return iconChar.ToBitmap(IconFont.Auto, size, color)
         End Function
 
+        Public Function GetSatuanAssetImage(satuan As String) As Image
+            Dim fileName As String
+            Select Case If(satuan, String.Empty).Trim().ToLowerInvariant()
+                Case "tablet"
+                    fileName = "obat_tablet.png"
+                Case "kapsul"
+                    fileName = "obat_kapsul.png"
+                Case "sirup", "botol"
+                    fileName = "obat_sirup.png"
+                Case "sachet"
+                    fileName = "obat_sachet.png"
+                Case "pcs"
+                    fileName = "obat_pcs.png"
+                Case Else
+                    fileName = "obat_kapsul.png"
+            End Select
+
+            Dim img As Image = LoadAssetImage(fileName)
+            If img IsNot Nothing Then Return img
+            Return GetSatuanIconBitmap(satuan, Theme.WarnaUtama, 44)
+        End Function
+
         Public Function GetAppIcon() As System.Drawing.Icon
             Dim icoPath As String = Path.Combine(Application.StartupPath, "Assets", "app.ico")
             If File.Exists(icoPath) Then
@@ -146,7 +168,8 @@ Namespace Helpers
                         Return New Bitmap(temp)
                     End Using
                 End Using
-            Catch
+            Catch ex As Exception
+                AppLogger.LogError("IconHelper.LoadAssetImage", ex)
                 Return Nothing
             End Try
         End Function

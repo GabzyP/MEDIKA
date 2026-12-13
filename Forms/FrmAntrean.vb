@@ -12,6 +12,7 @@ Namespace Forms
         Private _selectedStatus As String = String.Empty
         Private _selectedPatientName As String = String.Empty
         Private _selectedPoli As String = String.Empty
+        Private _pnlEmptyAntrean As EmptyStatePanel
 
         Public Sub New()
             InitializeComponent()
@@ -71,7 +72,16 @@ Namespace Forms
             Theme.StyleAccentButton(btnLayarAntrean)
             btnLayarAntrean.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.LayarAntrean, Color.White, 16)
             btnLayarAntrean.ImageOffset = New Point(-4, 0)
+
+            _pnlEmptyAntrean = New EmptyStatePanel("empty_antrean.png", IconHelper.AppIcon.Antrean, "Belum ada data antrean untuk filter yang dipilih.")
+            pnlGridAntrean.Controls.Add(_pnlEmptyAntrean)
+            _pnlEmptyAntrean.BringToFront()
+
             Theme.NormalizeNativeInputs(Me)
+        End Sub
+
+        Private Sub FrmAntrean_FormClosed(sender As Object, e As FormClosedEventArgs) Handles MyBase.FormClosed
+            If _pnlEmptyAntrean IsNot Nothing Then _pnlEmptyAntrean.ReleaseImage()
         End Sub
 
         Private Sub FrmAntrean_Load(sender As Object, e As EventArgs) Handles MyBase.Load
@@ -103,7 +113,11 @@ Namespace Forms
                     parameters.Add("@status", Convert.ToString(cmbFilterStatus.SelectedItem))
                 End If
                 sql &= " ORDER BY a.tgl_antrean DESC, a.poli_tujuan, a.no_antrean;"
-                dgvAntrean.DataSource = Db.GetTable(sql, parameters)
+                Dim antreanTable As DataTable = Db.GetTable(sql, parameters)
+                dgvAntrean.DataSource = antreanTable
+                Dim isEmpty As Boolean = (antreanTable.Rows.Count = 0)
+                If _pnlEmptyAntrean IsNot Nothing Then _pnlEmptyAntrean.Visible = isEmpty
+                dgvAntrean.Visible = Not isEmpty
                 RefreshSedangDilayaniBoard()
             Catch ex As Exception
                 AppLogger.LogError("FrmAntrean.RefreshData", ex)

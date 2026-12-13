@@ -96,7 +96,7 @@ Namespace Forms
             tlpRoot.Margin = New Padding(0)
             tlpRoot.Name = "tlpRoot"
             tlpRoot.RowCount = 3
-            tlpRoot.RowStyles.Add(New RowStyle(SizeType.Absolute, 112.0F))
+            tlpRoot.RowStyles.Add(New RowStyle(SizeType.Absolute, 118.0F))
             tlpRoot.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F))
             tlpRoot.RowStyles.Add(New RowStyle(SizeType.Absolute, 48.0F))
             tlpRoot.Size = New Size(988, 608)
@@ -108,7 +108,7 @@ Namespace Forms
             pnlIdentitas.Dock = DockStyle.Fill
             pnlIdentitas.Margin = New Padding(0, 0, 0, 12)
             pnlIdentitas.Name = "pnlIdentitas"
-            pnlIdentitas.Padding = New Padding(18, 12, 16, 12)
+            pnlIdentitas.Padding = New Padding(18, 10, 16, 10)
             pnlIdentitas.TabIndex = 0
 
             ' tlpIdentitas
@@ -127,47 +127,53 @@ Namespace Forms
             tlpIdentitas.Margin = New Padding(0)
             tlpIdentitas.Name = "tlpIdentitas"
             tlpIdentitas.RowCount = 2
-            tlpIdentitas.RowStyles.Add(New RowStyle(SizeType.Percent, 54.0F))
-            tlpIdentitas.RowStyles.Add(New RowStyle(SizeType.Percent, 46.0F))
+            tlpIdentitas.RowStyles.Add(New RowStyle(SizeType.Percent, 58.0F))
+            tlpIdentitas.RowStyles.Add(New RowStyle(SizeType.Percent, 42.0F))
 
-            lblNamaPasien.Anchor = AnchorStyles.Left Or AnchorStyles.Right
+            lblNamaPasien.AutoEllipsis = True
             lblNamaPasien.AutoSize = False
             lblNamaPasien.BackColor = Color.Transparent
+            lblNamaPasien.Dock = DockStyle.Fill
             lblNamaPasien.Name = "lblNamaPasien"
             lblNamaPasien.Text = "Nama Pasien"
             lblNamaPasien.TextAlign = ContentAlignment.MiddleLeft
 
-            lblNoRm.Anchor = AnchorStyles.Left Or AnchorStyles.Right
+            lblNoRm.AutoEllipsis = True
             lblNoRm.AutoSize = False
             lblNoRm.BackColor = Color.Transparent
+            lblNoRm.Dock = DockStyle.Fill
             lblNoRm.Name = "lblNoRm"
             lblNoRm.Text = "No. RM: -"
             lblNoRm.TextAlign = ContentAlignment.MiddleLeft
 
-            lblNik.Anchor = AnchorStyles.Left Or AnchorStyles.Right
+            lblNik.AutoEllipsis = True
             lblNik.AutoSize = False
             lblNik.BackColor = Color.Transparent
+            lblNik.Dock = DockStyle.Fill
             lblNik.Name = "lblNik"
             lblNik.Text = "NIK: -"
             lblNik.TextAlign = ContentAlignment.MiddleLeft
 
-            lblUsia.Anchor = AnchorStyles.Left Or AnchorStyles.Right
+            lblUsia.AutoEllipsis = True
             lblUsia.AutoSize = False
             lblUsia.BackColor = Color.Transparent
+            lblUsia.Dock = DockStyle.Fill
             lblUsia.Name = "lblUsia"
             lblUsia.Text = "Usia: -"
             lblUsia.TextAlign = ContentAlignment.MiddleLeft
 
-            lblJenisKelamin.Anchor = AnchorStyles.Left Or AnchorStyles.Right
+            lblJenisKelamin.AutoEllipsis = True
             lblJenisKelamin.AutoSize = False
             lblJenisKelamin.BackColor = Color.Transparent
+            lblJenisKelamin.Dock = DockStyle.Fill
             lblJenisKelamin.Name = "lblJenisKelamin"
             lblJenisKelamin.Text = "Jenis Kelamin: -"
             lblJenisKelamin.TextAlign = ContentAlignment.MiddleLeft
 
-            lblNoHp.Anchor = AnchorStyles.Left Or AnchorStyles.Right
+            lblNoHp.AutoEllipsis = True
             lblNoHp.AutoSize = False
             lblNoHp.BackColor = Color.Transparent
+            lblNoHp.Dock = DockStyle.Fill
             lblNoHp.Name = "lblNoHp"
             lblNoHp.Text = "No. HP: -"
             lblNoHp.TextAlign = ContentAlignment.MiddleLeft
