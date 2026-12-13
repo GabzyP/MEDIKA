@@ -63,17 +63,13 @@ Namespace Forms
             lblTotalResep.ForeColor = Theme.WarnaHijauAksi
 
             Theme.StyleAccentButton(btnTerapkanFilter)
-            btnTerapkanFilter.Height = 32
             Theme.StyleSecondaryButton(btnResetFilter)
-            btnResetFilter.Height = 32
 
             Theme.StyleSecondaryButton(btnEksporApotekCsv)
-            btnEksporApotekCsv.Height = 32
             btnEksporApotekCsv.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Ekspor, Theme.WarnaUtama, 15)
             btnEksporApotekCsv.ImageOffset = New Point(-4, 0)
 
             Theme.StyleSecondaryButton(btnCetakApotekPdf)
-            btnCetakApotekPdf.Height = 32
             btnCetakApotekPdf.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Cetak, Theme.WarnaUtama, 15)
             btnCetakApotekPdf.ImageOffset = New Point(-4, 0)
 
@@ -83,6 +79,7 @@ Namespace Forms
             Theme.StyleSecondaryButton(btnCetakStrukObat)
             btnCetakStrukObat.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Cetak, Theme.WarnaUtama, 16)
             btnCetakStrukObat.ImageOffset = New Point(-4, 0)
+            Theme.NormalizeNativeInputs(Me)
         End Sub
 
         Private Sub FrmApotek_Load(sender As Object, e As EventArgs) Handles MyBase.Load

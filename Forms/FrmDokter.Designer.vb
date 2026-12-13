@@ -89,7 +89,7 @@ Partial Class FrmDokter
             ' 
             tlpMain.ColumnCount = 2
             tlpMain.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100F))
-            tlpMain.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, 360F))
+            tlpMain.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, 327F))
             tlpMain.Controls.Add(tlpKiri, 0, 0)
             tlpMain.Controls.Add(pnlEditor, 1, 0)
             tlpMain.Dock = DockStyle.Fill
@@ -98,7 +98,7 @@ Partial Class FrmDokter
             tlpMain.Name = "tlpMain"
             tlpMain.RowCount = 1
             tlpMain.RowStyles.Add(New RowStyle(SizeType.Percent, 100F))
-            tlpMain.Size = New Size(1160, 640)
+            tlpMain.Size = New Size(1055, 571)
             tlpMain.TabIndex = 0
             ' 
             ' tlpKiri
@@ -109,12 +109,12 @@ Partial Class FrmDokter
             tlpKiri.Controls.Add(pnlDaftarDokter, 0, 1)
             tlpKiri.Dock = DockStyle.Fill
             tlpKiri.Location = New Point(0, 0)
-            tlpKiri.Margin = New Padding(0, 0, 16, 0)
+            tlpKiri.Margin = New Padding(0, 0, 15, 0)
             tlpKiri.Name = "tlpKiri"
             tlpKiri.RowCount = 2
-            tlpKiri.RowStyles.Add(New RowStyle(SizeType.Absolute, 64F))
+            tlpKiri.RowStyles.Add(New RowStyle(SizeType.Absolute, 57F))
             tlpKiri.RowStyles.Add(New RowStyle(SizeType.Percent, 100F))
-            tlpKiri.Size = New Size(784, 640)
+            tlpKiri.Size = New Size(713, 571)
             tlpKiri.TabIndex = 0
             ' 
             ' pnlGridAtas
@@ -123,10 +123,10 @@ Partial Class FrmDokter
             pnlGridAtas.Controls.Add(tlpFilter)
             pnlGridAtas.Dock = DockStyle.Fill
             pnlGridAtas.Location = New Point(0, 0)
-            pnlGridAtas.Margin = New Padding(0, 0, 0, 12)
+            pnlGridAtas.Margin = New Padding(0, 0, 0, 11)
             pnlGridAtas.Name = "pnlGridAtas"
-            pnlGridAtas.Padding = New Padding(12, 8, 12, 8)
-            pnlGridAtas.Size = New Size(784, 52)
+            pnlGridAtas.Padding = New Padding(11, 7, 11, 7)
+            pnlGridAtas.Size = New Size(713, 46)
             pnlGridAtas.TabIndex = 0
             ' 
             ' tlpFilter
@@ -135,17 +135,17 @@ Partial Class FrmDokter
             tlpFilter.ColumnStyles.Add(New ColumnStyle())
             tlpFilter.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100F))
             tlpFilter.ColumnStyles.Add(New ColumnStyle())
-            tlpFilter.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, 196F))
+            tlpFilter.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, 178F))
             tlpFilter.Controls.Add(lblCari, 0, 0)
             tlpFilter.Controls.Add(txtCari, 1, 0)
             tlpFilter.Controls.Add(lblFilterPoli, 2, 0)
             tlpFilter.Controls.Add(cmbFilterPoli, 3, 0)
             tlpFilter.Dock = DockStyle.Fill
-            tlpFilter.Location = New Point(12, 8)
+            tlpFilter.Location = New Point(11, 7)
             tlpFilter.Name = "tlpFilter"
             tlpFilter.RowCount = 1
             tlpFilter.RowStyles.Add(New RowStyle(SizeType.Percent, 100F))
-            tlpFilter.Size = New Size(760, 36)
+            tlpFilter.Size = New Size(691, 32)
             tlpFilter.TabIndex = 0
             ' 
             ' lblCari
@@ -153,21 +153,21 @@ Partial Class FrmDokter
             lblCari.Anchor = AnchorStyles.Left
             lblCari.AutoSize = True
             lblCari.BackColor = Color.Transparent
-            lblCari.Location = New Point(0, 4)
-            lblCari.Margin = New Padding(0, 0, 8, 0)
+            lblCari.Location = New Point(0, 3)
+            lblCari.Margin = New Padding(0, 0, 7, 0)
             lblCari.Name = "lblCari"
-            lblCari.Size = New Size(46, 28)
+            lblCari.Size = New Size(42, 25)
             lblCari.TabIndex = 0
             lblCari.Text = "Cari"
             ' 
             ' txtCari
             ' 
             txtCari.Anchor = AnchorStyles.Left Or AnchorStyles.Right
-            txtCari.Location = New Point(54, 4)
-            txtCari.Margin = New Padding(0, 4, 16, 4)
+            txtCari.Location = New Point(49, 4)
+            txtCari.Margin = New Padding(0, 4, 15, 4)
             txtCari.Name = "txtCari"
             txtCari.PlaceholderText = "Nama dokter..."
-            txtCari.Size = New Size(442, 34)
+            txtCari.Size = New Size(402, 31)
             txtCari.TabIndex = 1
             ' 
             ' lblFilterPoli
@@ -175,10 +175,10 @@ Partial Class FrmDokter
             lblFilterPoli.Anchor = AnchorStyles.Left
             lblFilterPoli.AutoSize = True
             lblFilterPoli.BackColor = Color.Transparent
-            lblFilterPoli.Location = New Point(512, 4)
-            lblFilterPoli.Margin = New Padding(0, 0, 8, 0)
+            lblFilterPoli.Location = New Point(466, 3)
+            lblFilterPoli.Margin = New Padding(0, 0, 7, 0)
             lblFilterPoli.Name = "lblFilterPoli"
-            lblFilterPoli.Size = New Size(44, 28)
+            lblFilterPoli.Size = New Size(40, 25)
             lblFilterPoli.TabIndex = 2
             lblFilterPoli.Text = "Poli"
             ' 
@@ -186,10 +186,10 @@ Partial Class FrmDokter
             ' 
             cmbFilterPoli.Anchor = AnchorStyles.Left Or AnchorStyles.Right
             cmbFilterPoli.DropDownStyle = ComboBoxStyle.DropDownList
-            cmbFilterPoli.Location = New Point(564, 4)
+            cmbFilterPoli.Location = New Point(513, 4)
             cmbFilterPoli.Margin = New Padding(0, 4, 0, 4)
             cmbFilterPoli.Name = "cmbFilterPoli"
-            cmbFilterPoli.Size = New Size(196, 36)
+            cmbFilterPoli.Size = New Size(178, 33)
             cmbFilterPoli.TabIndex = 3
             ' 
             ' pnlDaftarDokter
@@ -198,20 +198,20 @@ Partial Class FrmDokter
             pnlDaftarDokter.Controls.Add(lblKosong)
             pnlDaftarDokter.Controls.Add(flpDokter)
             pnlDaftarDokter.Dock = DockStyle.Fill
-            pnlDaftarDokter.Location = New Point(0, 64)
+            pnlDaftarDokter.Location = New Point(0, 57)
             pnlDaftarDokter.Margin = New Padding(0)
             pnlDaftarDokter.Name = "pnlDaftarDokter"
-            pnlDaftarDokter.Padding = New Padding(12)
-            pnlDaftarDokter.Size = New Size(784, 576)
+            pnlDaftarDokter.Padding = New Padding(11)
+            pnlDaftarDokter.Size = New Size(713, 514)
             pnlDaftarDokter.TabIndex = 1
             ' 
             ' lblKosong
             ' 
             lblKosong.BackColor = Color.Transparent
             lblKosong.Dock = DockStyle.Fill
-            lblKosong.Location = New Point(12, 12)
+            lblKosong.Location = New Point(11, 11)
             lblKosong.Name = "lblKosong"
-            lblKosong.Size = New Size(760, 552)
+            lblKosong.Size = New Size(691, 492)
             lblKosong.TabIndex = 1
             lblKosong.Text = "Tidak ada dokter yang sesuai filter."
             lblKosong.TextAlign = ContentAlignment.MiddleCenter
@@ -221,10 +221,10 @@ Partial Class FrmDokter
             ' 
             flpDokter.AutoScroll = True
             flpDokter.Dock = DockStyle.Fill
-            flpDokter.Location = New Point(12, 12)
+            flpDokter.Location = New Point(11, 11)
             flpDokter.Name = "flpDokter"
             flpDokter.Padding = New Padding(4)
-            flpDokter.Size = New Size(760, 552)
+            flpDokter.Size = New Size(691, 492)
             flpDokter.TabIndex = 0
             ' 
             ' pnlEditor
@@ -233,11 +233,11 @@ Partial Class FrmDokter
             pnlEditor.BackColor = Color.Transparent
             pnlEditor.Controls.Add(tlpEditor)
             pnlEditor.Dock = DockStyle.Fill
-            pnlEditor.Location = New Point(800, 0)
+            pnlEditor.Location = New Point(728, 0)
             pnlEditor.Margin = New Padding(0)
             pnlEditor.Name = "pnlEditor"
-            pnlEditor.Padding = New Padding(16, 14, 18, 16)
-            pnlEditor.Size = New Size(360, 640)
+            pnlEditor.Padding = New Padding(15, 12, 16, 14)
+            pnlEditor.Size = New Size(327, 571)
             pnlEditor.TabIndex = 1
             ' 
             ' tlpEditor
@@ -259,7 +259,7 @@ Partial Class FrmDokter
             tlpEditor.Controls.Add(chkAktif, 0, 9)
             tlpEditor.Controls.Add(tlpTombol, 0, 10)
             tlpEditor.Dock = DockStyle.Top
-            tlpEditor.Location = New Point(16, 14)
+            tlpEditor.Location = New Point(15, 12)
             tlpEditor.Margin = New Padding(0)
             tlpEditor.Name = "tlpEditor"
             tlpEditor.RowCount = 11
@@ -274,7 +274,7 @@ Partial Class FrmDokter
             tlpEditor.RowStyles.Add(New RowStyle())
             tlpEditor.RowStyles.Add(New RowStyle())
             tlpEditor.RowStyles.Add(New RowStyle())
-            tlpEditor.Size = New Size(326, 610)
+            tlpEditor.Size = New Size(296, 546)
             tlpEditor.TabIndex = 0
             ' 
             ' lblJudulEditor
@@ -282,9 +282,9 @@ Partial Class FrmDokter
             lblJudulEditor.AutoSize = True
             lblJudulEditor.BackColor = Color.Transparent
             lblJudulEditor.Location = New Point(0, 0)
-            lblJudulEditor.Margin = New Padding(0, 0, 0, 12)
+            lblJudulEditor.Margin = New Padding(0, 0, 0, 11)
             lblJudulEditor.Name = "lblJudulEditor"
-            lblJudulEditor.Size = New Size(128, 28)
+            lblJudulEditor.Size = New Size(116, 25)
             lblJudulEditor.TabIndex = 0
             lblJudulEditor.Text = "Detail Dokter"
             ' 
@@ -299,21 +299,21 @@ Partial Class FrmDokter
             tlpFoto.Controls.Add(picFotoDokter, 0, 0)
             tlpFoto.Controls.Add(tlpFotoActions, 1, 0)
             tlpFoto.Dock = DockStyle.Top
-            tlpFoto.Location = New Point(0, 40)
-            tlpFoto.Margin = New Padding(0, 0, 0, 14)
+            tlpFoto.Location = New Point(0, 36)
+            tlpFoto.Margin = New Padding(0, 0, 0, 12)
             tlpFoto.Name = "tlpFoto"
             tlpFoto.RowCount = 1
             tlpFoto.RowStyles.Add(New RowStyle())
-            tlpFoto.Size = New Size(326, 104)
+            tlpFoto.Size = New Size(296, 93)
             tlpFoto.TabIndex = 1
             ' 
             ' picFotoDokter
             ' 
             picFotoDokter.BorderStyle = BorderStyle.FixedSingle
             picFotoDokter.Location = New Point(0, 2)
-            picFotoDokter.Margin = New Padding(0, 2, 12, 0)
+            picFotoDokter.Margin = New Padding(0, 2, 11, 0)
             picFotoDokter.Name = "picFotoDokter"
-            picFotoDokter.Size = New Size(86, 86)
+            picFotoDokter.Size = New Size(78, 77)
             picFotoDokter.SizeMode = PictureBoxSizeMode.Zoom
             picFotoDokter.TabIndex = 0
             picFotoDokter.TabStop = False
@@ -329,14 +329,14 @@ Partial Class FrmDokter
             tlpFotoActions.Controls.Add(btnPilihFoto, 0, 1)
             tlpFotoActions.Controls.Add(btnHapusFoto, 0, 2)
             tlpFotoActions.Dock = DockStyle.Fill
-            tlpFotoActions.Location = New Point(98, 0)
+            tlpFotoActions.Location = New Point(89, 0)
             tlpFotoActions.Margin = New Padding(0)
             tlpFotoActions.Name = "tlpFotoActions"
             tlpFotoActions.RowCount = 3
             tlpFotoActions.RowStyles.Add(New RowStyle())
             tlpFotoActions.RowStyles.Add(New RowStyle())
             tlpFotoActions.RowStyles.Add(New RowStyle())
-            tlpFotoActions.Size = New Size(228, 104)
+            tlpFotoActions.Size = New Size(207, 93)
             tlpFotoActions.TabIndex = 1
             ' 
             ' lblFotoDokter
@@ -344,9 +344,9 @@ Partial Class FrmDokter
             lblFotoDokter.AutoSize = True
             lblFotoDokter.BackColor = Color.Transparent
             lblFotoDokter.Location = New Point(0, 0)
-            lblFotoDokter.Margin = New Padding(0, 0, 0, 6)
+            lblFotoDokter.Margin = New Padding(0, 0, 0, 5)
             lblFotoDokter.Name = "lblFotoDokter"
-            lblFotoDokter.Size = New Size(104, 28)
+            lblFotoDokter.Size = New Size(95, 25)
             lblFotoDokter.TabIndex = 0
             lblFotoDokter.Text = "Foto Profil"
             ' 
@@ -356,11 +356,11 @@ Partial Class FrmDokter
             btnPilihFoto.Dock = DockStyle.Top
             btnPilihFoto.Font = New Font("Segoe UI", 9F)
             btnPilihFoto.ForeColor = Color.White
-            btnPilihFoto.Location = New Point(0, 34)
-            btnPilihFoto.Margin = New Padding(0, 0, 0, 6)
+            btnPilihFoto.Location = New Point(0, 30)
+            btnPilihFoto.Margin = New Padding(0, 0, 0, 5)
             btnPilihFoto.Name = "btnPilihFoto"
             btnPilihFoto.ShadowDecoration.CustomizableEdges = CustomizableEdges2
-            btnPilihFoto.Size = New Size(228, 32)
+            btnPilihFoto.Size = New Size(207, 29)
             btnPilihFoto.TabIndex = 1
             btnPilihFoto.Text = "Pilih Foto"
             ' 
@@ -370,11 +370,11 @@ Partial Class FrmDokter
             btnHapusFoto.Dock = DockStyle.Top
             btnHapusFoto.Font = New Font("Segoe UI", 9F)
             btnHapusFoto.ForeColor = Color.White
-            btnHapusFoto.Location = New Point(0, 72)
+            btnHapusFoto.Location = New Point(0, 64)
             btnHapusFoto.Margin = New Padding(0)
             btnHapusFoto.Name = "btnHapusFoto"
             btnHapusFoto.ShadowDecoration.CustomizableEdges = CustomizableEdges4
-            btnHapusFoto.Size = New Size(228, 32)
+            btnHapusFoto.Size = New Size(207, 29)
             btnHapusFoto.TabIndex = 2
             btnHapusFoto.Text = "Hapus Foto"
             ' 
@@ -382,30 +382,30 @@ Partial Class FrmDokter
             ' 
             lblNamaDokter.AutoSize = True
             lblNamaDokter.BackColor = Color.Transparent
-            lblNamaDokter.Location = New Point(0, 158)
-            lblNamaDokter.Margin = New Padding(0, 0, 0, 5)
+            lblNamaDokter.Location = New Point(0, 141)
+            lblNamaDokter.Margin = New Padding(0, 0, 0, 4)
             lblNamaDokter.Name = "lblNamaDokter"
-            lblNamaDokter.Size = New Size(129, 28)
+            lblNamaDokter.Size = New Size(118, 25)
             lblNamaDokter.TabIndex = 2
             lblNamaDokter.Text = "Nama Dokter"
             ' 
             ' txtNamaDokter
             ' 
             txtNamaDokter.Dock = DockStyle.Top
-            txtNamaDokter.Location = New Point(0, 191)
-            txtNamaDokter.Margin = New Padding(0, 0, 0, 12)
+            txtNamaDokter.Location = New Point(0, 170)
+            txtNamaDokter.Margin = New Padding(0, 0, 0, 11)
             txtNamaDokter.Name = "txtNamaDokter"
-            txtNamaDokter.Size = New Size(326, 34)
+            txtNamaDokter.Size = New Size(296, 31)
             txtNamaDokter.TabIndex = 3
             ' 
             ' lblPoli
             ' 
             lblPoli.AutoSize = True
             lblPoli.BackColor = Color.Transparent
-            lblPoli.Location = New Point(0, 237)
-            lblPoli.Margin = New Padding(0, 0, 0, 5)
+            lblPoli.Location = New Point(0, 212)
+            lblPoli.Margin = New Padding(0, 0, 0, 4)
             lblPoli.Name = "lblPoli"
-            lblPoli.Size = New Size(44, 28)
+            lblPoli.Size = New Size(40, 25)
             lblPoli.TabIndex = 4
             lblPoli.Text = "Poli"
             ' 
@@ -413,31 +413,31 @@ Partial Class FrmDokter
             ' 
             cmbPoli.Dock = DockStyle.Top
             cmbPoli.DropDownStyle = ComboBoxStyle.DropDownList
-            cmbPoli.Location = New Point(0, 270)
-            cmbPoli.Margin = New Padding(0, 0, 0, 12)
+            cmbPoli.Location = New Point(0, 241)
+            cmbPoli.Margin = New Padding(0, 0, 0, 11)
             cmbPoli.Name = "cmbPoli"
-            cmbPoli.Size = New Size(326, 36)
+            cmbPoli.Size = New Size(296, 33)
             cmbPoli.TabIndex = 5
             ' 
             ' lblJadwalHari
             ' 
             lblJadwalHari.AutoSize = True
             lblJadwalHari.BackColor = Color.Transparent
-            lblJadwalHari.Location = New Point(0, 318)
-            lblJadwalHari.Margin = New Padding(0, 0, 0, 5)
+            lblJadwalHari.Location = New Point(0, 285)
+            lblJadwalHari.Margin = New Padding(0, 0, 0, 4)
             lblJadwalHari.Name = "lblJadwalHari"
-            lblJadwalHari.Size = New Size(111, 28)
+            lblJadwalHari.Size = New Size(101, 25)
             lblJadwalHari.TabIndex = 6
             lblJadwalHari.Text = "Jadwal Hari"
             ' 
             ' txtJadwalHari
             ' 
             txtJadwalHari.Dock = DockStyle.Top
-            txtJadwalHari.Location = New Point(0, 351)
-            txtJadwalHari.Margin = New Padding(0, 0, 0, 12)
+            txtJadwalHari.Location = New Point(0, 314)
+            txtJadwalHari.Margin = New Padding(0, 0, 0, 11)
             txtJadwalHari.Name = "txtJadwalHari"
             txtJadwalHari.PlaceholderText = "Senin-Jumat"
-            txtJadwalHari.Size = New Size(326, 34)
+            txtJadwalHari.Size = New Size(296, 31)
             txtJadwalHari.TabIndex = 7
             ' 
             ' tlpJam
@@ -453,13 +453,13 @@ Partial Class FrmDokter
             tlpJam.Controls.Add(txtJamMulai, 0, 1)
             tlpJam.Controls.Add(txtJamSelesai, 1, 1)
             tlpJam.Dock = DockStyle.Top
-            tlpJam.Location = New Point(0, 397)
-            tlpJam.Margin = New Padding(0, 0, 0, 12)
+            tlpJam.Location = New Point(0, 356)
+            tlpJam.Margin = New Padding(0, 0, 0, 11)
             tlpJam.Name = "tlpJam"
             tlpJam.RowCount = 2
             tlpJam.RowStyles.Add(New RowStyle())
             tlpJam.RowStyles.Add(New RowStyle())
-            tlpJam.Size = New Size(326, 67)
+            tlpJam.Size = New Size(296, 60)
             tlpJam.TabIndex = 8
             ' 
             ' lblJamMulai
@@ -467,9 +467,9 @@ Partial Class FrmDokter
             lblJamMulai.AutoSize = True
             lblJamMulai.BackColor = Color.Transparent
             lblJamMulai.Location = New Point(0, 0)
-            lblJamMulai.Margin = New Padding(0, 0, 6, 5)
+            lblJamMulai.Margin = New Padding(0, 0, 5, 4)
             lblJamMulai.Name = "lblJamMulai"
-            lblJamMulai.Size = New Size(100, 28)
+            lblJamMulai.Size = New Size(91, 25)
             lblJamMulai.TabIndex = 0
             lblJamMulai.Text = "Jam Mulai"
             ' 
@@ -477,31 +477,31 @@ Partial Class FrmDokter
             ' 
             lblJamSelesai.AutoSize = True
             lblJamSelesai.BackColor = Color.Transparent
-            lblJamSelesai.Location = New Point(169, 0)
-            lblJamSelesai.Margin = New Padding(6, 0, 0, 5)
+            lblJamSelesai.Location = New Point(153, 0)
+            lblJamSelesai.Margin = New Padding(5, 0, 0, 4)
             lblJamSelesai.Name = "lblJamSelesai"
-            lblJamSelesai.Size = New Size(110, 28)
+            lblJamSelesai.Size = New Size(101, 25)
             lblJamSelesai.TabIndex = 1
             lblJamSelesai.Text = "Jam Selesai"
             ' 
             ' txtJamMulai
             ' 
             txtJamMulai.Dock = DockStyle.Top
-            txtJamMulai.Location = New Point(0, 33)
-            txtJamMulai.Margin = New Padding(0, 0, 6, 0)
+            txtJamMulai.Location = New Point(0, 29)
+            txtJamMulai.Margin = New Padding(0, 0, 5, 0)
             txtJamMulai.Name = "txtJamMulai"
             txtJamMulai.PlaceholderText = "08:00"
-            txtJamMulai.Size = New Size(157, 34)
+            txtJamMulai.Size = New Size(143, 31)
             txtJamMulai.TabIndex = 2
             ' 
             ' txtJamSelesai
             ' 
             txtJamSelesai.Dock = DockStyle.Top
-            txtJamSelesai.Location = New Point(169, 33)
-            txtJamSelesai.Margin = New Padding(6, 0, 0, 0)
+            txtJamSelesai.Location = New Point(153, 29)
+            txtJamSelesai.Margin = New Padding(5, 0, 0, 0)
             txtJamSelesai.Name = "txtJamSelesai"
             txtJamSelesai.PlaceholderText = "14:00"
-            txtJamSelesai.Size = New Size(157, 34)
+            txtJamSelesai.Size = New Size(143, 31)
             txtJamSelesai.TabIndex = 3
             ' 
             ' chkAktif
@@ -510,10 +510,10 @@ Partial Class FrmDokter
             chkAktif.BackColor = Color.Transparent
             chkAktif.Checked = True
             chkAktif.CheckState = CheckState.Checked
-            chkAktif.Location = New Point(0, 478)
-            chkAktif.Margin = New Padding(0, 2, 0, 14)
+            chkAktif.Location = New Point(0, 429)
+            chkAktif.Margin = New Padding(0, 2, 0, 12)
             chkAktif.Name = "chkAktif"
-            chkAktif.Size = New Size(144, 32)
+            chkAktif.Size = New Size(134, 29)
             chkAktif.TabIndex = 9
             chkAktif.Text = "Dokter Aktif"
             chkAktif.UseVisualStyleBackColor = False
@@ -531,13 +531,13 @@ Partial Class FrmDokter
             tlpTombol.Controls.Add(btnHapus, 0, 1)
             tlpTombol.Controls.Add(btnBersihkan, 1, 1)
             tlpTombol.Dock = DockStyle.Top
-            tlpTombol.Location = New Point(0, 524)
-            tlpTombol.Margin = New Padding(0, 0, 0, 6)
+            tlpTombol.Location = New Point(0, 470)
+            tlpTombol.Margin = New Padding(0, 0, 0, 5)
             tlpTombol.Name = "tlpTombol"
             tlpTombol.RowCount = 2
             tlpTombol.RowStyles.Add(New RowStyle())
             tlpTombol.RowStyles.Add(New RowStyle())
-            tlpTombol.Size = New Size(326, 80)
+            tlpTombol.Size = New Size(296, 71)
             tlpTombol.TabIndex = 10
             ' 
             ' btnSimpan
@@ -547,10 +547,10 @@ Partial Class FrmDokter
             btnSimpan.Font = New Font("Segoe UI", 9F)
             btnSimpan.ForeColor = Color.White
             btnSimpan.Location = New Point(0, 0)
-            btnSimpan.Margin = New Padding(0, 0, 6, 8)
+            btnSimpan.Margin = New Padding(0, 0, 5, 7)
             btnSimpan.Name = "btnSimpan"
             btnSimpan.ShadowDecoration.CustomizableEdges = CustomizableEdges6
-            btnSimpan.Size = New Size(157, 36)
+            btnSimpan.Size = New Size(143, 32)
             btnSimpan.TabIndex = 0
             btnSimpan.Text = "Simpan"
             ' 
@@ -561,11 +561,11 @@ Partial Class FrmDokter
             btnUbah.Enabled = False
             btnUbah.Font = New Font("Segoe UI", 9F)
             btnUbah.ForeColor = Color.White
-            btnUbah.Location = New Point(169, 0)
-            btnUbah.Margin = New Padding(6, 0, 0, 8)
+            btnUbah.Location = New Point(153, 0)
+            btnUbah.Margin = New Padding(5, 0, 0, 7)
             btnUbah.Name = "btnUbah"
             btnUbah.ShadowDecoration.CustomizableEdges = CustomizableEdges8
-            btnUbah.Size = New Size(157, 36)
+            btnUbah.Size = New Size(143, 32)
             btnUbah.TabIndex = 1
             btnUbah.Text = "Ubah"
             ' 
@@ -576,11 +576,11 @@ Partial Class FrmDokter
             btnHapus.Enabled = False
             btnHapus.Font = New Font("Segoe UI", 9F)
             btnHapus.ForeColor = Color.White
-            btnHapus.Location = New Point(0, 44)
-            btnHapus.Margin = New Padding(0, 0, 6, 0)
+            btnHapus.Location = New Point(0, 39)
+            btnHapus.Margin = New Padding(0, 0, 5, 0)
             btnHapus.Name = "btnHapus"
             btnHapus.ShadowDecoration.CustomizableEdges = CustomizableEdges10
-            btnHapus.Size = New Size(157, 36)
+            btnHapus.Size = New Size(143, 32)
             btnHapus.TabIndex = 2
             btnHapus.Text = "Hapus"
             ' 
@@ -590,11 +590,11 @@ Partial Class FrmDokter
             btnBersihkan.Dock = DockStyle.Top
             btnBersihkan.Font = New Font("Segoe UI", 9F)
             btnBersihkan.ForeColor = Color.White
-            btnBersihkan.Location = New Point(169, 44)
-            btnBersihkan.Margin = New Padding(6, 0, 0, 0)
+            btnBersihkan.Location = New Point(153, 39)
+            btnBersihkan.Margin = New Padding(5, 0, 0, 0)
             btnBersihkan.Name = "btnBersihkan"
             btnBersihkan.ShadowDecoration.CustomizableEdges = CustomizableEdges12
-            btnBersihkan.Size = New Size(157, 36)
+            btnBersihkan.Size = New Size(143, 32)
             btnBersihkan.TabIndex = 3
             btnBersihkan.Text = "Bersihkan"
             ' 
@@ -609,12 +609,11 @@ Partial Class FrmDokter
             ' 
             ' FrmDokter
             ' 
-            AutoScaleDimensions = New SizeF(11F, 28F)
+            AutoScaleDimensions = New SizeF(10F, 25F)
             AutoScaleMode = AutoScaleMode.Font
-            ClientSize = New Size(1160, 640)
+            ClientSize = New Size(1055, 571)
             Controls.Add(tlpMain)
-            Font = New Font("Segoe UI", 10F)
-            MinimumSize = New Size(980, 600)
+            MinimumSize = New Size(893, 542)
             Name = "FrmDokter"
             Text = "Medika — Data Dokter"
             tlpMain.ResumeLayout(False)

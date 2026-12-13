@@ -62,11 +62,11 @@ Namespace Forms
 
             Theme.StyleSecondaryButton(btnBersihkan)
             Theme.StyleSecondaryButton(btnGenerateRm)
-            btnGenerateRm.Height = 30
 
             Theme.StyleAccentButton(btnLihatRiwayat)
             btnLihatRiwayat.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.RekamMedis, Color.White, 15)
             btnLihatRiwayat.ImageOffset = New Point(-4, 0)
+            Theme.NormalizeNativeInputs(Me)
         End Sub
 
         Private Sub FrmPasien_Load(sender As Object, e As EventArgs) Handles MyBase.Load

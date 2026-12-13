@@ -611,11 +611,10 @@ Partial Class FrmObat
         dlgPilihFoto.Filter = "File Gambar (*.jpg;*.jpeg;*.png;*.bmp;*.webp)|*.jpg;*.jpeg;*.png;*.bmp;*.webp"
         dlgPilihFoto.Title = "Pilih Foto Obat"
 
-        AutoScaleDimensions = New SizeF(7.0F, 17.0F)
-        AutoScaleMode = AutoScaleMode.Font
+        AutoScaleDimensions = New SizeF(96.0F, 96.0F)
+        AutoScaleMode = AutoScaleMode.Dpi
         ClientSize = New Size(1160, 640)
         Controls.Add(tlpMain)
-        Font = New Font("Segoe UI", 10.0F)
         MinimumSize = New Size(980, 600)
         Name = "FrmObat"
         Text = "Medika — Data Obat"

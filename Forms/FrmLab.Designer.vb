@@ -289,7 +289,6 @@ Namespace Forms
             ' btnTerapkan
             ' 
             btnTerapkan.CustomizableEdges = CustomizableEdges1
-            btnTerapkan.Font = New Font("Segoe UI", 9F)
             btnTerapkan.ForeColor = Color.White
             btnTerapkan.Location = New Point(0, 0)
             btnTerapkan.Margin = New Padding(0, 0, 10, 0)
@@ -302,7 +301,6 @@ Namespace Forms
             ' btnReset
             ' 
             btnReset.CustomizableEdges = CustomizableEdges3
-            btnReset.Font = New Font("Segoe UI", 9F)
             btnReset.ForeColor = Color.White
             btnReset.Location = New Point(158, 0)
             btnReset.Margin = New Padding(0, 0, 12, 0)
@@ -315,7 +313,6 @@ Namespace Forms
             ' btnMasterJenisLab
             ' 
             btnMasterJenisLab.CustomizableEdges = CustomizableEdges5
-            btnMasterJenisLab.Font = New Font("Segoe UI", 9F)
             btnMasterJenisLab.ForeColor = Color.White
             btnMasterJenisLab.Location = New Point(286, 0)
             btnMasterJenisLab.Margin = New Padding(0)
@@ -669,7 +666,6 @@ Namespace Forms
             btnProses.CustomizableEdges = CustomizableEdges7
             btnProses.Dock = DockStyle.Top
             btnProses.Enabled = False
-            btnProses.Font = New Font("Segoe UI", 9F)
             btnProses.ForeColor = Color.White
             btnProses.Location = New Point(0, 0)
             btnProses.Margin = New Padding(0, 0, 6, 0)
@@ -684,7 +680,6 @@ Namespace Forms
             btnSelesaikan.CustomizableEdges = CustomizableEdges9
             btnSelesaikan.Dock = DockStyle.Top
             btnSelesaikan.Enabled = False
-            btnSelesaikan.Font = New Font("Segoe UI", 9F)
             btnSelesaikan.ForeColor = Color.White
             btnSelesaikan.Location = New Point(164, 0)
             btnSelesaikan.Margin = New Padding(6, 0, 0, 0)
@@ -699,7 +694,6 @@ Namespace Forms
             btnBatal.CustomizableEdges = CustomizableEdges11
             btnBatal.Dock = DockStyle.Top
             btnBatal.Enabled = False
-            btnBatal.Font = New Font("Segoe UI", 9F)
             btnBatal.ForeColor = Color.White
             btnBatal.Location = New Point(0, 488)
             btnBatal.Margin = New Padding(0, 0, 0, 8)
@@ -714,7 +708,6 @@ Namespace Forms
             btnCetakPdf.CustomizableEdges = CustomizableEdges13
             btnCetakPdf.Dock = DockStyle.Top
             btnCetakPdf.Enabled = False
-            btnCetakPdf.Font = New Font("Segoe UI", 9F)
             btnCetakPdf.ForeColor = Color.White
             btnCetakPdf.Location = New Point(0, 532)
             btnCetakPdf.Margin = New Padding(0, 0, 0, 6)
@@ -735,7 +728,6 @@ Namespace Forms
             AutoScaleMode = AutoScaleMode.Font
             ClientSize = New Size(1160, 640)
             Controls.Add(tlpMain)
-            Font = New Font("Segoe UI", 10F)
             Name = "FrmLab"
             Text = "Medika — Laboratorium"
             tlpMain.ResumeLayout(False)

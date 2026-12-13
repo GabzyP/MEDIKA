@@ -46,7 +46,6 @@ Namespace Forms
             txtPassword.IconRightCursor = Cursors.Hand
 
             Theme.StylePrimaryButton(btnLogin)
-            btnLogin.Height = 42
         End Sub
 
         Private Sub txtPassword_IconRightClick(sender As Object, e As EventArgs) Handles txtPassword.IconRightClick

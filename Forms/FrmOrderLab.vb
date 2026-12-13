@@ -52,6 +52,7 @@ Namespace Forms
             btnSimpanOrder.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Laboratorium, Color.White, 15)
             btnSimpanOrder.ImageOffset = New Point(-4, 0)
             Theme.StyleSecondaryButton(btnTutup)
+            Theme.NormalizeNativeInputs(Me)
         End Sub
 
         Private Sub FrmOrderLab_Load(sender As Object, e As EventArgs) Handles MyBase.Load

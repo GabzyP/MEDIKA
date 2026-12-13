@@ -16,6 +16,7 @@ Namespace Forms
         Private _frmApotek As FrmApotek
         Private _frmKasir As FrmKasir
         Private _frmPetugas As FrmPetugas
+        Private _menuIconMap As Dictionary(Of Guna2Button, IconHelper.AppIcon)
 
         Public Sub New()
             InitializeComponent()
@@ -57,21 +58,31 @@ Namespace Forms
             picLogo.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Hospital, Theme.WarnaAksenHijau, 26)
             lblAppName.Font = Theme.FontJudul
             lblAppName.ForeColor = Color.White
+            lblAppSub.Font = Theme.FontKecil
+            lblAppSub.ForeColor = Theme.WarnaTeksSidebarRedup
+            pnlBrandDivider.BackColor = Theme.WarnaSidebarDivider
+            pnlBrandDivider.Height = 1
 
-            btnDashboard.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Dashboard, Color.White, 18)
-            btnPasien.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Pasien, Color.White, 18)
-            btnAntrean.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Antrean, Color.White, 18)
-            btnKunjungan.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Kunjungan, Color.White, 18)
-            btnDokter.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Dokter, Color.White, 18)
-            btnLab.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Laboratorium, Color.White, 18)
-            btnRawatInap.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.RawatInap, Color.White, 18)
-            btnObat.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Obat, Color.White, 18)
-            btnApotek.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Apotek, Color.White, 18)
-            btnKasir.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Kasir, Color.White, 18)
-            btnPetugas.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Petugas, Color.White, 18)
+            lblMenuUtama.Font = Theme.FontSidebarSection
+            lblMenuUtama.ForeColor = Theme.WarnaSidebarSection
+            pnlMasterDivider.BackColor = Theme.WarnaSidebarDivider
+            pnlMasterDivider.Height = 1
+            lblMenuMaster.Font = Theme.FontSidebarSection
+            lblMenuMaster.ForeColor = Theme.WarnaSidebarSection
 
-            lblMenuMaster.Font = Theme.FontKecil
-            lblMenuMaster.ForeColor = Theme.WarnaTeksSidebarRedup
+            _menuIconMap = New Dictionary(Of Guna2Button, IconHelper.AppIcon) From {
+                {btnDashboard, IconHelper.AppIcon.Dashboard},
+                {btnAntrean, IconHelper.AppIcon.Antrean},
+                {btnKunjungan, IconHelper.AppIcon.Kunjungan},
+                {btnLab, IconHelper.AppIcon.Laboratorium},
+                {btnRawatInap, IconHelper.AppIcon.RawatInap},
+                {btnApotek, IconHelper.AppIcon.Apotek},
+                {btnKasir, IconHelper.AppIcon.Kasir},
+                {btnPasien, IconHelper.AppIcon.Pasien},
+                {btnDokter, IconHelper.AppIcon.Dokter},
+                {btnObat, IconHelper.AppIcon.Obat},
+                {btnPetugas, IconHelper.AppIcon.Petugas}
+            }
 
             StyleSidebarIconButton(btnBackupDb, IconHelper.AppIcon.Backup)
             StyleSidebarIconButton(btnRestoreDb, IconHelper.AppIcon.Restore)
@@ -81,13 +92,12 @@ Namespace Forms
             ttSidebar.SetToolTip(btnRestoreDb, "Restore Database")
             ttSidebar.SetToolTip(btnGantiPassword, "Ganti Password")
 
-            Theme.StyleDangerButton(btnLogout)
-            btnLogout.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Logout, Color.White, 18)
+            Theme.StyleSubtleDangerButton(btnLogout)
+            btnLogout.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Logout, Theme.WarnaLogoutSubtleTeks, 17)
             btnLogout.ImageAlign = HorizontalAlignment.Left
-            btnLogout.ImageSize = New Size(18, 18)
+            btnLogout.ImageSize = New Size(17, 17)
             btnLogout.ImageOffset = New Point(6, 0)
             btnLogout.TextAlign = HorizontalAlignment.Left
-            btnLogout.TextOffset = New Point(10, 0)
 
             pnlHeader.BackColor = Theme.WarnaPermukaan
             lblJudulHalaman.Font = Theme.FontJudul
@@ -200,9 +210,16 @@ Namespace Forms
         End Sub
 
         Private Sub SetActiveMenu(activeBtn As Guna2Button)
-            Dim menuButtons As Guna2Button() = {btnDashboard, btnPasien, btnAntrean, btnKunjungan, btnDokter, btnLab, btnRawatInap, btnObat, btnApotek, btnKasir, btnPetugas}
-            For Each btn As Guna2Button In menuButtons
-                Theme.StyleSidebarButton(btn, btn Is activeBtn)
+            If _menuIconMap Is Nothing Then Return
+            For Each kvp As KeyValuePair(Of Guna2Button, IconHelper.AppIcon) In _menuIconMap
+                Dim btn As Guna2Button = kvp.Key
+                Dim isActive As Boolean = (btn Is activeBtn)
+                Theme.StyleSidebarButton(btn, isActive)
+
+                Dim iconColor As Color = If(isActive, Color.White, Theme.WarnaTeksSidebarPasif)
+                Dim oldImg As Image = btn.Image
+                btn.Image = IconHelper.GetIconBitmap(kvp.Value, iconColor, 17)
+                If oldImg IsNot Nothing Then oldImg.Dispose()
             Next
         End Sub
 
@@ -224,7 +241,10 @@ Namespace Forms
             btnObat.Visible = bolehObat
             btnPetugas.Visible = bolehPetugas
             btnPetugas.Enabled = bolehPetugas
-            lblMenuMaster.Visible = (bolehPasien OrElse bolehDokter OrElse bolehObat OrElse bolehPetugas)
+
+            Dim bolehMaster As Boolean = (bolehPasien OrElse bolehDokter OrElse bolehObat OrElse bolehPetugas)
+            lblMenuMaster.Visible = bolehMaster
+            pnlMasterDivider.Visible = bolehMaster
 
             btnBackupDb.Visible = SessionInfo.BolehAkses("BackupDb")
             btnRestoreDb.Visible = SessionInfo.BolehAkses("RestoreDb")
@@ -247,6 +267,13 @@ Namespace Forms
 
         Private Sub FrmMain_FormClosed(sender As Object, e As FormClosedEventArgs) Handles MyBase.FormClosed
             RemoveHandler AppEvents.DataChanged, AddressOf AppEvents_DataChanged
+            If _menuIconMap IsNot Nothing Then
+                For Each btn As Guna2Button In _menuIconMap.Keys
+                    Dim oldImg As Image = btn.Image
+                    btn.Image = Nothing
+                    If oldImg IsNot Nothing Then oldImg.Dispose()
+                Next
+            End If
         End Sub
 
         Private Sub tmrJam_Tick(sender As Object, e As EventArgs) Handles tmrJam.Tick

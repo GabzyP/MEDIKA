@@ -91,6 +91,7 @@ Namespace Forms
             Theme.StyleSecondaryButton(btnRiwayatStok)
             btnRiwayatStok.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Riwayat, Theme.WarnaUtama, 15)
             btnRiwayatStok.ImageOffset = New Point(-4, 0)
+            Theme.NormalizeNativeInputs(Me)
         End Sub
 
         Private Sub FrmObat_Load(sender As Object, e As EventArgs) Handles MyBase.Load

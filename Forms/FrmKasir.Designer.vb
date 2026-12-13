@@ -633,11 +633,10 @@ Namespace Forms
             dlgSimpanCsv.Filter = "CSV (*.csv)|*.csv"
             dlgSimpanCsv.Title = "Ekspor Riwayat Pembayaran CSV"
 
-            AutoScaleDimensions = New SizeF(7.0F, 17.0F)
-            AutoScaleMode = AutoScaleMode.Font
+            AutoScaleDimensions = New SizeF(96.0F, 96.0F)
+            AutoScaleMode = AutoScaleMode.Dpi
             ClientSize = New Size(1160, 640)
             Controls.Add(tlpMain)
-            Font = New Font("Segoe UI", 10.0F)
             Name = "FrmKasir"
             Text = "Medika — Kasir"
 

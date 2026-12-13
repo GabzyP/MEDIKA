@@ -45,6 +45,7 @@ Namespace Forms
             lblRingkasan.Font = Theme.FontBiasaBold
             lblRingkasan.ForeColor = Theme.WarnaUtama
             Theme.StyleSecondaryButton(btnTutup)
+            Theme.NormalizeNativeInputs(Me)
         End Sub
 
         Private Sub FrmRiwayatPasien_Load(sender As Object, e As EventArgs) Handles MyBase.Load

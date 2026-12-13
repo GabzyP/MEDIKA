@@ -40,6 +40,7 @@ Namespace Forms
             Theme.StyleDangerButton(btnHapus)
             Theme.StyleSecondaryButton(btnBersihkan)
             Theme.StyleSecondaryButton(btnTutup)
+            Theme.NormalizeNativeInputs(Me)
         End Sub
 
         Private Sub FrmMasterJenisLab_Load(sender As Object, e As EventArgs) Handles MyBase.Load

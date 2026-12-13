@@ -71,6 +71,7 @@ Namespace Forms
             Theme.StyleAccentButton(btnLayarAntrean)
             btnLayarAntrean.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.LayarAntrean, Color.White, 16)
             btnLayarAntrean.ImageOffset = New Point(-4, 0)
+            Theme.NormalizeNativeInputs(Me)
         End Sub
 
         Private Sub FrmAntrean_Load(sender As Object, e As EventArgs) Handles MyBase.Load

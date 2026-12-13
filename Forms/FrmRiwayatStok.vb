@@ -42,6 +42,7 @@ Namespace Forms
             btnEksporCsv.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Ekspor, Theme.WarnaUtama, 15)
             btnEksporCsv.ImageOffset = New Point(-4, 0)
             Theme.StyleSecondaryButton(btnTutup)
+            Theme.NormalizeNativeInputs(Me)
         End Sub
 
         Private Sub FrmRiwayatStok_Load(sender As Object, e As EventArgs) Handles MyBase.Load

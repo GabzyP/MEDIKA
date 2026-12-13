@@ -187,11 +187,10 @@ Namespace Forms
             tmrRefresh.Interval = 10000
 
             ' FrmDisplayAntrean
-            AutoScaleDimensions = New SizeF(7.0F, 17.0F)
-            AutoScaleMode = AutoScaleMode.Font
+            AutoScaleDimensions = New SizeF(96.0F, 96.0F)
+            AutoScaleMode = AutoScaleMode.Dpi
             ClientSize = New Size(1120, 680)
             Controls.Add(tlpRoot)
-            Font = New Font("Segoe UI", 10.0F)
             KeyPreview = True
             MinimumSize = New Size(1024, 640)
             Name = "FrmDisplayAntrean"

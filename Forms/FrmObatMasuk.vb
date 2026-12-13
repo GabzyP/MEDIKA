@@ -34,6 +34,7 @@ Namespace Forms
             lblKeterangan.ForeColor = Theme.WarnaTeks
             Theme.StylePrimaryButton(btnSimpan)
             Theme.StyleSecondaryButton(btnBatal)
+            Theme.NormalizeNativeInputs(Me)
         End Sub
 
         Private Sub btnSimpan_Click(sender As Object, e As EventArgs) Handles btnSimpan.Click

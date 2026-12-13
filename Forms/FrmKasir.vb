@@ -84,26 +84,22 @@ Namespace Forms
             lblValKembalian.ForeColor = Theme.WarnaHijauAksi
 
             Theme.StyleAccentButton(btnTerapkanFilter)
-            btnTerapkanFilter.Height = 32
             Theme.StyleSecondaryButton(btnResetFilter)
-            btnResetFilter.Height = 32
 
             Theme.StyleSecondaryButton(btnCetakKwitansi)
-            btnCetakKwitansi.Height = 32
             btnCetakKwitansi.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Cetak, Theme.WarnaUtama, 15)
             btnCetakKwitansi.ImageOffset = New Point(-4, 0)
 
             Theme.StyleSecondaryButton(btnEksporCsv)
-            btnEksporCsv.Height = 32
             btnEksporCsv.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Ekspor, Theme.WarnaUtama, 15)
             btnEksporCsv.ImageOffset = New Point(-4, 0)
 
             Theme.StyleSuccessButton(btnBayarLunas)
-            btnBayarLunas.Height = 40
             btnBayarLunas.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Kasir, Color.White, 16)
             btnBayarLunas.ImageOffset = New Point(-4, 0)
 
             Theme.StyleSecondaryButton(btnBatalPilih)
+            Theme.NormalizeNativeInputs(Me)
         End Sub
 
         Private Sub FrmKasir_Load(sender As Object, e As EventArgs) Handles MyBase.Load

@@ -49,6 +49,7 @@ Namespace Forms
             btnHapus.ImageOffset = New Point(-4, 0)
 
             Theme.StyleSecondaryButton(btnBersihkan)
+            Theme.NormalizeNativeInputs(Me)
         End Sub
 
         Private Sub FrmPetugas_Load(sender As Object, e As EventArgs) Handles MyBase.Load

@@ -167,12 +167,11 @@ Namespace Forms
 
             ' FrmLogin
             AcceptButton = btnLogin
-            AutoScaleDimensions = New SizeF(7.0F, 17.0F)
-            AutoScaleMode = AutoScaleMode.Font
+            AutoScaleDimensions = New SizeF(96.0F, 96.0F)
+            AutoScaleMode = AutoScaleMode.Dpi
             ClientSize = New Size(700, 420)
             Controls.Add(pnlForm)
             Controls.Add(pnlBrand)
-            Font = New Font("Segoe UI", 10.0F)
             FormBorderStyle = FormBorderStyle.FixedDialog
             MaximizeBox = False
             MinimizeBox = False

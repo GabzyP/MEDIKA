@@ -31,6 +31,7 @@ Namespace Forms
 
             Theme.StylePrimaryButton(btnSimpan)
             Theme.StyleSecondaryButton(btnBatal)
+            Theme.NormalizeNativeInputs(Me)
         End Sub
 
         Private Sub chkTampilkan_CheckedChanged(sender As Object, e As EventArgs) Handles chkTampilkan.CheckedChanged

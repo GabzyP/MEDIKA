@@ -7,6 +7,7 @@ Public Module Program
         Application.EnableVisualStyles()
         Application.SetCompatibleTextRenderingDefault(False)
         Application.SetHighDpiMode(HighDpiMode.SystemAware)
+        Application.SetDefaultFont(Helpers.Theme.FontBiasa)
         DbInit.InitializeDatabase()
         Using login As New FrmLogin()
             If login.ShowDialog() = DialogResult.OK Then

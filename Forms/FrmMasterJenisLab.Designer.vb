@@ -268,12 +268,11 @@ Namespace Forms
 
             errLab.ContainerControl = Me
 
-            AutoScaleDimensions = New SizeF(7.0F, 17.0F)
-            AutoScaleMode = AutoScaleMode.Font
+            AutoScaleDimensions = New SizeF(96.0F, 96.0F)
+            AutoScaleMode = AutoScaleMode.Dpi
             CancelButton = btnTutup
             ClientSize = New Size(980, 580)
             Controls.Add(tlpMain)
-            Font = New Font("Segoe UI", 10.0F)
             MinimumSize = New Size(860, 520)
             Name = "FrmMasterJenisLab"
             Padding = New Padding(16)

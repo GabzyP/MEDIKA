@@ -431,12 +431,11 @@ Namespace Forms
             btnTutup.TabIndex = 0
             btnTutup.Text = "Tutup"
 
-            AutoScaleDimensions = New SizeF(7.0F, 17.0F)
-            AutoScaleMode = AutoScaleMode.Font
+            AutoScaleDimensions = New SizeF(96.0F, 96.0F)
+            AutoScaleMode = AutoScaleMode.Dpi
             CancelButton = btnTutup
             ClientSize = New Size(1020, 640)
             Controls.Add(tlpRoot)
-            Font = New Font("Segoe UI", 10.0F)
             MinimumSize = New Size(880, 540)
             Name = "FrmRiwayatPasien"
             Padding = New Padding(16)

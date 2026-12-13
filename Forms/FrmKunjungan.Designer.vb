@@ -561,12 +561,11 @@ Partial Class FrmKunjungan
         dlgSimpanPdf.Title = "Simpan Laporan Kunjungan"
         errKunjungan.ContainerControl = Me
 
-        AutoScaleDimensions = New SizeF(7.0F, 17.0F)
-        AutoScaleMode = AutoScaleMode.Font
+        AutoScaleDimensions = New SizeF(96.0F, 96.0F)
+        AutoScaleMode = AutoScaleMode.Dpi
         ClientSize = New Size(1160, 700)
         Controls.Add(pnlKanan)
         Controls.Add(pnlEditor)
-        Font = New Font("Segoe UI", 10.0F)
         MinimumSize = New Size(1080, 650)
         Name = "FrmKunjungan"
         Text = "Medika — Data Kunjungan"

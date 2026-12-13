@@ -310,11 +310,10 @@ Namespace Forms
 
             errPetugas.ContainerControl = Me
 
-            AutoScaleDimensions = New SizeF(7.0F, 17.0F)
-            AutoScaleMode = AutoScaleMode.Font
+            AutoScaleDimensions = New SizeF(96.0F, 96.0F)
+            AutoScaleMode = AutoScaleMode.Dpi
             ClientSize = New Size(1120, 620)
             Controls.Add(tlpMain)
-            Font = New Font("Segoe UI", 10.0F)
             Name = "FrmPetugas"
             Text = "Medika — Manajemen Petugas"
 

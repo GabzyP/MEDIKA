@@ -22,7 +22,10 @@ Partial Class FrmMain
         pnlSidebar = New Panel()
         picLogo = New PictureBox()
         lblAppName = New Label()
+        lblAppSub = New Label()
+        pnlBrandDivider = New Panel()
         flpMenu = New FlowLayoutPanel()
+        lblMenuUtama = New Label()
         btnDashboard = New Guna2Button()
         btnAntrean = New Guna2Button()
         btnKunjungan = New Guna2Button()
@@ -30,6 +33,7 @@ Partial Class FrmMain
         btnRawatInap = New Guna2Button()
         btnApotek = New Guna2Button()
         btnKasir = New Guna2Button()
+        pnlMasterDivider = New Panel()
         lblMenuMaster = New Label()
         btnPasien = New Guna2Button()
         btnDokter = New Guna2Button()
@@ -155,6 +159,8 @@ Partial Class FrmMain
         pnlSidebar.Controls.Add(btnLogout)
         pnlSidebar.Controls.Add(tlpSidebarActions)
         pnlSidebar.Controls.Add(flpMenu)
+        pnlSidebar.Controls.Add(pnlBrandDivider)
+        pnlSidebar.Controls.Add(lblAppSub)
         pnlSidebar.Controls.Add(lblAppName)
         pnlSidebar.Controls.Add(picLogo)
         pnlSidebar.Dock = DockStyle.Left
@@ -162,7 +168,7 @@ Partial Class FrmMain
         pnlSidebar.Size = New Size(228, 720)
 
         picLogo.BackColor = Color.Transparent
-        picLogo.Location = New Point(20, 22)
+        picLogo.Location = New Point(18, 16)
         picLogo.Name = "picLogo"
         picLogo.Size = New Size(28, 28)
         picLogo.SizeMode = PictureBoxSizeMode.CenterImage
@@ -171,15 +177,33 @@ Partial Class FrmMain
 
         lblAppName.AutoSize = True
         lblAppName.ForeColor = Color.White
-        lblAppName.Location = New Point(54, 21)
+        lblAppName.Location = New Point(52, 12)
         lblAppName.Name = "lblAppName"
         lblAppName.Size = New Size(86, 30)
         lblAppName.TabIndex = 1
         lblAppName.Text = "Medika"
 
+        lblAppSub.AutoEllipsis = True
+        lblAppSub.AutoSize = False
+        lblAppSub.BackColor = Color.Transparent
+        lblAppSub.Location = New Point(18, 50)
+        lblAppSub.Name = "lblAppSub"
+        lblAppSub.Size = New Size(198, 20)
+        lblAppSub.TabIndex = 2
+        lblAppSub.Text = "Sistem Informasi Klinik"
+        lblAppSub.TextAlign = ContentAlignment.MiddleLeft
+
+        pnlBrandDivider.BackColor = Color.FromArgb(30, 73, 107)
+        pnlBrandDivider.Location = New Point(12, 76)
+        pnlBrandDivider.Margin = New Padding(0)
+        pnlBrandDivider.Name = "pnlBrandDivider"
+        pnlBrandDivider.Size = New Size(204, 1)
+        pnlBrandDivider.TabIndex = 3
+
         flpMenu.Anchor = AnchorStyles.Top Or AnchorStyles.Bottom Or AnchorStyles.Left
         flpMenu.AutoScroll = True
         flpMenu.BackColor = Color.Transparent
+        flpMenu.Controls.Add(lblMenuUtama)
         flpMenu.Controls.Add(btnDashboard)
         flpMenu.Controls.Add(btnAntrean)
         flpMenu.Controls.Add(btnKunjungan)
@@ -187,94 +211,111 @@ Partial Class FrmMain
         flpMenu.Controls.Add(btnRawatInap)
         flpMenu.Controls.Add(btnApotek)
         flpMenu.Controls.Add(btnKasir)
+        flpMenu.Controls.Add(pnlMasterDivider)
         flpMenu.Controls.Add(lblMenuMaster)
         flpMenu.Controls.Add(btnPasien)
         flpMenu.Controls.Add(btnDokter)
         flpMenu.Controls.Add(btnObat)
         flpMenu.Controls.Add(btnPetugas)
         flpMenu.FlowDirection = FlowDirection.TopDown
-        flpMenu.Location = New Point(12, 82)
+        flpMenu.Location = New Point(12, 84)
         flpMenu.Margin = New Padding(0)
         flpMenu.Name = "flpMenu"
         flpMenu.Padding = New Padding(0)
-        flpMenu.Size = New Size(204, 516)
-        flpMenu.TabIndex = 2
+        flpMenu.Size = New Size(204, 520)
+        flpMenu.TabIndex = 4
         flpMenu.WrapContents = False
 
-        btnDashboard.Margin = New Padding(0, 0, 0, 6)
+        lblMenuUtama.AutoSize = False
+        lblMenuUtama.BackColor = Color.Transparent
+        lblMenuUtama.Margin = New Padding(0, 2, 0, 4)
+        lblMenuUtama.Name = "lblMenuUtama"
+        lblMenuUtama.Padding = New Padding(6, 0, 0, 0)
+        lblMenuUtama.Size = New Size(204, 20)
+        lblMenuUtama.TabIndex = 0
+        lblMenuUtama.Text = "LAYANAN"
+        lblMenuUtama.TextAlign = ContentAlignment.BottomLeft
+
+        btnDashboard.Margin = New Padding(0, 0, 0, 3)
         btnDashboard.Name = "btnDashboard"
-        btnDashboard.Size = New Size(204, 38)
-        btnDashboard.TabIndex = 0
+        btnDashboard.Size = New Size(204, 36)
+        btnDashboard.TabIndex = 1
         btnDashboard.Text = "Dashboard"
 
-        btnAntrean.Margin = New Padding(0, 0, 0, 6)
+        btnAntrean.Margin = New Padding(0, 0, 0, 3)
         btnAntrean.Name = "btnAntrean"
-        btnAntrean.Size = New Size(204, 38)
-        btnAntrean.TabIndex = 1
+        btnAntrean.Size = New Size(204, 36)
+        btnAntrean.TabIndex = 2
         btnAntrean.Text = "Antrean"
 
-        btnKunjungan.Margin = New Padding(0, 0, 0, 6)
+        btnKunjungan.Margin = New Padding(0, 0, 0, 3)
         btnKunjungan.Name = "btnKunjungan"
-        btnKunjungan.Size = New Size(204, 38)
-        btnKunjungan.TabIndex = 2
+        btnKunjungan.Size = New Size(204, 36)
+        btnKunjungan.TabIndex = 3
         btnKunjungan.Text = "Kunjungan"
 
-        btnLab.Margin = New Padding(0, 0, 0, 6)
+        btnLab.Margin = New Padding(0, 0, 0, 3)
         btnLab.Name = "btnLab"
-        btnLab.Size = New Size(204, 38)
-        btnLab.TabIndex = 3
+        btnLab.Size = New Size(204, 36)
+        btnLab.TabIndex = 4
         btnLab.Text = "Laboratorium"
 
-        btnRawatInap.Margin = New Padding(0, 0, 0, 6)
+        btnRawatInap.Margin = New Padding(0, 0, 0, 3)
         btnRawatInap.Name = "btnRawatInap"
-        btnRawatInap.Size = New Size(204, 38)
-        btnRawatInap.TabIndex = 4
+        btnRawatInap.Size = New Size(204, 36)
+        btnRawatInap.TabIndex = 5
         btnRawatInap.Text = "Rawat Inap"
 
-        btnApotek.Margin = New Padding(0, 0, 0, 6)
+        btnApotek.Margin = New Padding(0, 0, 0, 3)
         btnApotek.Name = "btnApotek"
-        btnApotek.Size = New Size(204, 38)
-        btnApotek.TabIndex = 5
+        btnApotek.Size = New Size(204, 36)
+        btnApotek.TabIndex = 6
         btnApotek.Text = "Apotek"
 
-        btnKasir.Margin = New Padding(0, 0, 0, 6)
+        btnKasir.Margin = New Padding(0, 0, 0, 3)
         btnKasir.Name = "btnKasir"
-        btnKasir.Size = New Size(204, 38)
-        btnKasir.TabIndex = 6
+        btnKasir.Size = New Size(204, 36)
+        btnKasir.TabIndex = 7
         btnKasir.Text = "Kasir"
+
+        pnlMasterDivider.BackColor = Color.FromArgb(30, 73, 107)
+        pnlMasterDivider.Margin = New Padding(0, 10, 0, 6)
+        pnlMasterDivider.Name = "pnlMasterDivider"
+        pnlMasterDivider.Size = New Size(204, 1)
+        pnlMasterDivider.TabIndex = 8
 
         lblMenuMaster.AutoSize = False
         lblMenuMaster.BackColor = Color.Transparent
-        lblMenuMaster.Margin = New Padding(0, 12, 0, 4)
+        lblMenuMaster.Margin = New Padding(0, 0, 0, 4)
         lblMenuMaster.Name = "lblMenuMaster"
         lblMenuMaster.Padding = New Padding(6, 0, 0, 0)
-        lblMenuMaster.Size = New Size(204, 22)
-        lblMenuMaster.TabIndex = 7
+        lblMenuMaster.Size = New Size(204, 20)
+        lblMenuMaster.TabIndex = 9
         lblMenuMaster.Text = "DATA MASTER"
         lblMenuMaster.TextAlign = ContentAlignment.BottomLeft
 
-        btnPasien.Margin = New Padding(0, 0, 0, 6)
+        btnPasien.Margin = New Padding(0, 0, 0, 3)
         btnPasien.Name = "btnPasien"
-        btnPasien.Size = New Size(204, 38)
-        btnPasien.TabIndex = 8
+        btnPasien.Size = New Size(204, 36)
+        btnPasien.TabIndex = 10
         btnPasien.Text = "Data Pasien"
 
-        btnDokter.Margin = New Padding(0, 0, 0, 6)
+        btnDokter.Margin = New Padding(0, 0, 0, 3)
         btnDokter.Name = "btnDokter"
-        btnDokter.Size = New Size(204, 38)
-        btnDokter.TabIndex = 9
+        btnDokter.Size = New Size(204, 36)
+        btnDokter.TabIndex = 11
         btnDokter.Text = "Data Dokter"
 
-        btnObat.Margin = New Padding(0, 0, 0, 6)
+        btnObat.Margin = New Padding(0, 0, 0, 3)
         btnObat.Name = "btnObat"
-        btnObat.Size = New Size(204, 38)
-        btnObat.TabIndex = 10
+        btnObat.Size = New Size(204, 36)
+        btnObat.TabIndex = 12
         btnObat.Text = "Data Obat"
 
-        btnPetugas.Margin = New Padding(0, 0, 0, 6)
+        btnPetugas.Margin = New Padding(0, 0, 0, 3)
         btnPetugas.Name = "btnPetugas"
-        btnPetugas.Size = New Size(204, 38)
-        btnPetugas.TabIndex = 11
+        btnPetugas.Size = New Size(204, 36)
+        btnPetugas.TabIndex = 13
         btnPetugas.Text = "Petugas"
 
         ' tlpSidebarActions
@@ -287,7 +328,7 @@ Partial Class FrmMain
         tlpSidebarActions.Controls.Add(btnBackupDb, 0, 0)
         tlpSidebarActions.Controls.Add(btnRestoreDb, 1, 0)
         tlpSidebarActions.Controls.Add(btnGantiPassword, 2, 0)
-        tlpSidebarActions.Location = New Point(12, 610)
+        tlpSidebarActions.Location = New Point(12, 614)
         tlpSidebarActions.Margin = New Padding(0)
         tlpSidebarActions.Name = "tlpSidebarActions"
         tlpSidebarActions.RowCount = 1
@@ -314,9 +355,9 @@ Partial Class FrmMain
         btnGantiPassword.Text = ""
 
         btnLogout.Anchor = AnchorStyles.Left Or AnchorStyles.Bottom
-        btnLogout.Location = New Point(12, 656)
+        btnLogout.Location = New Point(12, 660)
         btnLogout.Name = "btnLogout"
-        btnLogout.Size = New Size(204, 40)
+        btnLogout.Size = New Size(204, 36)
         btnLogout.TabIndex = 12
         btnLogout.Text = "Keluar"
 
@@ -457,7 +498,7 @@ Partial Class FrmMain
 
         lblTotalPasien.AutoSize = True
         lblTotalPasien.BackColor = Color.Transparent
-        lblTotalPasien.Location = New Point(16, 36)
+        lblTotalPasien.Location = New Point(16, 26)
         lblTotalPasien.Name = "lblTotalPasien"
         lblTotalPasien.Size = New Size(38, 45)
         lblTotalPasien.TabIndex = 1
@@ -493,7 +534,7 @@ Partial Class FrmMain
 
         lblAntreanAktif.AutoSize = True
         lblAntreanAktif.BackColor = Color.Transparent
-        lblAntreanAktif.Location = New Point(16, 36)
+        lblAntreanAktif.Location = New Point(16, 26)
         lblAntreanAktif.Name = "lblAntreanAktif"
         lblAntreanAktif.Size = New Size(38, 45)
         lblAntreanAktif.TabIndex = 1
@@ -529,7 +570,7 @@ Partial Class FrmMain
 
         lblKunjunganSelesai.AutoSize = True
         lblKunjunganSelesai.BackColor = Color.Transparent
-        lblKunjunganSelesai.Location = New Point(16, 36)
+        lblKunjunganSelesai.Location = New Point(16, 26)
         lblKunjunganSelesai.Name = "lblKunjunganSelesai"
         lblKunjunganSelesai.Size = New Size(38, 45)
         lblKunjunganSelesai.TabIndex = 1
@@ -565,7 +606,7 @@ Partial Class FrmMain
 
         lblResepMenunggu.AutoSize = True
         lblResepMenunggu.BackColor = Color.Transparent
-        lblResepMenunggu.Location = New Point(16, 36)
+        lblResepMenunggu.Location = New Point(16, 26)
         lblResepMenunggu.Name = "lblResepMenunggu"
         lblResepMenunggu.Size = New Size(38, 45)
         lblResepMenunggu.TabIndex = 1
@@ -601,7 +642,7 @@ Partial Class FrmMain
 
         lblStokMenipis.AutoSize = True
         lblStokMenipis.BackColor = Color.Transparent
-        lblStokMenipis.Location = New Point(16, 36)
+        lblStokMenipis.Location = New Point(16, 26)
         lblStokMenipis.Name = "lblStokMenipis"
         lblStokMenipis.Size = New Size(38, 45)
         lblStokMenipis.TabIndex = 1
@@ -637,7 +678,7 @@ Partial Class FrmMain
 
         lblPendapatanHariIni.AutoSize = True
         lblPendapatanHariIni.BackColor = Color.Transparent
-        lblPendapatanHariIni.Location = New Point(16, 40)
+        lblPendapatanHariIni.Location = New Point(16, 32)
         lblPendapatanHariIni.Name = "lblPendapatanHariIni"
         lblPendapatanHariIni.Size = New Size(56, 36)
         lblPendapatanHariIni.TabIndex = 1
@@ -924,13 +965,12 @@ Partial Class FrmMain
         dlgRestoreDb.Title = "Pilih File Backup Database MEDIKA"
 
         ' FrmMain
-        AutoScaleDimensions = New SizeF(7.0F, 17.0F)
-        AutoScaleMode = AutoScaleMode.Font
+        AutoScaleDimensions = New SizeF(96.0F, 96.0F)
+        AutoScaleMode = AutoScaleMode.Dpi
         ClientSize = New Size(1200, 720)
         Controls.Add(pnlContent)
         Controls.Add(pnlHeader)
         Controls.Add(pnlSidebar)
-        Font = New Font("Segoe UI", 10.0F)
         MinimumSize = New Size(1100, 680)
         Name = "FrmMain"
         StartPosition = FormStartPosition.CenterScreen
@@ -991,7 +1031,10 @@ Partial Class FrmMain
     Friend WithEvents pnlSidebar As Panel
     Friend WithEvents picLogo As PictureBox
     Friend WithEvents lblAppName As Label
+    Friend WithEvents lblAppSub As Label
+    Friend WithEvents pnlBrandDivider As Panel
     Friend WithEvents flpMenu As FlowLayoutPanel
+    Friend WithEvents lblMenuUtama As Label
     Friend WithEvents btnDashboard As Guna2Button
     Friend WithEvents btnAntrean As Guna2Button
     Friend WithEvents btnKunjungan As Guna2Button
@@ -999,6 +1042,7 @@ Partial Class FrmMain
     Friend WithEvents btnRawatInap As Guna2Button
     Friend WithEvents btnApotek As Guna2Button
     Friend WithEvents btnKasir As Guna2Button
+    Friend WithEvents pnlMasterDivider As Panel
     Friend WithEvents lblMenuMaster As Label
     Friend WithEvents btnPasien As Guna2Button
     Friend WithEvents btnDokter As Guna2Button

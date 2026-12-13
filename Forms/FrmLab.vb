@@ -58,6 +58,7 @@ Namespace Forms
             Theme.StyleSecondaryButton(btnCetakPdf)
             btnCetakPdf.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Cetak, Theme.WarnaUtama, 16)
             btnCetakPdf.ImageOffset = New Point(-4, 0)
+            Theme.NormalizeNativeInputs(Me)
         End Sub
 
         Private Sub FrmLab_Load(sender As Object, e As EventArgs) Handles MyBase.Load

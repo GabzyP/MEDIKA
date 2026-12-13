@@ -58,7 +58,6 @@ Namespace Forms
             Next
 
             Theme.StyleSecondaryButton(btnMasterKamar)
-            btnMasterKamar.Height = 32
             btnMasterKamar.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.RawatInap, Theme.WarnaUtama, 15)
             btnMasterKamar.ImageOffset = New Point(-4, 0)
 
@@ -69,6 +68,7 @@ Namespace Forms
             Theme.StyleSuccessButton(btnPulang)
             Theme.StyleDangerButton(btnBatalInap)
             Theme.StyleSecondaryButton(btnBersihkan)
+            Theme.NormalizeNativeInputs(Me)
         End Sub
 
         Private Sub FrmRawatInap_Load(sender As Object, e As EventArgs) Handles MyBase.Load
