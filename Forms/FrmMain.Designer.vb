@@ -28,6 +28,7 @@ Partial Class FrmMain
         btnAntrean = New Guna2Button()
         btnKunjungan = New Guna2Button()
         btnDokter = New Guna2Button()
+        btnLab = New Guna2Button()
         btnObat = New Guna2Button()
         btnApotek = New Guna2Button()
         btnKasir = New Guna2Button()
@@ -153,6 +154,7 @@ Partial Class FrmMain
         flpMenu.Controls.Add(btnAntrean)
         flpMenu.Controls.Add(btnKunjungan)
         flpMenu.Controls.Add(btnDokter)
+        flpMenu.Controls.Add(btnLab)
         flpMenu.Controls.Add(btnObat)
         flpMenu.Controls.Add(btnApotek)
         flpMenu.Controls.Add(btnKasir)
@@ -197,6 +199,12 @@ Partial Class FrmMain
         btnDokter.Size = New Size(204, 38)
         btnDokter.TabIndex = 4
         btnDokter.Text = "Data Dokter"
+
+        btnLab.Margin = New Padding(0, 0, 0, 6)
+        btnLab.Name = "btnLab"
+        btnLab.Size = New Size(204, 38)
+        btnLab.TabIndex = 5
+        btnLab.Text = "Laboratorium"
 
         btnObat.Margin = New Padding(0, 0, 0, 6)
         btnObat.Name = "btnObat"
@@ -764,6 +772,7 @@ Partial Class FrmMain
     Friend WithEvents btnAntrean As Guna2Button
     Friend WithEvents btnKunjungan As Guna2Button
     Friend WithEvents btnDokter As Guna2Button
+    Friend WithEvents btnLab As Guna2Button
     Friend WithEvents btnObat As Guna2Button
     Friend WithEvents btnApotek As Guna2Button
     Friend WithEvents btnKasir As Guna2Button

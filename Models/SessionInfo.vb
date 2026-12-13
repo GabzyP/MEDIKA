@@ -17,7 +17,7 @@ Namespace Models
 
             If String.Equals(roleNorm, "Perawat", StringComparison.OrdinalIgnoreCase) Then
                 Select Case menuNorm.ToLowerInvariant()
-                    Case "dashboard", "pasien", "antrean", "kunjungan", "dokter", "displayantrean", "gantipassword"
+                    Case "dashboard", "pasien", "antrean", "kunjungan", "dokter", "laboratorium", "displayantrean", "gantipassword"
                         Return True
                     Case Else
                         Return False

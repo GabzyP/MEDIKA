@@ -32,6 +32,7 @@ Namespace Helpers
             RekamMedis
             Backup
             Restore
+            Laboratorium
         End Enum
 
         Public Function GetIconChar(icon As AppIcon) As IconChar
@@ -88,6 +89,8 @@ Namespace Helpers
                     Return IconChar.Database
                 Case AppIcon.Restore
                     Return IconChar.RotateLeft
+                Case AppIcon.Laboratorium
+                    Return IconChar.Flask
                 Case Else
                     Return IconChar.CircleInfo
             End Select

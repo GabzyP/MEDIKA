@@ -19,14 +19,19 @@ Namespace Data
                 "CREATE TABLE IF NOT EXISTS tb_stok_log (id_log INTEGER PRIMARY KEY AUTOINCREMENT, id_obat INTEGER NOT NULL REFERENCES tb_obat(id_obat) ON DELETE RESTRICT, perubahan INTEGER NOT NULL, stok_akhir INTEGER NOT NULL, keterangan TEXT, tanggal TEXT NOT NULL);" &
                 "CREATE INDEX IF NOT EXISTS idx_resep_status ON tb_resep(status_resep, tgl_resep);" &
                 "CREATE INDEX IF NOT EXISTS idx_detail_resep ON tb_resep_detail(id_resep);" &
-                "CREATE TABLE IF NOT EXISTS tb_pembayaran (id_pembayaran INTEGER PRIMARY KEY AUTOINCREMENT, id_kunjungan INTEGER NOT NULL UNIQUE REFERENCES tb_kunjungan(id_kunjungan) ON DELETE RESTRICT, id_resep INTEGER REFERENCES tb_resep(id_resep) ON DELETE RESTRICT, biaya_jasa REAL NOT NULL DEFAULT 0 CHECK (biaya_jasa >= 0), biaya_obat REAL NOT NULL DEFAULT 0 CHECK (biaya_obat >= 0), total_bayar REAL NOT NULL DEFAULT 0 CHECK (total_bayar >= 0), jumlah_dibayar REAL NOT NULL DEFAULT 0 CHECK (jumlah_dibayar >= 0), kembalian REAL NOT NULL DEFAULT 0 CHECK (kembalian >= 0), metode_bayar TEXT NOT NULL DEFAULT 'Tunai' CHECK (metode_bayar IN ('Tunai','QRIS','Transfer','Debit')), status_bayar TEXT NOT NULL DEFAULT 'Lunas' CHECK (status_bayar IN ('Lunas','Batal')), tgl_bayar TEXT NOT NULL, nama_petugas TEXT);" &
-                "CREATE INDEX IF NOT EXISTS idx_pembayaran_tgl ON tb_pembayaran(tgl_bayar, status_bayar);"
+                "CREATE TABLE IF NOT EXISTS tb_pembayaran (id_pembayaran INTEGER PRIMARY KEY AUTOINCREMENT, id_kunjungan INTEGER NOT NULL UNIQUE REFERENCES tb_kunjungan(id_kunjungan) ON DELETE RESTRICT, id_resep INTEGER REFERENCES tb_resep(id_resep) ON DELETE RESTRICT, biaya_jasa REAL NOT NULL DEFAULT 0 CHECK (biaya_jasa >= 0), biaya_obat REAL NOT NULL DEFAULT 0 CHECK (biaya_obat >= 0), biaya_lab REAL NOT NULL DEFAULT 0 CHECK (biaya_lab >= 0), total_bayar REAL NOT NULL DEFAULT 0 CHECK (total_bayar >= 0), jumlah_dibayar REAL NOT NULL DEFAULT 0 CHECK (jumlah_dibayar >= 0), kembalian REAL NOT NULL DEFAULT 0 CHECK (kembalian >= 0), metode_bayar TEXT NOT NULL DEFAULT 'Tunai' CHECK (metode_bayar IN ('Tunai','QRIS','Transfer','Debit')), status_bayar TEXT NOT NULL DEFAULT 'Lunas' CHECK (status_bayar IN ('Lunas','Batal')), tgl_bayar TEXT NOT NULL, nama_petugas TEXT);" &
+                "CREATE INDEX IF NOT EXISTS idx_pembayaran_tgl ON tb_pembayaran(tgl_bayar, status_bayar);" &
+                "CREATE TABLE IF NOT EXISTS tb_jenis_lab (id_jenis_lab INTEGER PRIMARY KEY AUTOINCREMENT, kode_lab TEXT NOT NULL UNIQUE, nama_pemeriksaan TEXT NOT NULL, nilai_rujukan TEXT, satuan TEXT, tarif REAL NOT NULL DEFAULT 0 CHECK (tarif >= 0), aktif INTEGER NOT NULL DEFAULT 1);" &
+                "CREATE TABLE IF NOT EXISTS tb_order_lab (id_order_lab INTEGER PRIMARY KEY AUTOINCREMENT, id_kunjungan INTEGER NOT NULL REFERENCES tb_kunjungan(id_kunjungan) ON DELETE RESTRICT, id_jenis_lab INTEGER NOT NULL REFERENCES tb_jenis_lab(id_jenis_lab) ON DELETE RESTRICT, tgl_order TEXT NOT NULL, status_lab TEXT NOT NULL DEFAULT 'Menunggu' CHECK (status_lab IN ('Menunggu','Diproses','Selesai','Batal')), hasil_nilai TEXT, keterangan_hasil TEXT, tarif_saat_order REAL NOT NULL DEFAULT 0 CHECK (tarif_saat_order >= 0), nama_petugas TEXT);" &
+                "CREATE INDEX IF NOT EXISTS idx_order_lab_status ON tb_order_lab(status_lab, tgl_order);" &
+                "CREATE INDEX IF NOT EXISTS idx_order_lab_kunjungan ON tb_order_lab(id_kunjungan);"
 
             Using connection As SqliteConnection = Db.GetConnection(), command As SqliteCommand = connection.CreateCommand()
                 command.CommandText = schema
                 command.ExecuteNonQuery()
                 EnsureAntreanDokterColumn(connection)
                 EnsurePetugasColumns(connection)
+                EnsurePembayaranLabColumn(connection)
                 EnsureUniqueIndexSafe(connection, "CREATE UNIQUE INDEX IF NOT EXISTS ux_resep_detail_resep_obat ON tb_resep_detail(id_resep, id_obat);", "DbInit.ux_resep_detail_resep_obat")
                 EnsureUniqueIndexSafe(connection, "CREATE UNIQUE INDEX IF NOT EXISTS ux_pasien_nik ON tb_pasien(nik);", "DbInit.ux_pasien_nik")
             End Using
@@ -35,6 +40,7 @@ Namespace Data
             SeedPasien()
             SeedDokter()
             SeedObat()
+            SeedJenisLab()
         End Sub
 
         Private Sub EnsureAntreanDokterColumn(connection As SqliteConnection)
@@ -96,6 +102,29 @@ Namespace Data
                 migrateRoleCommand.CommandText = "UPDATE tb_petugas SET role = 'Perawat' WHERE role = 'Petugas';"
                 migrateRoleCommand.ExecuteNonQuery()
             End Using
+        End Sub
+
+        Private Sub EnsurePembayaranLabColumn(connection As SqliteConnection)
+            Dim hasBiayaLab As Boolean = False
+            Using command As SqliteCommand = connection.CreateCommand()
+                command.CommandText = "PRAGMA table_info(tb_pembayaran);"
+                Using reader As SqliteDataReader = command.ExecuteReader()
+                    Dim nameIndex As Integer = reader.GetOrdinal("name")
+                    While reader.Read()
+                        If String.Equals(reader.GetString(nameIndex), "biaya_lab", StringComparison.OrdinalIgnoreCase) Then
+                            hasBiayaLab = True
+                            Exit While
+                        End If
+                    End While
+                End Using
+            End Using
+
+            If Not hasBiayaLab Then
+                Using alterCommand As SqliteCommand = connection.CreateCommand()
+                    alterCommand.CommandText = "ALTER TABLE tb_pembayaran ADD COLUMN biaya_lab REAL NOT NULL DEFAULT 0;"
+                    alterCommand.ExecuteNonQuery()
+                End Using
+            End If
         End Sub
 
         Private Sub EnsureUniqueIndexSafe(connection As SqliteConnection, sql As String, logContext As String)
@@ -188,6 +217,31 @@ Namespace Data
                         {"@kode", medicines(index, 0)}, {"@nama", medicines(index, 1)}, {"@satuan", medicines(index, 2)},
                         {"@stok", medicines(index, 3)}, {"@harga", medicines(index, 4)}, {"@min", medicines(index, 5)},
                         {"@exp", medicines(index, 6)}
+                    })
+            Next
+        End Sub
+
+        Private Sub SeedJenisLab()
+            Dim labCount As Integer = Convert.ToInt32(Db.ExecuteScalar("SELECT COUNT(*) FROM tb_jenis_lab;"))
+            If labCount > 0 Then Return
+
+            Dim labs As Object(,) = {
+                {"LAB-001", "Darah Rutin", "Hb 12–16", "g/dL", 75000.0R, 1},
+                {"LAB-002", "Gula Darah Puasa", "70–100", "mg/dL", 35000.0R, 1},
+                {"LAB-003", "Kolesterol Total", "< 200", "mg/dL", 45000.0R, 1},
+                {"LAB-004", "Asam Urat", "3.5–7.0", "mg/dL", 40000.0R, 1},
+                {"LAB-005", "Urinalisis Lengkap", "Negatif/Normal", "-", 50000.0R, 1},
+                {"LAB-006", "Rapid Antigen", "Negatif", "-", 65000.0R, 1}
+            }
+            For index As Integer = 0 To labs.GetLength(0) - 1
+                Db.ExecuteNonQuery("INSERT INTO tb_jenis_lab (kode_lab, nama_pemeriksaan, nilai_rujukan, satuan, tarif, aktif) VALUES (@kode, @nama, @rujukan, @satuan, @tarif, @aktif);",
+                    New Dictionary(Of String, Object) From {
+                        {"@kode", labs(index, 0)},
+                        {"@nama", labs(index, 1)},
+                        {"@rujukan", labs(index, 2)},
+                        {"@satuan", labs(index, 3)},
+                        {"@tarif", labs(index, 4)},
+                        {"@aktif", labs(index, 5)}
                     })
             Next
         End Sub

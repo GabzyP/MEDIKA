@@ -40,6 +40,7 @@ Partial Class FrmKunjungan
         btnUbah = New Guna2Button()
         btnHapus = New Guna2Button()
         btnBersihkan = New Guna2Button()
+        btnOrderLab = New Guna2Button()
         pnlResep = New RoundedPanel()
         lblJudulResep = New Label()
         lblObat = New Label()
@@ -100,6 +101,7 @@ Partial Class FrmKunjungan
         ' pnlEditor
         pnlEditor.AutoScroll = True
         pnlEditor.Controls.Add(pnlResep)
+        pnlEditor.Controls.Add(btnOrderLab)
         pnlEditor.Controls.Add(btnBersihkan)
         pnlEditor.Controls.Add(btnHapus)
         pnlEditor.Controls.Add(btnUbah)
@@ -262,6 +264,13 @@ Partial Class FrmKunjungan
         btnBersihkan.TabIndex = 19
         btnBersihkan.Text = "Bersihkan"
 
+        btnOrderLab.Enabled = False
+        btnOrderLab.Location = New Point(16, 642)
+        btnOrderLab.Name = "btnOrderLab"
+        btnOrderLab.Size = New Size(332, 36)
+        btnOrderLab.TabIndex = 20
+        btnOrderLab.Text = "Order Lab"
+
         ' pnlResep
         pnlResep.Controls.Add(lblTotalResep)
         pnlResep.Controls.Add(dgvResepDetail)
@@ -273,10 +282,10 @@ Partial Class FrmKunjungan
         pnlResep.Controls.Add(lblObat)
         pnlResep.Controls.Add(lblJudulResep)
         pnlResep.Enabled = False
-        pnlResep.Location = New Point(16, 648)
+        pnlResep.Location = New Point(16, 688)
         pnlResep.Name = "pnlResep"
         pnlResep.Size = New Size(340, 290)
-        pnlResep.TabIndex = 20
+        pnlResep.TabIndex = 21
 
         lblJudulResep.AutoSize = True
         lblJudulResep.BackColor = Color.Transparent
@@ -596,6 +605,7 @@ Partial Class FrmKunjungan
     Friend WithEvents btnUbah As Guna2Button
     Friend WithEvents btnHapus As Guna2Button
     Friend WithEvents btnBersihkan As Guna2Button
+    Friend WithEvents btnOrderLab As Guna2Button
     Friend WithEvents pnlResep As RoundedPanel
     Friend WithEvents lblJudulResep As Label
     Friend WithEvents lblObat As Label

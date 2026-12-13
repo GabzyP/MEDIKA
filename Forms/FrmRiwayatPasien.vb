@@ -27,6 +27,7 @@ Namespace Forms
             Theme.StyleCard(pnlTabs)
             Theme.StyleGrid(dgvKunjungan)
             Theme.StyleGrid(dgvResep)
+            Theme.StyleGrid(dgvLab)
 
             tpKunjungan.BackColor = Theme.WarnaPermukaan
             tpResep.BackColor = Theme.WarnaPermukaan
@@ -40,8 +41,6 @@ Namespace Forms
                 lbl.ForeColor = Theme.WarnaTeks
             Next
 
-            lblLabPlaceholder.Font = Theme.FontBiasa
-            lblLabPlaceholder.ForeColor = Theme.WarnaTeksRedup
             lblRawatInapPlaceholder.Font = Theme.FontBiasa
             lblRawatInapPlaceholder.ForeColor = Theme.WarnaTeksRedup
 
@@ -55,6 +54,8 @@ Namespace Forms
             dgvKunjungan.Columns(colKunjBiaya.Name).DefaultCellStyle.FormatProvider = _idCulture
             dgvResep.Columns(colResTotal.Name).DefaultCellStyle.Format = "C0"
             dgvResep.Columns(colResTotal.Name).DefaultCellStyle.FormatProvider = _idCulture
+            dgvLab.Columns(colLabTarif.Name).DefaultCellStyle.Format = "C0"
+            dgvLab.Columns(colLabTarif.Name).DefaultCellStyle.FormatProvider = _idCulture
 
             LoadPatientHeader()
             LoadMedicalHistory()
@@ -125,7 +126,20 @@ Namespace Forms
                     New Dictionary(Of String, Object) From {{"@id", _idPasien}})
                 dgvResep.DataSource = resepTable
 
-                lblRingkasan.Text = $"Kunjungan: {kunjunganTable.Rows.Count}  ·  Resep Obat: {resepTable.Rows.Count}"
+                Dim labTable As DataTable = Db.GetTable(
+                    "SELECT strftime('%d/%m/%Y', o.tgl_order) AS tgl_tampil, j.kode_lab, j.nama_pemeriksaan, " &
+                    "o.status_lab, COALESCE(o.hasil_nilai, '-') AS hasil_nilai, " &
+                    "COALESCE(j.nilai_rujukan, '-') AS nilai_rujukan, COALESCE(j.satuan, '-') AS satuan, " &
+                    "COALESCE(o.keterangan_hasil, '-') AS keterangan_hasil, o.tarif_saat_order " &
+                    "FROM tb_order_lab o " &
+                    "INNER JOIN tb_kunjungan k ON k.id_kunjungan = o.id_kunjungan " &
+                    "INNER JOIN tb_jenis_lab j ON j.id_jenis_lab = o.id_jenis_lab " &
+                    "WHERE k.id_pasien = @id " &
+                    "ORDER BY o.tgl_order DESC, o.id_order_lab DESC;",
+                    New Dictionary(Of String, Object) From {{"@id", _idPasien}})
+                dgvLab.DataSource = labTable
+
+                lblRingkasan.Text = $"Kunjungan: {kunjunganTable.Rows.Count}  ·  Resep Obat: {resepTable.Rows.Count}  ·  Lab: {labTable.Rows.Count}"
             Catch ex As Exception
                 AppLogger.LogError("FrmRiwayatPasien.LoadMedicalHistory", ex)
                 MessageBox.Show("Riwayat rekam medis pasien tidak dapat dimuat.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
@@ -134,6 +148,10 @@ Namespace Forms
 
         Private Sub dgvResep_CellFormatting(sender As Object, e As DataGridViewCellFormattingEventArgs) Handles dgvResep.CellFormatting
             Theme.FormatStatusCell(dgvResep, colResStatus.Name, e)
+        End Sub
+
+        Private Sub dgvLab_CellFormatting(sender As Object, e As DataGridViewCellFormattingEventArgs) Handles dgvLab.CellFormatting
+            Theme.FormatStatusCell(dgvLab, colLabStatus.Name, e)
         End Sub
 
         Private Sub btnTutup_Click(sender As Object, e As EventArgs) Handles btnTutup.Click

@@ -197,7 +197,7 @@ Namespace Helpers
             Select Case If(status, String.Empty).Trim().ToLowerInvariant()
                 Case "menunggu"
                     Return WarnaStatusMenungguLatar
-                Case "diperiksa", "disiapkan"
+                Case "diperiksa", "disiapkan", "diproses"
                     Return WarnaStatusBiruLatar
                 Case "selesai", "lunas", "aktif"
                     Return WarnaStatusSelesaiLatar
@@ -212,7 +212,7 @@ Namespace Helpers
             Select Case If(status, String.Empty).Trim().ToLowerInvariant()
                 Case "menunggu"
                     Return WarnaPeringatan
-                Case "diperiksa", "disiapkan"
+                Case "diperiksa", "disiapkan", "diproses"
                     Return WarnaAksenBiru
                 Case "selesai", "lunas", "aktif"
                     Return WarnaHijauAksi

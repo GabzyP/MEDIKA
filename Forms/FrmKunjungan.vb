@@ -53,6 +53,10 @@ Namespace Forms
 
             Theme.StyleSecondaryButton(btnBersihkan)
 
+            Theme.StyleAccentButton(btnOrderLab)
+            btnOrderLab.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Laboratorium, Color.White, 16)
+            btnOrderLab.ImageOffset = New Point(-4, 0)
+
             Theme.StyleAccentButton(btnTerapkanFilter)
             btnTerapkanFilter.Height = 32
             Theme.StyleSecondaryButton(btnResetFilter)
@@ -430,6 +434,10 @@ Namespace Forms
                 MessageBox.Show("Kunjungan tidak dapat dihapus karena sudah tercatat pada data pembayaran kasir.", "Informasi", MessageBoxButtons.OK, MessageBoxIcon.Information)
                 Return
             End If
+            If Convert.ToInt32(Db.ExecuteScalar("SELECT COUNT(*) FROM tb_order_lab WHERE id_kunjungan=@id;", New Dictionary(Of String, Object) From {{"@id", _selectedId.Value}})) > 0 Then
+                MessageBox.Show("Kunjungan tidak dapat dihapus karena sudah memiliki order laboratorium.", "Informasi", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                Return
+            End If
             If Convert.ToInt32(Db.ExecuteScalar("SELECT COUNT(*) FROM tb_resep WHERE id_kunjungan=@id;", New Dictionary(Of String, Object) From {{"@id", _selectedId.Value}})) > 0 Then
                 MessageBox.Show("Kunjungan tidak dapat dihapus karena sudah memiliki resep.", "Informasi", MessageBoxButtons.OK, MessageBoxIcon.Information)
                 Return
@@ -466,6 +474,8 @@ Namespace Forms
                 btnSimpan.Enabled = False
                 btnUbah.Enabled = True
                 btnHapus.Enabled = True
+                btnOrderLab.Enabled = True
+                UpdateOrderLabButtonLabel(_selectedId.Value)
             Catch ex As Exception
                 AppLogger.LogError("FrmKunjungan.dgvKunjungan_CellClick", ex)
                 MessageBox.Show("Data kunjungan yang dipilih tidak dapat dibuka.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
@@ -527,6 +537,26 @@ Namespace Forms
             Return result
         End Function
 
+        Private Sub UpdateOrderLabButtonLabel(idKunjungan As Integer)
+            Try
+                Dim labCount As Integer = Convert.ToInt32(Db.ExecuteScalar(
+                    "SELECT COUNT(*) FROM tb_order_lab WHERE id_kunjungan = @id AND status_lab <> 'Batal';",
+                    New Dictionary(Of String, Object) From {{"@id", idKunjungan}}))
+                btnOrderLab.Text = If(labCount > 0, $"Order Lab ({labCount})", "Order Lab")
+            Catch ex As Exception
+                AppLogger.LogError("FrmKunjungan.UpdateOrderLabButtonLabel", ex)
+                btnOrderLab.Text = "Order Lab"
+            End Try
+        End Sub
+
+        Private Sub btnOrderLab_Click(sender As Object, e As EventArgs) Handles btnOrderLab.Click
+            If Not _selectedId.HasValue Then Return
+            Using dlg As New FrmOrderLab(_selectedId.Value, txtPasienInfo.Text, dtpTglKunjungan.Value)
+                dlg.ShowDialog(Me)
+            End Using
+            UpdateOrderLabButtonLabel(_selectedId.Value)
+        End Sub
+
         Private Sub btnBersihkan_Click(sender As Object, e As EventArgs) Handles btnBersihkan.Click
             SetNewMode()
         End Sub
@@ -551,6 +581,8 @@ Namespace Forms
             btnSimpan.Enabled = True
             btnUbah.Enabled = False
             btnHapus.Enabled = False
+            btnOrderLab.Enabled = False
+            btnOrderLab.Text = "Order Lab"
             RefreshAvailableQueues()
             RefreshAvailableMedicines()
         End Sub

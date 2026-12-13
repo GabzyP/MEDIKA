@@ -9,6 +9,7 @@ Namespace Forms
         Private _frmAntrean As FrmAntrean
         Private _frmKunjungan As FrmKunjungan
         Private _frmDokter As FrmDokter
+        Private _frmLab As FrmLab
         Private _frmObat As FrmObat
         Private _frmApotek As FrmApotek
         Private _frmKasir As FrmKasir
@@ -50,6 +51,7 @@ Namespace Forms
             btnAntrean.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Antrean, Color.White, 18)
             btnKunjungan.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Kunjungan, Color.White, 18)
             btnDokter.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Dokter, Color.White, 18)
+            btnLab.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Laboratorium, Color.White, 18)
             btnObat.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Obat, Color.White, 18)
             btnApotek.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Apotek, Color.White, 18)
             btnKasir.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Kasir, Color.White, 18)
@@ -148,7 +150,7 @@ Namespace Forms
         End Sub
 
         Private Sub SetActiveMenu(activeBtn As Guna2Button)
-            Dim menuButtons As Guna2Button() = {btnDashboard, btnPasien, btnAntrean, btnKunjungan, btnDokter, btnObat, btnApotek, btnKasir, btnPetugas}
+            Dim menuButtons As Guna2Button() = {btnDashboard, btnPasien, btnAntrean, btnKunjungan, btnDokter, btnLab, btnObat, btnApotek, btnKasir, btnPetugas}
             For Each btn As Guna2Button In menuButtons
                 Theme.StyleSidebarButton(btn, btn Is activeBtn)
             Next
@@ -160,6 +162,7 @@ Namespace Forms
             btnAntrean.Visible = SessionInfo.BolehAkses("Antrean")
             btnKunjungan.Visible = SessionInfo.BolehAkses("Kunjungan")
             btnDokter.Visible = SessionInfo.BolehAkses("Dokter")
+            btnLab.Visible = SessionInfo.BolehAkses("Laboratorium")
             btnObat.Visible = SessionInfo.BolehAkses("Obat")
             btnApotek.Visible = SessionInfo.BolehAkses("Apotek")
             btnKasir.Visible = SessionInfo.BolehAkses("Kasir")
@@ -228,6 +231,14 @@ Namespace Forms
             SetActiveMenu(btnDokter)
             OpenChild(_frmDokter, "Data Dokter")
             _frmDokter.RefreshData()
+        End Sub
+
+        Private Sub btnLab_Click(sender As Object, e As EventArgs) Handles btnLab.Click
+            If Not SessionInfo.BolehAkses("Laboratorium") Then Return
+            If _frmLab Is Nothing OrElse _frmLab.IsDisposed Then _frmLab = New FrmLab()
+            SetActiveMenu(btnLab)
+            OpenChild(_frmLab, "Laboratorium")
+            _frmLab.RefreshData()
         End Sub
 
         Private Sub btnObat_Click(sender As Object, e As EventArgs) Handles btnObat.Click

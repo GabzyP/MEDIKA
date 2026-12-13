@@ -46,7 +46,16 @@ Namespace Forms
             colResObat = New DataGridViewTextBoxColumn()
             colResTotal = New DataGridViewTextBoxColumn()
             tpLab = New TabPage()
-            lblLabPlaceholder = New Label()
+            dgvLab = New DataGridView()
+            colLabTanggal = New DataGridViewTextBoxColumn()
+            colLabKode = New DataGridViewTextBoxColumn()
+            colLabNama = New DataGridViewTextBoxColumn()
+            colLabStatus = New DataGridViewTextBoxColumn()
+            colLabHasil = New DataGridViewTextBoxColumn()
+            colLabRujukan = New DataGridViewTextBoxColumn()
+            colLabSatuan = New DataGridViewTextBoxColumn()
+            colLabKeterangan = New DataGridViewTextBoxColumn()
+            colLabTarif = New DataGridViewTextBoxColumn()
             tpRawatInap = New TabPage()
             lblRawatInapPlaceholder = New Label()
             tlpFooter = New TableLayoutPanel()
@@ -63,6 +72,7 @@ Namespace Forms
             tpResep.SuspendLayout()
             CType(dgvResep, ComponentModel.ISupportInitialize).BeginInit()
             tpLab.SuspendLayout()
+            CType(dgvLab, ComponentModel.ISupportInitialize).BeginInit()
             tpRawatInap.SuspendLayout()
             tlpFooter.SuspendLayout()
             SuspendLayout()
@@ -268,16 +278,67 @@ Namespace Forms
             colResTotal.Name = "colResTotal"
 
             ' tpLab
-            tpLab.Controls.Add(lblLabPlaceholder)
+            tpLab.Controls.Add(dgvLab)
             tpLab.Name = "tpLab"
-            tpLab.Padding = New Padding(12)
+            tpLab.Padding = New Padding(6)
             tpLab.TabIndex = 2
             tpLab.Text = "Laboratorium"
 
-            lblLabPlaceholder.Dock = DockStyle.Fill
-            lblLabPlaceholder.Name = "lblLabPlaceholder"
-            lblLabPlaceholder.Text = "Riwayat pemeriksaan laboratorium akan tampil di sini setelah Modul Laboratorium (Tahap 2B) tersedia."
-            lblLabPlaceholder.TextAlign = ContentAlignment.MiddleCenter
+            dgvLab.AllowUserToAddRows = False
+            dgvLab.AllowUserToDeleteRows = False
+            dgvLab.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
+            dgvLab.Columns.AddRange(New DataGridViewColumn() {colLabTanggal, colLabKode, colLabNama, colLabStatus, colLabHasil, colLabRujukan, colLabSatuan, colLabKeterangan, colLabTarif})
+            dgvLab.Dock = DockStyle.Fill
+            dgvLab.Name = "dgvLab"
+            dgvLab.ReadOnly = True
+            dgvLab.RowHeadersVisible = False
+            dgvLab.SelectionMode = DataGridViewSelectionMode.FullRowSelect
+            dgvLab.TabIndex = 0
+
+            colLabTanggal.DataPropertyName = "tgl_tampil"
+            colLabTanggal.FillWeight = 72.0F
+            colLabTanggal.HeaderText = "Tanggal"
+            colLabTanggal.Name = "colLabTanggal"
+
+            colLabKode.DataPropertyName = "kode_lab"
+            colLabKode.FillWeight = 65.0F
+            colLabKode.HeaderText = "Kode"
+            colLabKode.Name = "colLabKode"
+
+            colLabNama.DataPropertyName = "nama_pemeriksaan"
+            colLabNama.FillWeight = 125.0F
+            colLabNama.HeaderText = "Pemeriksaan"
+            colLabNama.Name = "colLabNama"
+
+            colLabStatus.DataPropertyName = "status_lab"
+            colLabStatus.FillWeight = 72.0F
+            colLabStatus.HeaderText = "Status"
+            colLabStatus.Name = "colLabStatus"
+
+            colLabHasil.DataPropertyName = "hasil_nilai"
+            colLabHasil.FillWeight = 80.0F
+            colLabHasil.HeaderText = "Hasil"
+            colLabHasil.Name = "colLabHasil"
+
+            colLabRujukan.DataPropertyName = "nilai_rujukan"
+            colLabRujukan.FillWeight = 85.0F
+            colLabRujukan.HeaderText = "Rujukan"
+            colLabRujukan.Name = "colLabRujukan"
+
+            colLabSatuan.DataPropertyName = "satuan"
+            colLabSatuan.FillWeight = 55.0F
+            colLabSatuan.HeaderText = "Satuan"
+            colLabSatuan.Name = "colLabSatuan"
+
+            colLabKeterangan.DataPropertyName = "keterangan_hasil"
+            colLabKeterangan.FillWeight = 115.0F
+            colLabKeterangan.HeaderText = "Keterangan"
+            colLabKeterangan.Name = "colLabKeterangan"
+
+            colLabTarif.DataPropertyName = "tarif_saat_order"
+            colLabTarif.FillWeight = 80.0F
+            colLabTarif.HeaderText = "Tarif"
+            colLabTarif.Name = "colLabTarif"
 
             ' tpRawatInap
             tpRawatInap.Controls.Add(lblRawatInapPlaceholder)
@@ -327,6 +388,7 @@ Namespace Forms
             StartPosition = FormStartPosition.CenterParent
             Text = "Medika — Riwayat Rekam Medis Pasien"
 
+            CType(dgvLab, ComponentModel.ISupportInitialize).EndInit()
             CType(dgvResep, ComponentModel.ISupportInitialize).EndInit()
             CType(dgvKunjungan, ComponentModel.ISupportInitialize).EndInit()
             tlpFooter.ResumeLayout(False)
@@ -371,7 +433,16 @@ Namespace Forms
         Friend WithEvents colResObat As DataGridViewTextBoxColumn
         Friend WithEvents colResTotal As DataGridViewTextBoxColumn
         Friend WithEvents tpLab As TabPage
-        Friend WithEvents lblLabPlaceholder As Label
+        Friend WithEvents dgvLab As DataGridView
+        Friend WithEvents colLabTanggal As DataGridViewTextBoxColumn
+        Friend WithEvents colLabKode As DataGridViewTextBoxColumn
+        Friend WithEvents colLabNama As DataGridViewTextBoxColumn
+        Friend WithEvents colLabStatus As DataGridViewTextBoxColumn
+        Friend WithEvents colLabHasil As DataGridViewTextBoxColumn
+        Friend WithEvents colLabRujukan As DataGridViewTextBoxColumn
+        Friend WithEvents colLabSatuan As DataGridViewTextBoxColumn
+        Friend WithEvents colLabKeterangan As DataGridViewTextBoxColumn
+        Friend WithEvents colLabTarif As DataGridViewTextBoxColumn
         Friend WithEvents tpRawatInap As TabPage
         Friend WithEvents lblRawatInapPlaceholder As Label
         Friend WithEvents tlpFooter As TableLayoutPanel

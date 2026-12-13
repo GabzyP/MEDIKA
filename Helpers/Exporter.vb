@@ -196,7 +196,9 @@ Namespace Helpers
             jumlahDibayar As Decimal,
             kembalian As Decimal,
             namaPetugas As String,
-            detailObat As DataTable)
+            detailObat As DataTable,
+            Optional biayaLab As Decimal = 0D,
+            Optional detailLab As DataTable = Nothing)
 
             QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community
             QuestPDF.Fluent.Document.Create(Sub(document)
@@ -258,6 +260,35 @@ Namespace Helpers
                             row.ConstantItem(110).AlignRight().Text(biayaObat.ToString("C0", IdCulture))
                         End Sub)
 
+                        If detailLab IsNot Nothing AndAlso detailLab.Rows.Count > 0 Then
+                            col.Item().PaddingTop(4).Text("Rincian Pemeriksaan Laboratorium:").Bold()
+                            col.Item().Table(Sub(table)
+                                table.ColumnsDefinition(Sub(columns)
+                                    columns.RelativeColumn(5)
+                                    columns.RelativeColumn(2)
+                                    columns.RelativeColumn(2)
+                                End Sub)
+                                table.Header(Sub(th)
+                                    th.Cell().BorderBottom(0.5F).Padding(2).Text("Pemeriksaan").Bold()
+                                    th.Cell().BorderBottom(0.5F).Padding(2).Text("Status").Bold()
+                                    th.Cell().BorderBottom(0.5F).Padding(2).AlignRight().Text("Tarif").Bold()
+                                End Sub)
+                                For Each r As DataRow In detailLab.Rows
+                                    Dim namaLab As String = Convert.ToString(r("nama_pemeriksaan"))
+                                    Dim statusLab As String = Convert.ToString(r("status_lab"))
+                                    Dim tarifLab As Decimal = Convert.ToDecimal(r("tarif_saat_order"), CultureInfo.InvariantCulture)
+                                    table.Cell().BorderBottom(0.25F).Padding(2).Text(namaLab).FontSize(8)
+                                    table.Cell().BorderBottom(0.25F).Padding(2).Text(statusLab).FontSize(8)
+                                    table.Cell().BorderBottom(0.25F).Padding(2).AlignRight().Text(tarifLab.ToString("C0", IdCulture)).FontSize(8)
+                                Next
+                            End Sub)
+                        End If
+
+                        col.Item().Row(Sub(row)
+                            row.RelativeItem().Text("Biaya Laboratorium")
+                            row.ConstantItem(110).AlignRight().Text(biayaLab.ToString("C0", IdCulture))
+                        End Sub)
+
                         col.Item().PaddingVertical(4).LineHorizontal(0.8F)
                         col.Item().Row(Sub(row)
                             row.RelativeItem().Text("Total Tagihan").FontSize(11).Bold()
@@ -275,6 +306,98 @@ Namespace Helpers
                         col.Item().PaddingTop(14).AlignRight().Text($"Kasir: {If(String.IsNullOrWhiteSpace(namaPetugas), "-", namaPetugas)}").FontSize(8)
                     End Sub)
                     page.Footer().AlignCenter().Text($"Dicetak {DateTime.Now.ToString("dd/MM/yyyy HH:mm", IdCulture)} — Terima kasih atas kunjungan Anda").FontSize(8)
+                End Sub)
+            End Sub).GeneratePdf(path)
+        End Sub
+
+        Public Sub BuatPdfHasilLab(
+            path As String,
+            namaPasien As String,
+            noRm As String,
+            nik As String,
+            jenisKelamin As String,
+            poli As String,
+            tglKunjungan As DateTime,
+            namaPetugas As String,
+            hasilTable As DataTable)
+
+            QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community
+            QuestPDF.Fluent.Document.Create(Sub(document)
+                document.Page(Sub(page)
+                    page.Size(QuestPDF.Helpers.PageSizes.A4)
+                    page.Margin(28)
+                    page.DefaultTextStyle(Function(style) style.FontSize(9))
+                    page.Header().Column(Sub(header)
+                        header.Spacing(2)
+                        header.Item().Text("MEDIKA — LABORATORIUM").FontSize(16).Bold()
+                        header.Item().Text("Laporan Hasil Pemeriksaan Laboratorium").FontSize(11)
+                        header.Item().PaddingTop(6).LineHorizontal(1)
+                    End Sub)
+                    page.Content().PaddingVertical(12).Column(Sub(col)
+                        col.Spacing(6)
+                        col.Item().Row(Sub(row)
+                            row.RelativeItem().Column(Sub(left)
+                                left.Spacing(2)
+                                left.Item().Text($"Nama Pasien: {namaPasien}").Bold()
+                                left.Item().Text($"No. RM: {noRm}")
+                                left.Item().Text($"NIK: {nik}")
+                            End Sub)
+                            row.RelativeItem().Column(Sub(right)
+                                right.Spacing(2)
+                                right.Item().Text($"Jenis Kelamin: {jenisKelamin}")
+                                right.Item().Text($"Poli Asal: {poli}")
+                                right.Item().Text($"Tanggal Kunjungan: {tglKunjungan.ToString("dd MMMM yyyy", IdCulture)}")
+                            End Sub)
+                        End Sub)
+
+                        col.Item().PaddingVertical(4).LineHorizontal(0.5F)
+
+                        col.Item().Table(Sub(table)
+                            table.ColumnsDefinition(Sub(columns)
+                                columns.RelativeColumn(3)
+                                columns.RelativeColumn(2)
+                                columns.RelativeColumn(2)
+                                columns.RelativeColumn(1.2F)
+                                columns.RelativeColumn(1.5F)
+                                columns.RelativeColumn(3)
+                            End Sub)
+                            table.Header(Sub(th)
+                                th.Cell().BorderBottom(1).Padding(4).Text("Pemeriksaan").Bold()
+                                th.Cell().BorderBottom(1).Padding(4).Text("Hasil").Bold()
+                                th.Cell().BorderBottom(1).Padding(4).Text("Nilai Rujukan").Bold()
+                                th.Cell().BorderBottom(1).Padding(4).Text("Satuan").Bold()
+                                th.Cell().BorderBottom(1).Padding(4).Text("Status").Bold()
+                                th.Cell().BorderBottom(1).Padding(4).Text("Keterangan").Bold()
+                            End Sub)
+                            If hasilTable IsNot Nothing Then
+                                For Each r As DataRow In hasilTable.Rows
+                                    Dim pemeriksaan As String = Convert.ToString(r("nama_pemeriksaan"))
+                                    Dim hasil As String = If(r.IsNull("hasil_nilai") OrElse String.IsNullOrWhiteSpace(Convert.ToString(r("hasil_nilai"))), "-", Convert.ToString(r("hasil_nilai")))
+                                    Dim rujukan As String = If(r.IsNull("nilai_rujukan") OrElse String.IsNullOrWhiteSpace(Convert.ToString(r("nilai_rujukan"))), "-", Convert.ToString(r("nilai_rujukan")))
+                                    Dim satuan As String = If(r.IsNull("satuan") OrElse String.IsNullOrWhiteSpace(Convert.ToString(r("satuan"))), "-", Convert.ToString(r("satuan")))
+                                    Dim statusLab As String = Convert.ToString(r("status_lab"))
+                                    Dim ket As String = If(r.IsNull("keterangan_hasil") OrElse String.IsNullOrWhiteSpace(Convert.ToString(r("keterangan_hasil"))), "-", Convert.ToString(r("keterangan_hasil")))
+
+                                    table.Cell().BorderBottom(0.5F).Padding(4).Text(pemeriksaan)
+                                    table.Cell().BorderBottom(0.5F).Padding(4).Text(hasil).Bold()
+                                    table.Cell().BorderBottom(0.5F).Padding(4).Text(rujukan)
+                                    table.Cell().BorderBottom(0.5F).Padding(4).Text(satuan)
+                                    table.Cell().BorderBottom(0.5F).Padding(4).Text(statusLab)
+                                    table.Cell().BorderBottom(0.5F).Padding(4).Text(ket)
+                                Next
+                            End If
+                        End Sub)
+
+                        col.Item().PaddingTop(24).AlignRight().Column(Sub(sign)
+                            sign.Item().AlignRight().Text($"Tanggal Cetak: {DateTime.Now.ToString("dd MMMM yyyy HH:mm", IdCulture)}").FontSize(8)
+                            sign.Item().PaddingTop(24).AlignRight().Text($"Petugas Laboratorium: {If(String.IsNullOrWhiteSpace(namaPetugas), "-", namaPetugas)}").Bold()
+                        End Sub)
+                    End Sub)
+                    page.Footer().AlignCenter().Text(
+                        Sub(text)
+                            text.Span($"MEDIKA — Laboratorium | Dicetak {DateTime.Now.ToString("dd/MM/yyyy HH:mm", IdCulture)} | Halaman ")
+                            text.CurrentPageNumber()
+                        End Sub)
                 End Sub)
             End Sub).GeneratePdf(path)
         End Sub
