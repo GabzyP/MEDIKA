@@ -91,6 +91,11 @@ Namespace Data
                     alterCommand.ExecuteNonQuery()
                 End Using
             End If
+
+            Using migrateRoleCommand As SqliteCommand = connection.CreateCommand()
+                migrateRoleCommand.CommandText = "UPDATE tb_petugas SET role = 'Perawat' WHERE role = 'Petugas';"
+                migrateRoleCommand.ExecuteNonQuery()
+            End Using
         End Sub
 
         Private Sub EnsureUniqueIndexSafe(connection As SqliteConnection, sql As String, logContext As String)

@@ -5,7 +5,10 @@ Aplikasi desktop **VB.NET WinForms (.NET 10)** dengan penyimpanan **SQLite** lok
 ## Fitur Utama
 
 1. **Autentikasi Petugas & Ganti Password (`FrmLogin`, `FrmGantiPassword`)**
-   - Login berbasis `PBKDF2-SHA256` (120.000 iterasi) terhadap `tb_petugas` dengan pemeriksaan status akun (`Aktif`/`Nonaktif`) dan peran (`Admin`, `Petugas`, `Apoteker`).
+   - Login berbasis `PBKDF2-SHA256` (120.000 iterasi) terhadap `tb_petugas` dengan pemeriksaan status akun (`Aktif`/`Nonaktif`) dan kontrol akses berbasis peran (RBAC):
+     - **`Admin`**: Akses penuh ke seluruh modul (termasuk Manajemen Petugas).
+     - **`Perawat`**: `Dashboard`, `Data Pasien`, `Antrean`, `Kunjungan`, `Data Dokter`, `Layar Antrean`, dan `Ganti Password`.
+     - **`Apoteker`**: `Dashboard`, `Data Obat`, `Apotek`, `Kasir`, dan `Ganti Password`.
    - Akun bawaan: `admin` / `admin123` (peran `Admin`).
    - Setiap petugas yang login dapat mengganti password sendiri melalui dialog **Ganti Password**.
 2. **Dashboard Operasional (`FrmMain`)**
@@ -36,7 +39,7 @@ Aplikasi desktop **VB.NET WinForms (.NET 10)** dengan penyimpanan **SQLite** lok
     - Daftar tagihan belum lunas yang menggabungkan biaya jasa kunjungan dan biaya obat resep aktif (dengan peringatan jika resep masih `Menunggu`/`Disiapkan`).
     - Proses pelunasan (`Tunai`, `QRIS`, `Transfer`, `Debit`) dengan perhitungan kembalian real-time, pencatatan transaksional ke `tb_pembayaran`, cetak kwitansi PDF (A5) via `QuestPDF`, riwayat pembayaran terfilter, dan ekspor CSV.
 11. **Manajemen Petugas (`FrmPetugas`)**
-    - Khusus peran `Admin`: CRUD akun petugas (`username`, `nama_lengkap`, `role`, status `Aktif`/`Nonaktif`, dan reset password).
+    - Khusus peran `Admin`: CRUD akun petugas (`username`, `nama_lengkap`, peran `Admin`/`Perawat`/`Apoteker`, status `Aktif`/`Nonaktif`, dan reset password).
     - Dilengkapi proteksi keamanan: mencegah penonaktifan/penghapusan akun sendiri maupun satu-satunya Admin aktif.
 
 ## Batasan Sistem

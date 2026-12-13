@@ -276,7 +276,7 @@ Namespace Forms
             _selectedAktif = True
             txtUsername.Clear()
             txtNamaLengkap.Clear()
-            If cmbRole.Items.Count > 0 Then cmbRole.SelectedIndex = 1 ' Default Petugas
+            If cmbRole.Items.Count > 0 Then cmbRole.SelectedIndex = 1 ' Default Perawat
             txtPassword.Clear()
             chkAktif.Checked = True
             errPetugas.Clear()

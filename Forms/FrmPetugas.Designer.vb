@@ -142,7 +142,7 @@ Namespace Forms
             lblRole.Text = "Peran"
 
             cmbRole.DropDownStyle = ComboBoxStyle.DropDownList
-            cmbRole.Items.AddRange(New Object() {"Admin", "Petugas", "Apoteker"})
+            cmbRole.Items.AddRange(New Object() {"Admin", "Perawat", "Apoteker"})
             cmbRole.Location = New Point(18, 190)
             cmbRole.Name = "cmbRole"
             cmbRole.Size = New Size(298, 25)
@@ -254,7 +254,7 @@ Namespace Forms
             lblFilterRole.Text = "Peran"
 
             cmbFilterRole.DropDownStyle = ComboBoxStyle.DropDownList
-            cmbFilterRole.Items.AddRange(New Object() {"Semua", "Admin", "Petugas", "Apoteker"})
+            cmbFilterRole.Items.AddRange(New Object() {"Semua", "Admin", "Perawat", "Apoteker"})
             cmbFilterRole.Location = New Point(454, 15)
             cmbFilterRole.Name = "cmbFilterRole"
             cmbFilterRole.Size = New Size(170, 25)

@@ -149,10 +149,19 @@ Namespace Forms
             Next
         End Sub
 
-        Private Sub ApplyRoleVisibility()
-            Dim isAdmin As Boolean = String.Equals(SessionInfo.Role, "Admin", StringComparison.OrdinalIgnoreCase)
-            btnPetugas.Visible = isAdmin
-            btnPetugas.Enabled = isAdmin
+        Private Sub ApplyRoleAccess()
+            btnDashboard.Visible = SessionInfo.BolehAkses("Dashboard")
+            btnPasien.Visible = SessionInfo.BolehAkses("Pasien")
+            btnAntrean.Visible = SessionInfo.BolehAkses("Antrean")
+            btnKunjungan.Visible = SessionInfo.BolehAkses("Kunjungan")
+            btnDokter.Visible = SessionInfo.BolehAkses("Dokter")
+            btnObat.Visible = SessionInfo.BolehAkses("Obat")
+            btnApotek.Visible = SessionInfo.BolehAkses("Apotek")
+            btnKasir.Visible = SessionInfo.BolehAkses("Kasir")
+            btnPetugas.Visible = SessionInfo.BolehAkses("Petugas")
+            btnPetugas.Enabled = btnPetugas.Visible
+            btnGantiPassword.Visible = SessionInfo.BolehAkses("GantiPassword")
+            btnLayarAntrean.Visible = SessionInfo.BolehAkses("DisplayAntrean")
             lblPetugas.Text = $"Petugas: {SessionInfo.NamaPetugas} ({SessionInfo.Role})"
         End Sub
 
@@ -164,7 +173,7 @@ Namespace Forms
 
         Private Sub FrmMain_Load(sender As Object, e As EventArgs) Handles MyBase.Load
             AddHandler AppEvents.DataChanged, AddressOf AppEvents_DataChanged
-            ApplyRoleVisibility()
+            ApplyRoleAccess()
             tmrJam.Start()
             RefreshDashboard()
         End Sub
@@ -178,10 +187,12 @@ Namespace Forms
         End Sub
 
         Private Sub btnDashboard_Click(sender As Object, e As EventArgs) Handles btnDashboard.Click
+            If Not SessionInfo.BolehAkses("Dashboard") Then Return
             ShowDashboard()
         End Sub
 
         Private Sub btnPasien_Click(sender As Object, e As EventArgs) Handles btnPasien.Click
+            If Not SessionInfo.BolehAkses("Pasien") Then Return
             If _frmPasien Is Nothing OrElse _frmPasien.IsDisposed Then _frmPasien = New FrmPasien()
             SetActiveMenu(btnPasien)
             OpenChild(_frmPasien, "Data Pasien")
@@ -189,6 +200,7 @@ Namespace Forms
         End Sub
 
         Private Sub btnAntrean_Click(sender As Object, e As EventArgs) Handles btnAntrean.Click
+            If Not SessionInfo.BolehAkses("Antrean") Then Return
             If _frmAntrean Is Nothing OrElse _frmAntrean.IsDisposed Then _frmAntrean = New FrmAntrean()
             SetActiveMenu(btnAntrean)
             OpenChild(_frmAntrean, "Antrean Pasien")
@@ -196,6 +208,7 @@ Namespace Forms
         End Sub
 
         Private Sub btnKunjungan_Click(sender As Object, e As EventArgs) Handles btnKunjungan.Click
+            If Not SessionInfo.BolehAkses("Kunjungan") Then Return
             If _frmKunjungan Is Nothing OrElse _frmKunjungan.IsDisposed Then _frmKunjungan = New FrmKunjungan()
             SetActiveMenu(btnKunjungan)
             OpenChild(_frmKunjungan, "Data Kunjungan")
@@ -203,6 +216,7 @@ Namespace Forms
         End Sub
 
         Private Sub btnDokter_Click(sender As Object, e As EventArgs) Handles btnDokter.Click
+            If Not SessionInfo.BolehAkses("Dokter") Then Return
             If _frmDokter Is Nothing OrElse _frmDokter.IsDisposed Then _frmDokter = New FrmDokter()
             SetActiveMenu(btnDokter)
             OpenChild(_frmDokter, "Data Dokter")
@@ -210,6 +224,7 @@ Namespace Forms
         End Sub
 
         Private Sub btnObat_Click(sender As Object, e As EventArgs) Handles btnObat.Click
+            If Not SessionInfo.BolehAkses("Obat") Then Return
             If _frmObat Is Nothing OrElse _frmObat.IsDisposed Then _frmObat = New FrmObat()
             SetActiveMenu(btnObat)
             OpenChild(_frmObat, "Data Obat")
@@ -217,6 +232,7 @@ Namespace Forms
         End Sub
 
         Private Sub btnApotek_Click(sender As Object, e As EventArgs) Handles btnApotek.Click
+            If Not SessionInfo.BolehAkses("Apotek") Then Return
             If _frmApotek Is Nothing OrElse _frmApotek.IsDisposed Then _frmApotek = New FrmApotek()
             SetActiveMenu(btnApotek)
             OpenChild(_frmApotek, "Apotek")
@@ -224,6 +240,7 @@ Namespace Forms
         End Sub
 
         Private Sub btnKasir_Click(sender As Object, e As EventArgs) Handles btnKasir.Click
+            If Not SessionInfo.BolehAkses("Kasir") Then Return
             If _frmKasir Is Nothing OrElse _frmKasir.IsDisposed Then _frmKasir = New FrmKasir()
             SetActiveMenu(btnKasir)
             OpenChild(_frmKasir, "Kasir")
@@ -231,7 +248,7 @@ Namespace Forms
         End Sub
 
         Private Sub btnPetugas_Click(sender As Object, e As EventArgs) Handles btnPetugas.Click
-            If Not String.Equals(SessionInfo.Role, "Admin", StringComparison.OrdinalIgnoreCase) Then Return
+            If Not SessionInfo.BolehAkses("Petugas") Then Return
             If _frmPetugas Is Nothing OrElse _frmPetugas.IsDisposed Then _frmPetugas = New FrmPetugas()
             SetActiveMenu(btnPetugas)
             OpenChild(_frmPetugas, "Manajemen Petugas")
@@ -239,12 +256,14 @@ Namespace Forms
         End Sub
 
         Private Sub btnGantiPassword_Click(sender As Object, e As EventArgs) Handles btnGantiPassword.Click
+            If Not SessionInfo.BolehAkses("GantiPassword") Then Return
             Using dlg As New FrmGantiPassword()
                 dlg.ShowDialog(Me)
             End Using
         End Sub
 
         Private Sub btnLayarAntrean_Click(sender As Object, e As EventArgs) Handles btnLayarAntrean.Click
+            If Not SessionInfo.BolehAkses("DisplayAntrean") Then Return
             FrmDisplayAntrean.ShowDisplay()
         End Sub
 
@@ -326,7 +345,7 @@ Namespace Forms
         End Sub
 
         Private Sub AppEvents_DataChanged()
-            ApplyRoleVisibility()
+            ApplyRoleAccess()
             If pnlDashboard.Visible Then RefreshDashboard()
         End Sub
 
@@ -339,7 +358,7 @@ Namespace Forms
             Hide()
             Using login As New FrmLogin()
                 If login.ShowDialog() = DialogResult.OK Then
-                    ApplyRoleVisibility()
+                    ApplyRoleAccess()
                     ShowDashboard()
                     Show()
                 Else

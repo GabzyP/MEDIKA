@@ -1,6 +1,7 @@
 Imports KlinikRawatJalan.Controls
 Imports KlinikRawatJalan.Data
 Imports KlinikRawatJalan.Helpers
+Imports KlinikRawatJalan.Models
 Imports System.Data
 Imports Microsoft.Data.Sqlite
 
@@ -387,6 +388,7 @@ Namespace Forms
         End Sub
 
         Private Sub btnLayarAntrean_Click(sender As Object, e As EventArgs) Handles btnLayarAntrean.Click
+            If Not SessionInfo.BolehAkses("DisplayAntrean") Then Return
             FrmDisplayAntrean.ShowDisplay()
         End Sub
 

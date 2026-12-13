@@ -22,6 +22,7 @@ Partial Class FrmMain
         pnlSidebar = New Panel()
         picLogo = New PictureBox()
         lblAppName = New Label()
+        flpMenu = New FlowLayoutPanel()
         btnDashboard = New Guna2Button()
         btnPasien = New Guna2Button()
         btnAntrean = New Guna2Button()
@@ -95,6 +96,7 @@ Partial Class FrmMain
         CType(picEmptyAntrean, ComponentModel.ISupportInitialize).BeginInit()
         CType(dgvAntreanAktif, ComponentModel.ISupportInitialize).BeginInit()
         pnlSidebar.SuspendLayout()
+        flpMenu.SuspendLayout()
         pnlHeader.SuspendLayout()
         pnlContent.SuspendLayout()
         pnlDashboard.SuspendLayout()
@@ -116,15 +118,7 @@ Partial Class FrmMain
         ' pnlSidebar
         pnlSidebar.Controls.Add(btnLogout)
         pnlSidebar.Controls.Add(btnGantiPassword)
-        pnlSidebar.Controls.Add(btnPetugas)
-        pnlSidebar.Controls.Add(btnKasir)
-        pnlSidebar.Controls.Add(btnApotek)
-        pnlSidebar.Controls.Add(btnObat)
-        pnlSidebar.Controls.Add(btnDokter)
-        pnlSidebar.Controls.Add(btnKunjungan)
-        pnlSidebar.Controls.Add(btnAntrean)
-        pnlSidebar.Controls.Add(btnPasien)
-        pnlSidebar.Controls.Add(btnDashboard)
+        pnlSidebar.Controls.Add(flpMenu)
         pnlSidebar.Controls.Add(lblAppName)
         pnlSidebar.Controls.Add(picLogo)
         pnlSidebar.Dock = DockStyle.Left
@@ -147,58 +141,78 @@ Partial Class FrmMain
         lblAppName.TabIndex = 1
         lblAppName.Text = "Medika"
 
-        btnDashboard.Location = New Point(12, 82)
+        flpMenu.Anchor = AnchorStyles.Top Or AnchorStyles.Bottom Or AnchorStyles.Left
+        flpMenu.BackColor = Color.Transparent
+        flpMenu.Controls.Add(btnDashboard)
+        flpMenu.Controls.Add(btnPasien)
+        flpMenu.Controls.Add(btnAntrean)
+        flpMenu.Controls.Add(btnKunjungan)
+        flpMenu.Controls.Add(btnDokter)
+        flpMenu.Controls.Add(btnObat)
+        flpMenu.Controls.Add(btnApotek)
+        flpMenu.Controls.Add(btnKasir)
+        flpMenu.Controls.Add(btnPetugas)
+        flpMenu.FlowDirection = FlowDirection.TopDown
+        flpMenu.Location = New Point(12, 82)
+        flpMenu.Margin = New Padding(0)
+        flpMenu.Name = "flpMenu"
+        flpMenu.Padding = New Padding(0)
+        flpMenu.Size = New Size(204, 516)
+        flpMenu.TabIndex = 2
+        flpMenu.WrapContents = False
+
+        btnDashboard.Margin = New Padding(0, 0, 0, 6)
         btnDashboard.Name = "btnDashboard"
         btnDashboard.Size = New Size(204, 38)
-        btnDashboard.TabIndex = 2
+        btnDashboard.TabIndex = 0
         btnDashboard.Text = "Dashboard"
 
-        btnPasien.Location = New Point(12, 126)
+        btnPasien.Margin = New Padding(0, 0, 0, 6)
         btnPasien.Name = "btnPasien"
         btnPasien.Size = New Size(204, 38)
-        btnPasien.TabIndex = 3
+        btnPasien.TabIndex = 1
         btnPasien.Text = "Data Pasien"
 
-        btnAntrean.Location = New Point(12, 170)
+        btnAntrean.Margin = New Padding(0, 0, 0, 6)
         btnAntrean.Name = "btnAntrean"
         btnAntrean.Size = New Size(204, 38)
-        btnAntrean.TabIndex = 4
+        btnAntrean.TabIndex = 2
         btnAntrean.Text = "Antrean"
 
-        btnKunjungan.Location = New Point(12, 214)
+        btnKunjungan.Margin = New Padding(0, 0, 0, 6)
         btnKunjungan.Name = "btnKunjungan"
         btnKunjungan.Size = New Size(204, 38)
-        btnKunjungan.TabIndex = 5
+        btnKunjungan.TabIndex = 3
         btnKunjungan.Text = "Kunjungan"
 
-        btnDokter.Location = New Point(12, 258)
+        btnDokter.Margin = New Padding(0, 0, 0, 6)
         btnDokter.Name = "btnDokter"
         btnDokter.Size = New Size(204, 38)
-        btnDokter.TabIndex = 6
+        btnDokter.TabIndex = 4
         btnDokter.Text = "Data Dokter"
 
-        btnObat.Location = New Point(12, 302)
+        btnObat.Margin = New Padding(0, 0, 0, 6)
         btnObat.Name = "btnObat"
         btnObat.Size = New Size(204, 38)
-        btnObat.TabIndex = 7
+        btnObat.TabIndex = 5
         btnObat.Text = "Data Obat"
 
-        btnApotek.Location = New Point(12, 346)
+        btnApotek.Margin = New Padding(0, 0, 0, 6)
         btnApotek.Name = "btnApotek"
         btnApotek.Size = New Size(204, 38)
-        btnApotek.TabIndex = 8
+        btnApotek.TabIndex = 6
         btnApotek.Text = "Apotek"
 
-        btnKasir.Location = New Point(12, 390)
+        btnKasir.Margin = New Padding(0, 0, 0, 6)
         btnKasir.Name = "btnKasir"
         btnKasir.Size = New Size(204, 38)
-        btnKasir.TabIndex = 9
+        btnKasir.TabIndex = 7
         btnKasir.Text = "Kasir"
 
-        btnPetugas.Location = New Point(12, 434)
+        btnPetugas.Margin = New Padding(0, 0, 0, 6)
         btnPetugas.Name = "btnPetugas"
         btnPetugas.Size = New Size(204, 38)
-        btnPetugas.TabIndex = 10
+        btnPetugas.TabIndex = 8
         btnPetugas.Text = "Petugas"
 
         btnGantiPassword.Anchor = AnchorStyles.Left Or AnchorStyles.Bottom
@@ -710,6 +724,7 @@ Partial Class FrmMain
         pnlContent.ResumeLayout(False)
         pnlHeader.ResumeLayout(False)
         pnlHeader.PerformLayout()
+        flpMenu.ResumeLayout(False)
         pnlSidebar.ResumeLayout(False)
         pnlSidebar.PerformLayout()
         ResumeLayout(False)
@@ -718,6 +733,7 @@ Partial Class FrmMain
     Friend WithEvents pnlSidebar As Panel
     Friend WithEvents picLogo As PictureBox
     Friend WithEvents lblAppName As Label
+    Friend WithEvents flpMenu As FlowLayoutPanel
     Friend WithEvents btnDashboard As Guna2Button
     Friend WithEvents btnPasien As Guna2Button
     Friend WithEvents btnAntrean As Guna2Button
