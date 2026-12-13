@@ -511,6 +511,7 @@ Partial Class FrmKunjungan
         ' dgvKunjungan
         dgvKunjungan.AllowUserToAddRows = False
         dgvKunjungan.AllowUserToDeleteRows = False
+        dgvKunjungan.AutoGenerateColumns = False
         dgvKunjungan.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
         dgvKunjungan.Columns.AddRange(New DataGridViewColumn() {colIdKunjungan, colTgl, colNoAntrean, colNoRm, colNama, colPoli, colKeluhan, colDiagnosa, colTindakan, colBiaya})
         dgvKunjungan.Dock = DockStyle.Fill

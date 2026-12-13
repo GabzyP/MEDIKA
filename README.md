@@ -10,13 +10,13 @@ Aplikasi desktop **VB.NET WinForms (.NET 10)** dengan penyimpanan **SQLite** lok
      - **`Perawat`**: `Dashboard`, `Antrean`, `Kunjungan`, `Laboratorium`, `Rawat Inap`, `Data Pasien`, `Layar Antrean`, dan `Ganti Password`.
      - **`Apoteker`**: `Dashboard`, `Apotek`, `Kasir`, `Data Obat`, dan `Ganti Password`.
    - Akun bawaan demo (instalasi baru):
-     - `admin` / `admin123` — Administrator Medika (`Admin`)
-     - `perawat` / `perawat123` — Perawat Medika (`Perawat`)
-     - `apoteker` / `apoteker123` — Apoteker Medika (`Apoteker`)
+     - `hanni` / `hanni123` — Hanni Pham (`Admin`)
+     - `glennpetrr` / `gabzy2412` — Glenn (`Perawat`)
+     - `nevasya` / `nevasya286` — Nevasya (`Apoteker`)
    - Setiap petugas yang login dapat mengganti password sendiri melalui dialog **Ganti Password**.
 2. **Dashboard Operasional & Backup/Restore DB (`FrmMain`)**
    - Banner sambutan, 6 kartu KPI real-time (Total Pasien, Antrean Aktif Hari Ini, Antrean Selesai Hari Ini, Resep Menunggu Hari Ini, Obat Stok Menipis, Pendapatan Hari Ini dari pembayaran kasir lunas).
-   - Daftar antrean aktif hari ini dengan lencana status dan grafik batang kunjungan 7 hari terakhir (`GrafikBatang`).
+   - Daftar antrean aktif hari ini dengan lencana status dan panel **Ringkasan Operasional Hari Ini** (keterisian bed rawat inap serta ringkasan order lab aktif, pasien dirawat, dan tagihan belum lunas).
    - **Backup DB** (aman terhadap mode SQLite **WAL** via `BackupDatabase`) dan **Restore DB** (validasi struktur tabel & reset pool koneksi) khusus peran `Admin`.
 3. **Data Pasien & Riwayat Rekam Medis (`FrmPasien`, `FrmRiwayatPasien`)**
    - Tata letak *master-detail* dengan generator No. RM berbasis nomor urut maksimum (`MAX`) dan validasi duplikasi No. RM serta NIK.

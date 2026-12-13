@@ -18,6 +18,20 @@ Namespace Forms
 
         <System.Diagnostics.DebuggerStepThrough()>
         Private Sub InitializeComponent()
+            Dim CustomizableEdges1 As Guna.UI2.WinForms.Suite.CustomizableEdges = New Suite.CustomizableEdges()
+            Dim CustomizableEdges2 As Guna.UI2.WinForms.Suite.CustomizableEdges = New Suite.CustomizableEdges()
+            Dim CustomizableEdges3 As Guna.UI2.WinForms.Suite.CustomizableEdges = New Suite.CustomizableEdges()
+            Dim CustomizableEdges4 As Guna.UI2.WinForms.Suite.CustomizableEdges = New Suite.CustomizableEdges()
+            Dim CustomizableEdges5 As Guna.UI2.WinForms.Suite.CustomizableEdges = New Suite.CustomizableEdges()
+            Dim CustomizableEdges6 As Guna.UI2.WinForms.Suite.CustomizableEdges = New Suite.CustomizableEdges()
+            Dim CustomizableEdges7 As Guna.UI2.WinForms.Suite.CustomizableEdges = New Suite.CustomizableEdges()
+            Dim CustomizableEdges8 As Guna.UI2.WinForms.Suite.CustomizableEdges = New Suite.CustomizableEdges()
+            Dim CustomizableEdges9 As Guna.UI2.WinForms.Suite.CustomizableEdges = New Suite.CustomizableEdges()
+            Dim CustomizableEdges10 As Guna.UI2.WinForms.Suite.CustomizableEdges = New Suite.CustomizableEdges()
+            Dim CustomizableEdges11 As Guna.UI2.WinForms.Suite.CustomizableEdges = New Suite.CustomizableEdges()
+            Dim CustomizableEdges12 As Guna.UI2.WinForms.Suite.CustomizableEdges = New Suite.CustomizableEdges()
+            Dim CustomizableEdges13 As Guna.UI2.WinForms.Suite.CustomizableEdges = New Suite.CustomizableEdges()
+            Dim CustomizableEdges14 As Guna.UI2.WinForms.Suite.CustomizableEdges = New Suite.CustomizableEdges()
             tlpMain = New TableLayoutPanel()
             tlpKiri = New TableLayoutPanel()
             pnlFilter = New RoundedPanel()
@@ -69,7 +83,6 @@ Namespace Forms
             btnBatal = New Guna2Button()
             btnCetakPdf = New Guna2Button()
             dlgSimpanPdf = New SaveFileDialog()
-
             tlpMain.SuspendLayout()
             tlpKiri.SuspendLayout()
             pnlFilter.SuspendLayout()
@@ -82,65 +95,78 @@ Namespace Forms
             tlpDetail.SuspendLayout()
             tlpAksiUtama.SuspendLayout()
             SuspendLayout()
-
+            ' 
             ' tlpMain
+            ' 
             tlpMain.ColumnCount = 2
-            tlpMain.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100.0F))
-            tlpMain.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, 380.0F))
+            tlpMain.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 70F))
+            tlpMain.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 30F))
             tlpMain.Controls.Add(tlpKiri, 0, 0)
             tlpMain.Controls.Add(pnlDetail, 1, 0)
             tlpMain.Dock = DockStyle.Fill
+            tlpMain.Location = New Point(0, 0)
             tlpMain.Margin = New Padding(0)
             tlpMain.Name = "tlpMain"
             tlpMain.RowCount = 1
-            tlpMain.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F))
+            tlpMain.RowStyles.Add(New RowStyle(SizeType.Percent, 100F))
             tlpMain.Size = New Size(1160, 640)
             tlpMain.TabIndex = 0
-
+            ' 
             ' tlpKiri
+            ' 
             tlpKiri.ColumnCount = 1
-            tlpKiri.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100.0F))
+            tlpKiri.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100F))
             tlpKiri.Controls.Add(pnlFilter, 0, 0)
             tlpKiri.Controls.Add(pnlGrid, 0, 1)
             tlpKiri.Dock = DockStyle.Fill
+            tlpKiri.Location = New Point(0, 0)
             tlpKiri.Margin = New Padding(0, 0, 16, 0)
             tlpKiri.Name = "tlpKiri"
             tlpKiri.RowCount = 2
-            tlpKiri.RowStyles.Add(New RowStyle(SizeType.Absolute, 114.0F))
-            tlpKiri.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F))
+            tlpKiri.RowStyles.Add(New RowStyle(SizeType.Absolute, 128F))
+            tlpKiri.RowStyles.Add(New RowStyle(SizeType.Percent, 100F))
+            tlpKiri.Size = New Size(796, 640)
             tlpKiri.TabIndex = 0
-
+            ' 
             ' pnlFilter
+            ' 
+            pnlFilter.BackColor = Color.Transparent
             pnlFilter.Controls.Add(tlpFilter)
             pnlFilter.Dock = DockStyle.Fill
+            pnlFilter.Location = New Point(0, 0)
             pnlFilter.Margin = New Padding(0, 0, 0, 12)
             pnlFilter.Name = "pnlFilter"
             pnlFilter.Padding = New Padding(12, 10, 12, 10)
+            pnlFilter.Size = New Size(796, 116)
             pnlFilter.TabIndex = 0
-
+            ' 
             ' tlpFilter
+            ' 
             tlpFilter.ColumnCount = 1
-            tlpFilter.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100.0F))
+            tlpFilter.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100F))
             tlpFilter.Controls.Add(tlpFilterInputs, 0, 0)
             tlpFilter.Controls.Add(flpFilterAksi, 0, 1)
             tlpFilter.Dock = DockStyle.Fill
+            tlpFilter.Location = New Point(12, 10)
             tlpFilter.Margin = New Padding(0)
             tlpFilter.Name = "tlpFilter"
             tlpFilter.RowCount = 2
-            tlpFilter.RowStyles.Add(New RowStyle(SizeType.Percent, 48.0F))
-            tlpFilter.RowStyles.Add(New RowStyle(SizeType.Percent, 52.0F))
+            tlpFilter.RowStyles.Add(New RowStyle(SizeType.Percent, 48F))
+            tlpFilter.RowStyles.Add(New RowStyle(SizeType.Percent, 52F))
+            tlpFilter.Size = New Size(772, 96)
             tlpFilter.TabIndex = 0
-
+            ' 
             ' tlpFilterInputs
+            ' 
             tlpFilterInputs.ColumnCount = 8
-            tlpFilterInputs.ColumnStyles.Add(New ColumnStyle(SizeType.AutoSize))
-            tlpFilterInputs.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, 128.0F))
-            tlpFilterInputs.ColumnStyles.Add(New ColumnStyle(SizeType.AutoSize))
-            tlpFilterInputs.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, 128.0F))
-            tlpFilterInputs.ColumnStyles.Add(New ColumnStyle(SizeType.AutoSize))
-            tlpFilterInputs.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, 132.0F))
-            tlpFilterInputs.ColumnStyles.Add(New ColumnStyle(SizeType.AutoSize))
-            tlpFilterInputs.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100.0F))
+            tlpFilterInputs.ColumnStyles.Add(New ColumnStyle())
+            tlpFilterInputs.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, 168F))
+            tlpFilterInputs.ColumnStyles.Add(New ColumnStyle())
+            tlpFilterInputs.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, 168F))
+            tlpFilterInputs.ColumnStyles.Add(New ColumnStyle())
+            tlpFilterInputs.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, 160F))
+            tlpFilterInputs.ColumnStyles.Add(New ColumnStyle())
+            tlpFilterInputs.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100F))
             tlpFilterInputs.Controls.Add(lblDari, 0, 0)
             tlpFilterInputs.Controls.Add(dtpDari, 1, 0)
             tlpFilterInputs.Controls.Add(lblSampai, 2, 0)
@@ -150,194 +176,325 @@ Namespace Forms
             tlpFilterInputs.Controls.Add(lblCari, 6, 0)
             tlpFilterInputs.Controls.Add(txtCari, 7, 0)
             tlpFilterInputs.Dock = DockStyle.Fill
+            tlpFilterInputs.Location = New Point(0, 0)
             tlpFilterInputs.Margin = New Padding(0)
             tlpFilterInputs.Name = "tlpFilterInputs"
             tlpFilterInputs.RowCount = 1
-            tlpFilterInputs.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F))
+            tlpFilterInputs.RowStyles.Add(New RowStyle(SizeType.Percent, 100F))
+            tlpFilterInputs.Size = New Size(772, 46)
             tlpFilterInputs.TabIndex = 0
-
+            ' 
+            ' lblDari
+            ' 
             lblDari.Anchor = AnchorStyles.Left
             lblDari.AutoSize = True
             lblDari.BackColor = Color.Transparent
+            lblDari.Location = New Point(0, 9)
             lblDari.Margin = New Padding(0, 0, 6, 0)
             lblDari.Name = "lblDari"
+            lblDari.Size = New Size(48, 28)
+            lblDari.TabIndex = 0
             lblDari.Text = "Dari"
-
+            ' 
+            ' dtpDari
+            ' 
             dtpDari.Anchor = AnchorStyles.Left Or AnchorStyles.Right
             dtpDari.Format = DateTimePickerFormat.Short
+            dtpDari.Location = New Point(54, 6)
             dtpDari.Margin = New Padding(0, 2, 10, 2)
             dtpDari.Name = "dtpDari"
+            dtpDari.Size = New Size(158, 34)
             dtpDari.TabIndex = 0
-
+            ' 
+            ' lblSampai
+            ' 
             lblSampai.Anchor = AnchorStyles.Left
             lblSampai.AutoSize = True
             lblSampai.BackColor = Color.Transparent
+            lblSampai.Location = New Point(222, 9)
             lblSampai.Margin = New Padding(0, 0, 6, 0)
             lblSampai.Name = "lblSampai"
+            lblSampai.Size = New Size(77, 28)
+            lblSampai.TabIndex = 1
             lblSampai.Text = "Sampai"
-
+            ' 
+            ' dtpSampai
+            ' 
             dtpSampai.Anchor = AnchorStyles.Left Or AnchorStyles.Right
             dtpSampai.Format = DateTimePickerFormat.Short
+            dtpSampai.Location = New Point(305, 6)
             dtpSampai.Margin = New Padding(0, 2, 10, 2)
             dtpSampai.Name = "dtpSampai"
+            dtpSampai.Size = New Size(158, 34)
             dtpSampai.TabIndex = 1
-
+            ' 
+            ' lblFilterStatus
+            ' 
             lblFilterStatus.Anchor = AnchorStyles.Left
             lblFilterStatus.AutoSize = True
             lblFilterStatus.BackColor = Color.Transparent
+            lblFilterStatus.Location = New Point(473, 9)
             lblFilterStatus.Margin = New Padding(0, 0, 6, 0)
             lblFilterStatus.Name = "lblFilterStatus"
+            lblFilterStatus.Size = New Size(65, 28)
+            lblFilterStatus.TabIndex = 2
             lblFilterStatus.Text = "Status"
-
+            ' 
+            ' cmbFilterStatus
+            ' 
             cmbFilterStatus.Anchor = AnchorStyles.Left Or AnchorStyles.Right
             cmbFilterStatus.DropDownStyle = ComboBoxStyle.DropDownList
             cmbFilterStatus.Items.AddRange(New Object() {"Semua", "Menunggu", "Diproses", "Selesai", "Batal"})
+            cmbFilterStatus.Location = New Point(544, 6)
             cmbFilterStatus.Margin = New Padding(0, 2, 10, 2)
             cmbFilterStatus.Name = "cmbFilterStatus"
+            cmbFilterStatus.Size = New Size(150, 36)
             cmbFilterStatus.TabIndex = 2
-
+            ' 
+            ' lblCari
+            ' 
             lblCari.Anchor = AnchorStyles.Left
             lblCari.AutoSize = True
             lblCari.BackColor = Color.Transparent
+            lblCari.Location = New Point(704, 9)
             lblCari.Margin = New Padding(0, 0, 6, 0)
             lblCari.Name = "lblCari"
+            lblCari.Size = New Size(46, 28)
+            lblCari.TabIndex = 3
             lblCari.Text = "Cari"
-
+            ' 
+            ' txtCari
+            ' 
             txtCari.Anchor = AnchorStyles.Left Or AnchorStyles.Right
+            txtCari.Location = New Point(756, 6)
             txtCari.Margin = New Padding(0, 2, 0, 2)
             txtCari.Name = "txtCari"
             txtCari.PlaceholderText = "Pasien / No. RM / pemeriksaan..."
+            txtCari.Size = New Size(16, 34)
             txtCari.TabIndex = 3
-
+            ' 
             ' flpFilterAksi
+            ' 
             flpFilterAksi.Controls.Add(btnTerapkan)
             flpFilterAksi.Controls.Add(btnReset)
             flpFilterAksi.Controls.Add(btnMasterJenisLab)
             flpFilterAksi.Dock = DockStyle.Fill
+            flpFilterAksi.Location = New Point(0, 52)
             flpFilterAksi.Margin = New Padding(0, 6, 0, 0)
             flpFilterAksi.Name = "flpFilterAksi"
+            flpFilterAksi.Size = New Size(772, 44)
             flpFilterAksi.TabIndex = 1
             flpFilterAksi.WrapContents = False
-
-            btnTerapkan.Margin = New Padding(0, 0, 8, 0)
+            ' 
+            ' btnTerapkan
+            ' 
+            btnTerapkan.CustomizableEdges = CustomizableEdges1
+            btnTerapkan.Font = New Font("Segoe UI", 9F)
+            btnTerapkan.ForeColor = Color.White
+            btnTerapkan.Location = New Point(0, 0)
+            btnTerapkan.Margin = New Padding(0, 0, 10, 0)
             btnTerapkan.Name = "btnTerapkan"
-            btnTerapkan.Size = New Size(116, 34)
+            btnTerapkan.ShadowDecoration.CustomizableEdges = CustomizableEdges2
+            btnTerapkan.Size = New Size(148, 36)
             btnTerapkan.TabIndex = 0
             btnTerapkan.Text = "Terapkan"
-
+            ' 
+            ' btnReset
+            ' 
+            btnReset.CustomizableEdges = CustomizableEdges3
+            btnReset.Font = New Font("Segoe UI", 9F)
+            btnReset.ForeColor = Color.White
+            btnReset.Location = New Point(158, 0)
             btnReset.Margin = New Padding(0, 0, 12, 0)
             btnReset.Name = "btnReset"
-            btnReset.Size = New Size(96, 34)
+            btnReset.ShadowDecoration.CustomizableEdges = CustomizableEdges4
+            btnReset.Size = New Size(116, 36)
             btnReset.TabIndex = 1
             btnReset.Text = "Reset"
-
+            ' 
+            ' btnMasterJenisLab
+            ' 
+            btnMasterJenisLab.CustomizableEdges = CustomizableEdges5
+            btnMasterJenisLab.Font = New Font("Segoe UI", 9F)
+            btnMasterJenisLab.ForeColor = Color.White
+            btnMasterJenisLab.Location = New Point(286, 0)
             btnMasterJenisLab.Margin = New Padding(0)
             btnMasterJenisLab.Name = "btnMasterJenisLab"
-            btnMasterJenisLab.Size = New Size(184, 34)
+            btnMasterJenisLab.ShadowDecoration.CustomizableEdges = CustomizableEdges6
+            btnMasterJenisLab.Size = New Size(244, 36)
             btnMasterJenisLab.TabIndex = 2
             btnMasterJenisLab.Text = "Master Jenis Lab"
-
+            ' 
             ' pnlGrid
+            ' 
+            pnlGrid.BackColor = Color.Transparent
             pnlGrid.Controls.Add(dgvOrderLab)
             pnlGrid.Dock = DockStyle.Fill
+            pnlGrid.Location = New Point(0, 128)
             pnlGrid.Margin = New Padding(0)
             pnlGrid.Name = "pnlGrid"
             pnlGrid.Padding = New Padding(12)
+            pnlGrid.Size = New Size(796, 512)
             pnlGrid.TabIndex = 1
-
+            ' 
             ' dgvOrderLab
+            ' 
             dgvOrderLab.AllowUserToAddRows = False
             dgvOrderLab.AllowUserToDeleteRows = False
             dgvOrderLab.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
+            dgvOrderLab.ColumnHeadersHeight = 34
             dgvOrderLab.Columns.AddRange(New DataGridViewColumn() {colIdOrder, colIdKunjungan, colTanggal, colNoAntrean, colNoRm, colPasien, colPoli, colPemeriksaan, colStatus, colHasil, colRujukan, colSatuan, colKeterangan, colTarif})
             dgvOrderLab.Dock = DockStyle.Fill
+            dgvOrderLab.Location = New Point(12, 12)
             dgvOrderLab.Name = "dgvOrderLab"
             dgvOrderLab.ReadOnly = True
             dgvOrderLab.RowHeadersVisible = False
+            dgvOrderLab.RowHeadersWidth = 62
             dgvOrderLab.SelectionMode = DataGridViewSelectionMode.FullRowSelect
+            dgvOrderLab.Size = New Size(772, 488)
             dgvOrderLab.TabIndex = 0
-
+            ' 
+            ' colIdOrder
+            ' 
             colIdOrder.DataPropertyName = "id_order_lab"
+            colIdOrder.MinimumWidth = 8
             colIdOrder.Name = "colIdOrder"
             colIdOrder.ReadOnly = True
             colIdOrder.Visible = False
+            ' 
+            ' colIdKunjungan
+            ' 
             colIdKunjungan.DataPropertyName = "id_kunjungan"
+            colIdKunjungan.MinimumWidth = 8
             colIdKunjungan.Name = "colIdKunjungan"
             colIdKunjungan.ReadOnly = True
             colIdKunjungan.Visible = False
+            ' 
+            ' colTanggal
+            ' 
             colTanggal.DataPropertyName = "tgl_tampil"
-            colTanggal.FillWeight = 75.0F
+            colTanggal.FillWeight = 75F
             colTanggal.HeaderText = "Tanggal"
+            colTanggal.MinimumWidth = 8
             colTanggal.Name = "colTanggal"
             colTanggal.ReadOnly = True
+            ' 
+            ' colNoAntrean
+            ' 
             colNoAntrean.DataPropertyName = "no_antrean"
-            colNoAntrean.FillWeight = 70.0F
+            colNoAntrean.FillWeight = 70F
             colNoAntrean.HeaderText = "Antrean"
+            colNoAntrean.MinimumWidth = 8
             colNoAntrean.Name = "colNoAntrean"
             colNoAntrean.ReadOnly = True
+            ' 
+            ' colNoRm
+            ' 
             colNoRm.DataPropertyName = "no_rm"
-            colNoRm.FillWeight = 85.0F
+            colNoRm.FillWeight = 85F
             colNoRm.HeaderText = "No. RM"
+            colNoRm.MinimumWidth = 8
             colNoRm.Name = "colNoRm"
             colNoRm.ReadOnly = True
+            ' 
+            ' colPasien
+            ' 
             colPasien.DataPropertyName = "nama_pasien"
-            colPasien.FillWeight = 115.0F
+            colPasien.FillWeight = 115F
             colPasien.HeaderText = "Pasien"
+            colPasien.MinimumWidth = 8
             colPasien.Name = "colPasien"
             colPasien.ReadOnly = True
+            ' 
+            ' colPoli
+            ' 
             colPoli.DataPropertyName = "poli_tujuan"
-            colPoli.FillWeight = 75.0F
+            colPoli.FillWeight = 75F
             colPoli.HeaderText = "Poli"
+            colPoli.MinimumWidth = 8
             colPoli.Name = "colPoli"
             colPoli.ReadOnly = True
+            ' 
+            ' colPemeriksaan
+            ' 
             colPemeriksaan.DataPropertyName = "nama_pemeriksaan"
-            colPemeriksaan.FillWeight = 120.0F
+            colPemeriksaan.FillWeight = 120F
             colPemeriksaan.HeaderText = "Pemeriksaan"
+            colPemeriksaan.MinimumWidth = 8
             colPemeriksaan.Name = "colPemeriksaan"
             colPemeriksaan.ReadOnly = True
+            ' 
+            ' colStatus
+            ' 
             colStatus.DataPropertyName = "status_lab"
-            colStatus.FillWeight = 75.0F
+            colStatus.FillWeight = 75F
             colStatus.HeaderText = "Status"
+            colStatus.MinimumWidth = 8
             colStatus.Name = "colStatus"
             colStatus.ReadOnly = True
+            ' 
+            ' colHasil
+            ' 
             colHasil.DataPropertyName = "hasil_nilai"
-            colHasil.FillWeight = 80.0F
+            colHasil.FillWeight = 80F
             colHasil.HeaderText = "Hasil"
+            colHasil.MinimumWidth = 8
             colHasil.Name = "colHasil"
             colHasil.ReadOnly = True
+            ' 
+            ' colRujukan
+            ' 
             colRujukan.DataPropertyName = "nilai_rujukan"
+            colRujukan.MinimumWidth = 8
             colRujukan.Name = "colRujukan"
             colRujukan.ReadOnly = True
             colRujukan.Visible = False
+            ' 
+            ' colSatuan
+            ' 
             colSatuan.DataPropertyName = "satuan"
+            colSatuan.MinimumWidth = 8
             colSatuan.Name = "colSatuan"
             colSatuan.ReadOnly = True
             colSatuan.Visible = False
+            ' 
+            ' colKeterangan
+            ' 
             colKeterangan.DataPropertyName = "keterangan_hasil"
+            colKeterangan.MinimumWidth = 8
             colKeterangan.Name = "colKeterangan"
             colKeterangan.ReadOnly = True
             colKeterangan.Visible = False
+            ' 
+            ' colTarif
+            ' 
             colTarif.DataPropertyName = "tarif_saat_order"
-            colTarif.FillWeight = 80.0F
+            colTarif.FillWeight = 80F
             colTarif.HeaderText = "Tarif"
+            colTarif.MinimumWidth = 8
             colTarif.Name = "colTarif"
             colTarif.ReadOnly = True
-
+            ' 
             ' pnlDetail
+            ' 
             pnlDetail.AutoScroll = True
+            pnlDetail.BackColor = Color.Transparent
             pnlDetail.Controls.Add(tlpDetail)
             pnlDetail.Dock = DockStyle.Fill
+            pnlDetail.Location = New Point(812, 0)
             pnlDetail.Margin = New Padding(0)
             pnlDetail.Name = "pnlDetail"
             pnlDetail.Padding = New Padding(16, 14, 16, 16)
+            pnlDetail.Size = New Size(348, 640)
             pnlDetail.TabIndex = 1
-
+            ' 
             ' tlpDetail
+            ' 
             tlpDetail.AutoSize = True
             tlpDetail.AutoSizeMode = AutoSizeMode.GrowAndShrink
             tlpDetail.BackColor = Color.Transparent
             tlpDetail.ColumnCount = 1
-            tlpDetail.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100.0F))
+            tlpDetail.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100F))
             tlpDetail.Controls.Add(lblJudulDetail, 0, 0)
             tlpDetail.Controls.Add(lblInfoOrder, 0, 1)
             tlpDetail.Controls.Add(lblInfoPasien, 0, 2)
@@ -352,174 +509,249 @@ Namespace Forms
             tlpDetail.Controls.Add(btnBatal, 0, 11)
             tlpDetail.Controls.Add(btnCetakPdf, 0, 12)
             tlpDetail.Dock = DockStyle.Top
+            tlpDetail.Location = New Point(16, 14)
             tlpDetail.Margin = New Padding(0)
             tlpDetail.Name = "tlpDetail"
             tlpDetail.RowCount = 13
-            tlpDetail.RowStyles.Add(New RowStyle(SizeType.AutoSize))
-            tlpDetail.RowStyles.Add(New RowStyle(SizeType.AutoSize))
-            tlpDetail.RowStyles.Add(New RowStyle(SizeType.AutoSize))
-            tlpDetail.RowStyles.Add(New RowStyle(SizeType.AutoSize))
-            tlpDetail.RowStyles.Add(New RowStyle(SizeType.AutoSize))
-            tlpDetail.RowStyles.Add(New RowStyle(SizeType.AutoSize))
-            tlpDetail.RowStyles.Add(New RowStyle(SizeType.AutoSize))
-            tlpDetail.RowStyles.Add(New RowStyle(SizeType.AutoSize))
-            tlpDetail.RowStyles.Add(New RowStyle(SizeType.AutoSize))
-            tlpDetail.RowStyles.Add(New RowStyle(SizeType.AutoSize))
-            tlpDetail.RowStyles.Add(New RowStyle(SizeType.AutoSize))
-            tlpDetail.RowStyles.Add(New RowStyle(SizeType.AutoSize))
-            tlpDetail.RowStyles.Add(New RowStyle(SizeType.AutoSize))
+            tlpDetail.RowStyles.Add(New RowStyle())
+            tlpDetail.RowStyles.Add(New RowStyle())
+            tlpDetail.RowStyles.Add(New RowStyle())
+            tlpDetail.RowStyles.Add(New RowStyle())
+            tlpDetail.RowStyles.Add(New RowStyle())
+            tlpDetail.RowStyles.Add(New RowStyle())
+            tlpDetail.RowStyles.Add(New RowStyle())
+            tlpDetail.RowStyles.Add(New RowStyle())
+            tlpDetail.RowStyles.Add(New RowStyle())
+            tlpDetail.RowStyles.Add(New RowStyle())
+            tlpDetail.RowStyles.Add(New RowStyle())
+            tlpDetail.RowStyles.Add(New RowStyle())
+            tlpDetail.RowStyles.Add(New RowStyle())
+            tlpDetail.Size = New Size(316, 574)
             tlpDetail.TabIndex = 0
-
+            ' 
+            ' lblJudulDetail
+            ' 
             lblJudulDetail.AutoSize = True
             lblJudulDetail.BackColor = Color.Transparent
+            lblJudulDetail.Location = New Point(0, 0)
             lblJudulDetail.Margin = New Padding(0, 0, 0, 12)
             lblJudulDetail.Name = "lblJudulDetail"
+            lblJudulDetail.Size = New Size(229, 28)
             lblJudulDetail.TabIndex = 0
             lblJudulDetail.Text = "Input Hasil Laboratorium"
-
+            ' 
+            ' lblInfoOrder
+            ' 
             lblInfoOrder.AutoSize = True
             lblInfoOrder.BackColor = Color.Transparent
             lblInfoOrder.Dock = DockStyle.Top
+            lblInfoOrder.Location = New Point(0, 40)
             lblInfoOrder.Margin = New Padding(0, 0, 0, 6)
             lblInfoOrder.Name = "lblInfoOrder"
+            lblInfoOrder.Size = New Size(316, 28)
             lblInfoOrder.TabIndex = 1
             lblInfoOrder.Text = "Pilih order lab pada tabel."
-
+            ' 
+            ' lblInfoPasien
+            ' 
             lblInfoPasien.AutoSize = True
             lblInfoPasien.BackColor = Color.Transparent
             lblInfoPasien.Dock = DockStyle.Top
+            lblInfoPasien.Location = New Point(0, 74)
             lblInfoPasien.Margin = New Padding(0, 0, 0, 6)
             lblInfoPasien.Name = "lblInfoPasien"
+            lblInfoPasien.Size = New Size(316, 28)
             lblInfoPasien.TabIndex = 2
             lblInfoPasien.Text = "Pasien: -"
-
+            ' 
+            ' lblInfoPemeriksaan
+            ' 
             lblInfoPemeriksaan.AutoSize = True
             lblInfoPemeriksaan.BackColor = Color.Transparent
             lblInfoPemeriksaan.Dock = DockStyle.Top
+            lblInfoPemeriksaan.Location = New Point(0, 108)
             lblInfoPemeriksaan.Margin = New Padding(0, 0, 0, 6)
             lblInfoPemeriksaan.Name = "lblInfoPemeriksaan"
+            lblInfoPemeriksaan.Size = New Size(316, 28)
             lblInfoPemeriksaan.TabIndex = 3
             lblInfoPemeriksaan.Text = "Pemeriksaan: -"
-
+            ' 
+            ' lblInfoRujukan
+            ' 
             lblInfoRujukan.AutoSize = True
             lblInfoRujukan.BackColor = Color.Transparent
             lblInfoRujukan.Dock = DockStyle.Top
+            lblInfoRujukan.Location = New Point(0, 142)
             lblInfoRujukan.Margin = New Padding(0, 0, 0, 6)
             lblInfoRujukan.Name = "lblInfoRujukan"
+            lblInfoRujukan.Size = New Size(316, 28)
             lblInfoRujukan.TabIndex = 4
             lblInfoRujukan.Text = "Nilai Rujukan: -"
-
+            ' 
+            ' lblInfoTarif
+            ' 
             lblInfoTarif.AutoSize = True
             lblInfoTarif.BackColor = Color.Transparent
             lblInfoTarif.Dock = DockStyle.Top
+            lblInfoTarif.Location = New Point(0, 176)
             lblInfoTarif.Margin = New Padding(0, 0, 0, 16)
             lblInfoTarif.Name = "lblInfoTarif"
+            lblInfoTarif.Size = New Size(316, 28)
             lblInfoTarif.TabIndex = 5
             lblInfoTarif.Text = "Tarif: Rp0"
-
+            ' 
+            ' lblHasilNilai
+            ' 
             lblHasilNilai.AutoSize = True
             lblHasilNilai.BackColor = Color.Transparent
+            lblHasilNilai.Location = New Point(0, 220)
             lblHasilNilai.Margin = New Padding(0, 0, 0, 5)
             lblHasilNilai.Name = "lblHasilNilai"
+            lblHasilNilai.Size = New Size(99, 28)
             lblHasilNilai.TabIndex = 6
             lblHasilNilai.Text = "Hasil Nilai"
-
+            ' 
+            ' txtHasilNilai
+            ' 
             txtHasilNilai.Dock = DockStyle.Top
+            txtHasilNilai.Location = New Point(0, 253)
             txtHasilNilai.Margin = New Padding(0, 0, 0, 12)
             txtHasilNilai.MaxLength = 100
             txtHasilNilai.Name = "txtHasilNilai"
             txtHasilNilai.PlaceholderText = "Contoh: 13.5 atau Negatif"
+            txtHasilNilai.Size = New Size(316, 34)
             txtHasilNilai.TabIndex = 7
-
+            ' 
+            ' lblKeteranganHasil
+            ' 
             lblKeteranganHasil.AutoSize = True
             lblKeteranganHasil.BackColor = Color.Transparent
+            lblKeteranganHasil.Location = New Point(0, 299)
             lblKeteranganHasil.Margin = New Padding(0, 0, 0, 5)
             lblKeteranganHasil.Name = "lblKeteranganHasil"
+            lblKeteranganHasil.Size = New Size(229, 28)
             lblKeteranganHasil.TabIndex = 8
             lblKeteranganHasil.Text = "Keterangan / Interpretasi"
-
+            ' 
+            ' txtKeteranganHasil
+            ' 
             txtKeteranganHasil.Dock = DockStyle.Top
+            txtKeteranganHasil.Location = New Point(0, 332)
             txtKeteranganHasil.Margin = New Padding(0, 0, 0, 16)
             txtKeteranganHasil.MaxLength = 300
             txtKeteranganHasil.Multiline = True
             txtKeteranganHasil.Name = "txtKeteranganHasil"
             txtKeteranganHasil.PlaceholderText = "Contoh: Dalam batas normal"
-            txtKeteranganHasil.Size = New Size(344, 96)
+            txtKeteranganHasil.Size = New Size(316, 96)
             txtKeteranganHasil.TabIndex = 9
-
+            ' 
             ' tlpAksiUtama
+            ' 
             tlpAksiUtama.AutoSize = True
             tlpAksiUtama.AutoSizeMode = AutoSizeMode.GrowAndShrink
             tlpAksiUtama.BackColor = Color.Transparent
             tlpAksiUtama.ColumnCount = 2
-            tlpAksiUtama.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50.0F))
-            tlpAksiUtama.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50.0F))
+            tlpAksiUtama.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50F))
+            tlpAksiUtama.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50F))
             tlpAksiUtama.Controls.Add(btnProses, 0, 0)
             tlpAksiUtama.Controls.Add(btnSelesaikan, 1, 0)
             tlpAksiUtama.Dock = DockStyle.Top
+            tlpAksiUtama.Location = New Point(0, 444)
             tlpAksiUtama.Margin = New Padding(0, 0, 0, 8)
             tlpAksiUtama.Name = "tlpAksiUtama"
             tlpAksiUtama.RowCount = 1
-            tlpAksiUtama.RowStyles.Add(New RowStyle(SizeType.AutoSize))
+            tlpAksiUtama.RowStyles.Add(New RowStyle())
+            tlpAksiUtama.Size = New Size(316, 36)
             tlpAksiUtama.TabIndex = 10
-
+            ' 
+            ' btnProses
+            ' 
+            btnProses.CustomizableEdges = CustomizableEdges7
             btnProses.Dock = DockStyle.Top
             btnProses.Enabled = False
+            btnProses.Font = New Font("Segoe UI", 9F)
+            btnProses.ForeColor = Color.White
+            btnProses.Location = New Point(0, 0)
             btnProses.Margin = New Padding(0, 0, 6, 0)
             btnProses.Name = "btnProses"
-            btnProses.Size = New Size(164, 36)
+            btnProses.ShadowDecoration.CustomizableEdges = CustomizableEdges8
+            btnProses.Size = New Size(152, 36)
             btnProses.TabIndex = 0
             btnProses.Text = "Proses"
-
+            ' 
+            ' btnSelesaikan
+            ' 
+            btnSelesaikan.CustomizableEdges = CustomizableEdges9
             btnSelesaikan.Dock = DockStyle.Top
             btnSelesaikan.Enabled = False
+            btnSelesaikan.Font = New Font("Segoe UI", 9F)
+            btnSelesaikan.ForeColor = Color.White
+            btnSelesaikan.Location = New Point(164, 0)
             btnSelesaikan.Margin = New Padding(6, 0, 0, 0)
             btnSelesaikan.Name = "btnSelesaikan"
-            btnSelesaikan.Size = New Size(164, 36)
+            btnSelesaikan.ShadowDecoration.CustomizableEdges = CustomizableEdges10
+            btnSelesaikan.Size = New Size(152, 36)
             btnSelesaikan.TabIndex = 1
             btnSelesaikan.Text = "Selesaikan"
-
+            ' 
+            ' btnBatal
+            ' 
+            btnBatal.CustomizableEdges = CustomizableEdges11
             btnBatal.Dock = DockStyle.Top
             btnBatal.Enabled = False
+            btnBatal.Font = New Font("Segoe UI", 9F)
+            btnBatal.ForeColor = Color.White
+            btnBatal.Location = New Point(0, 488)
             btnBatal.Margin = New Padding(0, 0, 0, 8)
             btnBatal.Name = "btnBatal"
-            btnBatal.Size = New Size(344, 36)
+            btnBatal.ShadowDecoration.CustomizableEdges = CustomizableEdges12
+            btnBatal.Size = New Size(316, 36)
             btnBatal.TabIndex = 11
             btnBatal.Text = "Batalkan Order"
-
+            ' 
+            ' btnCetakPdf
+            ' 
+            btnCetakPdf.CustomizableEdges = CustomizableEdges13
             btnCetakPdf.Dock = DockStyle.Top
             btnCetakPdf.Enabled = False
+            btnCetakPdf.Font = New Font("Segoe UI", 9F)
+            btnCetakPdf.ForeColor = Color.White
+            btnCetakPdf.Location = New Point(0, 532)
             btnCetakPdf.Margin = New Padding(0, 0, 0, 6)
             btnCetakPdf.Name = "btnCetakPdf"
-            btnCetakPdf.Size = New Size(344, 36)
+            btnCetakPdf.ShadowDecoration.CustomizableEdges = CustomizableEdges14
+            btnCetakPdf.Size = New Size(316, 36)
             btnCetakPdf.TabIndex = 12
             btnCetakPdf.Text = "Cetak Hasil Lab (PDF)"
-
+            ' 
+            ' dlgSimpanPdf
+            ' 
             dlgSimpanPdf.Filter = "PDF (*.pdf)|*.pdf"
             dlgSimpanPdf.Title = "Simpan Laporan Hasil Laboratorium"
-
-            AutoScaleDimensions = New SizeF(7.0F, 17.0F)
+            ' 
+            ' FrmLab
+            ' 
+            AutoScaleDimensions = New SizeF(11F, 28F)
             AutoScaleMode = AutoScaleMode.Font
             ClientSize = New Size(1160, 640)
             Controls.Add(tlpMain)
-            Font = New Font("Segoe UI", 10.0F)
+            Font = New Font("Segoe UI", 10F)
             Name = "FrmLab"
             Text = "Medika — Laboratorium"
-
-            tlpAksiUtama.ResumeLayout(False)
-            tlpDetail.ResumeLayout(False)
-            tlpDetail.PerformLayout()
-            pnlDetail.ResumeLayout(False)
-            pnlDetail.PerformLayout()
-            CType(dgvOrderLab, ComponentModel.ISupportInitialize).EndInit()
-            pnlGrid.ResumeLayout(False)
-            flpFilterAksi.ResumeLayout(False)
+            tlpMain.ResumeLayout(False)
+            tlpKiri.ResumeLayout(False)
+            pnlFilter.ResumeLayout(False)
+            tlpFilter.ResumeLayout(False)
             tlpFilterInputs.ResumeLayout(False)
             tlpFilterInputs.PerformLayout()
-            tlpFilter.ResumeLayout(False)
-            pnlFilter.ResumeLayout(False)
-            tlpKiri.ResumeLayout(False)
-            tlpMain.ResumeLayout(False)
+            flpFilterAksi.ResumeLayout(False)
+            pnlGrid.ResumeLayout(False)
+            CType(dgvOrderLab, ComponentModel.ISupportInitialize).EndInit()
+            pnlDetail.ResumeLayout(False)
+            pnlDetail.PerformLayout()
+            tlpDetail.ResumeLayout(False)
+            tlpDetail.PerformLayout()
+            tlpAksiUtama.ResumeLayout(False)
             ResumeLayout(False)
         End Sub
 

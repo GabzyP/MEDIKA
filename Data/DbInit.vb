@@ -219,9 +219,9 @@ Namespace Data
             If staffCount > 0 Then Return
 
             Dim accounts As Object(,) = {
-                {"admin", "admin123", "Administrator Medika", "Admin"},
-                {"perawat", "perawat123", "Perawat Medika", "Perawat"},
-                {"apoteker", "apoteker123", "Apoteker Medika", "Apoteker"}
+                {"hanni", "hanni123", "Hanni Pham", "Admin"},
+                {"glennpetrr", "gabzy2412", "Glenn", "Perawat"},
+                {"nevasya", "nevasya286", "Nevasya", "Apoteker"}
             }
             For index As Integer = 0 To accounts.GetLength(0) - 1
                 Db.ExecuteNonQuery("INSERT INTO tb_petugas (username, password_hash, nama_lengkap, role, aktif) VALUES (@username, @hash, @nama, @role, 1);",

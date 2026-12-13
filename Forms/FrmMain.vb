@@ -92,9 +92,6 @@ Namespace Forms
             pnlHeader.BackColor = Theme.WarnaPermukaan
             lblJudulHalaman.Font = Theme.FontJudul
             lblJudulHalaman.ForeColor = Theme.WarnaUtama
-            Theme.StyleSecondaryButton(btnLayarAntrean)
-            btnLayarAntrean.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.LayarAntrean, Theme.WarnaUtama, 16)
-            btnLayarAntrean.ImageOffset = New Point(-4, 0)
             lblPetugas.Font = Theme.FontBiasaBold
             lblPetugas.ForeColor = Theme.WarnaTeks
             lblTanggal.Font = Theme.FontKecil
@@ -232,7 +229,6 @@ Namespace Forms
             btnBackupDb.Visible = SessionInfo.BolehAkses("BackupDb")
             btnRestoreDb.Visible = SessionInfo.BolehAkses("RestoreDb")
             btnGantiPassword.Visible = SessionInfo.BolehAkses("GantiPassword")
-            btnLayarAntrean.Visible = SessionInfo.BolehAkses("DisplayAntrean")
             lblPetugas.Text = $"Petugas: {SessionInfo.NamaPetugas} ({SessionInfo.Role})"
         End Sub
 
@@ -357,11 +353,6 @@ Namespace Forms
             Using dlg As New FrmGantiPassword()
                 dlg.ShowDialog(Me)
             End Using
-        End Sub
-
-        Private Sub btnLayarAntrean_Click(sender As Object, e As EventArgs) Handles btnLayarAntrean.Click
-            If Not SessionInfo.BolehAkses("DisplayAntrean") Then Return
-            FrmDisplayAntrean.ShowDisplay()
         End Sub
 
         Private Sub btnBackupDb_Click(sender As Object, e As EventArgs) Handles btnBackupDb.Click

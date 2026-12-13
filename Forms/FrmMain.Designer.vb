@@ -42,7 +42,6 @@ Partial Class FrmMain
         btnLogout = New Guna2Button()
         pnlHeader = New Panel()
         lblJudulHalaman = New Label()
-        btnLayarAntrean = New Guna2Button()
         lblPetugas = New Label()
         lblTanggal = New Label()
         pnlContent = New Panel()
@@ -324,7 +323,6 @@ Partial Class FrmMain
         ' pnlHeader
         pnlHeader.Controls.Add(lblTanggal)
         pnlHeader.Controls.Add(lblPetugas)
-        pnlHeader.Controls.Add(btnLayarAntrean)
         pnlHeader.Controls.Add(lblJudulHalaman)
         pnlHeader.Dock = DockStyle.Top
         pnlHeader.Name = "pnlHeader"
@@ -337,19 +335,12 @@ Partial Class FrmMain
         lblJudulHalaman.TabIndex = 0
         lblJudulHalaman.Text = "Dashboard"
 
-        btnLayarAntrean.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-        btnLayarAntrean.Location = New Point(496, 16)
-        btnLayarAntrean.Name = "btnLayarAntrean"
-        btnLayarAntrean.Size = New Size(168, 36)
-        btnLayarAntrean.TabIndex = 1
-        btnLayarAntrean.Text = "Layar Antrean"
-
         lblPetugas.Anchor = AnchorStyles.Top Or AnchorStyles.Right
         lblPetugas.AutoSize = False
         lblPetugas.Location = New Point(676, 12)
         lblPetugas.Name = "lblPetugas"
         lblPetugas.Size = New Size(272, 22)
-        lblPetugas.TabIndex = 2
+        lblPetugas.TabIndex = 1
         lblPetugas.Text = "Petugas: -"
         lblPetugas.TextAlign = ContentAlignment.MiddleRight
 
@@ -358,7 +349,7 @@ Partial Class FrmMain
         lblTanggal.Location = New Point(676, 36)
         lblTanggal.Name = "lblTanggal"
         lblTanggal.Size = New Size(272, 20)
-        lblTanggal.TabIndex = 3
+        lblTanggal.TabIndex = 2
         lblTanggal.Text = "Tanggal: -"
         lblTanggal.TextAlign = ContentAlignment.MiddleRight
 
@@ -1020,7 +1011,6 @@ Partial Class FrmMain
     Friend WithEvents btnLogout As Guna2Button
     Friend WithEvents pnlHeader As Panel
     Friend WithEvents lblJudulHalaman As Label
-    Friend WithEvents btnLayarAntrean As Guna2Button
     Friend WithEvents lblPetugas As Label
     Friend WithEvents lblTanggal As Label
     Friend WithEvents pnlContent As Panel
