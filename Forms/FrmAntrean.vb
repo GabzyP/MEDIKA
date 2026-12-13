@@ -10,6 +10,7 @@ Namespace Forms
         Private _selectedPatientId As Integer?
         Private _selectedStatus As String = String.Empty
         Private _selectedPatientName As String = String.Empty
+        Private _selectedPoli As String = String.Empty
 
         Public Sub New()
             InitializeComponent()
@@ -98,6 +99,7 @@ Namespace Forms
                 dgvAntrean.DataSource = Db.GetTable(sql, parameters)
                 RefreshSedangDilayaniBoard()
             Catch ex As Exception
+                AppLogger.LogError("FrmAntrean.RefreshData", ex)
                 MessageBox.Show("Data antrean tidak dapat dimuat.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
@@ -117,10 +119,9 @@ Namespace Forms
 
             flpSedangDilayani.SuspendLayout()
             Try
-                For Each ctrl As Control In flpSedangDilayani.Controls
-                    ctrl.Dispose()
-                Next
-                flpSedangDilayani.Controls.Clear()
+                While flpSedangDilayani.Controls.Count > 0
+                    flpSedangDilayani.Controls(0).Dispose()
+                End While
 
                 For Each poli As String In PoliHelper.GetAllPoli()
                     Dim hasActive As Boolean = activeByPoli.ContainsKey(poli)
@@ -179,6 +180,7 @@ Namespace Forms
                 cmbPasien.ValueMember = "id_pasien"
                 If patients.Rows.Count > 0 Then cmbPasien.SelectedIndex = 0
             Catch ex As Exception
+                AppLogger.LogError("FrmAntrean.RefreshPatientList", ex)
                 MessageBox.Show("Daftar pasien tidak dapat dimuat.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
@@ -204,6 +206,7 @@ Namespace Forms
                 cmbDokter.ValueMember = "id_dokter"
                 cmbDokter.SelectedIndex = 0
             Catch ex As Exception
+                AppLogger.LogError("FrmAntrean.RefreshDoctorList", ex)
                 MessageBox.Show("Daftar dokter tidak dapat dimuat.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
@@ -248,6 +251,7 @@ Namespace Forms
                 RefreshData()
                 AppEvents.RaiseDataChanged()
             Catch ex As Exception
+                AppLogger.LogError("FrmAntrean.btnAmbilAntrean_Click", ex)
                 MessageBox.Show("Antrean tidak dapat dibuat.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
@@ -265,6 +269,7 @@ Namespace Forms
                 SetNewMode()
                 AppEvents.RaiseDataChanged()
             Catch ex As Exception
+                AppLogger.LogError("FrmAntrean.UpdateStatus", ex)
                 MessageBox.Show("Status antrean tidak dapat diperbarui.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
@@ -302,19 +307,46 @@ Namespace Forms
                     MessageBox.Show("Perubahan status tidak sesuai alur antrean.", "Validasi", MessageBoxButtons.OK, MessageBoxIcon.Warning)
                     Return
                 End If
-                Dim duplicate As Integer = Convert.ToInt32(Db.ExecuteScalar("SELECT COUNT(*) FROM tb_antrean WHERE id_antrean<>@id AND id_pasien=@pasien AND poli_tujuan=@poli AND tgl_antrean=@tanggal AND status_antrean IN ('Menunggu','Diperiksa');",
-                    New Dictionary(Of String, Object) From {{"@id", _selectedId.Value}, {"@pasien", _selectedPatientId.Value}, {"@poli", Convert.ToString(cmbPoli.SelectedItem)}, {"@tanggal", dtpTglAntrean.Value.ToString("yyyy-MM-dd", Globalization.CultureInfo.InvariantCulture)}}))
-                If duplicate > 0 Then
-                    MessageBox.Show("Pasien sudah memiliki antrean aktif pada poli dan tanggal tersebut.", "Informasi", MessageBoxButtons.OK, MessageBoxIcon.Information)
-                    Return
-                End If
+                Dim poliBaru As String = Convert.ToString(cmbPoli.SelectedItem)
+                Dim tanggal As String = dtpTglAntrean.Value.ToString("yyyy-MM-dd", Globalization.CultureInfo.InvariantCulture)
                 Dim dokterId As Object = If(cmbDokter.SelectedValue IsNot Nothing AndAlso Convert.ToInt32(cmbDokter.SelectedValue) > 0, CObj(Convert.ToInt32(cmbDokter.SelectedValue)), DBNull.Value)
-                Db.ExecuteNonQuery("UPDATE tb_antrean SET poli_tujuan=@poli, id_dokter=@dokter, status_antrean=@status WHERE id_antrean=@id;",
-                    New Dictionary(Of String, Object) From {{"@poli", Convert.ToString(cmbPoli.SelectedItem)}, {"@dokter", dokterId}, {"@status", newStatus}, {"@id", _selectedId.Value}})
+
+                If Not String.Equals(poliBaru, _selectedPoli, StringComparison.OrdinalIgnoreCase) Then
+                    Using connection As SqliteConnection = Db.GetConnection(), transaction As SqliteTransaction = connection.BeginTransaction()
+                        Dim duplicate As Integer = Convert.ToInt32(Db.ExecuteScalar("SELECT COUNT(*) FROM tb_antrean WHERE id_antrean<>@id AND id_pasien=@pasien AND poli_tujuan=@poli AND tgl_antrean=@tanggal AND status_antrean IN ('Menunggu','Diperiksa');",
+                            New Dictionary(Of String, Object) From {{"@id", _selectedId.Value}, {"@pasien", _selectedPatientId.Value}, {"@poli", poliBaru}, {"@tanggal", tanggal}}, transaction))
+                        If duplicate > 0 Then
+                            transaction.Rollback()
+                            MessageBox.Show("Pasien sudah memiliki antrean aktif pada poli dan tanggal tersebut.", "Informasi", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                            Return
+                        End If
+
+                        Dim code As String = PoliHelper.GetKode(poliBaru)
+                        Dim maxNumber As Object = Db.ExecuteScalar("SELECT MAX(CAST(substr(no_antrean, 4) AS INTEGER)) FROM tb_antrean WHERE tgl_antrean=@tanggal AND poli_tujuan=@poli;",
+                            New Dictionary(Of String, Object) From {{"@tanggal", tanggal}, {"@poli", poliBaru}}, transaction)
+                        Dim nextNumber As Integer = If(maxNumber Is Nothing OrElse Convert.IsDBNull(maxNumber), 1, Convert.ToInt32(maxNumber) + 1)
+                        Dim ticket As String = $"{code}-{nextNumber:000}"
+
+                        Db.ExecuteNonQuery("UPDATE tb_antrean SET no_antrean=@nomor, poli_tujuan=@poli, id_dokter=@dokter, status_antrean=@status WHERE id_antrean=@id;",
+                            New Dictionary(Of String, Object) From {{"@nomor", ticket}, {"@poli", poliBaru}, {"@dokter", dokterId}, {"@status", newStatus}, {"@id", _selectedId.Value}}, transaction)
+                        transaction.Commit()
+                        lblNoAntrean.Text = ticket
+                    End Using
+                Else
+                    Dim duplicate As Integer = Convert.ToInt32(Db.ExecuteScalar("SELECT COUNT(*) FROM tb_antrean WHERE id_antrean<>@id AND id_pasien=@pasien AND poli_tujuan=@poli AND tgl_antrean=@tanggal AND status_antrean IN ('Menunggu','Diperiksa');",
+                        New Dictionary(Of String, Object) From {{"@id", _selectedId.Value}, {"@pasien", _selectedPatientId.Value}, {"@poli", poliBaru}, {"@tanggal", tanggal}}))
+                    If duplicate > 0 Then
+                        MessageBox.Show("Pasien sudah memiliki antrean aktif pada poli dan tanggal tersebut.", "Informasi", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                        Return
+                    End If
+                    Db.ExecuteNonQuery("UPDATE tb_antrean SET poli_tujuan=@poli, id_dokter=@dokter, status_antrean=@status WHERE id_antrean=@id;",
+                        New Dictionary(Of String, Object) From {{"@poli", poliBaru}, {"@dokter", dokterId}, {"@status", newStatus}, {"@id", _selectedId.Value}})
+                End If
                 RefreshData()
                 SetNewMode()
                 AppEvents.RaiseDataChanged()
             Catch ex As Exception
+                AppLogger.LogError("FrmAntrean.btnUbah_Click", ex)
                 MessageBox.Show("Data antrean tidak dapat diperbarui.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
@@ -332,6 +364,7 @@ Namespace Forms
                 SetNewMode()
                 AppEvents.RaiseDataChanged()
             Catch ex As Exception
+                AppLogger.LogError("FrmAntrean.btnHapus_Click", ex)
                 MessageBox.Show("Antrean tidak dapat dihapus.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
@@ -344,6 +377,7 @@ Namespace Forms
                 Exporter.BuatPdfStrukAntrean(dlgSimpanStruk.FileName, lblNoAntrean.Text, _selectedPatientName, Convert.ToString(cmbPoli.SelectedItem), dtpTglAntrean.Value)
                 MessageBox.Show("Struk berhasil disimpan.", "Informasi", MessageBoxButtons.OK, MessageBoxIcon.Information)
             Catch ex As Exception
+                AppLogger.LogError("FrmAntrean.btnCetakStruk_Click", ex)
                 MessageBox.Show("Struk antrean tidak dapat dibuat.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
@@ -356,8 +390,9 @@ Namespace Forms
                 _selectedPatientId = Convert.ToInt32(row.Cells(colIdPasien.Name).Value)
                 _selectedPatientName = Convert.ToString(row.Cells(colNamaPasien.Name).Value)
                 _selectedStatus = Convert.ToString(row.Cells(colStatusAntrean.Name).Value)
+                _selectedPoli = Convert.ToString(row.Cells(colPoli.Name).Value)
                 cmbPasien.SelectedValue = _selectedPatientId.Value
-                cmbPoli.SelectedItem = Convert.ToString(row.Cells(colPoli.Name).Value)
+                cmbPoli.SelectedItem = _selectedPoli
                 RefreshDoctorList()
                 Dim dokterId As Integer = Convert.ToInt32(row.Cells(colIdDokter.Name).Value)
                 cmbDokter.SelectedValue = dokterId
@@ -373,6 +408,7 @@ Namespace Forms
                 btnHapus.Enabled = True
                 btnCetakStruk.Enabled = True
             Catch ex As Exception
+                AppLogger.LogError("FrmAntrean.dgvAntrean_CellClick", ex)
                 MessageBox.Show("Data antrean yang dipilih tidak dapat dibuka.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
@@ -394,6 +430,7 @@ Namespace Forms
             _selectedPatientId = Nothing
             _selectedStatus = String.Empty
             _selectedPatientName = String.Empty
+            _selectedPoli = String.Empty
             dtpTglAntrean.MinDate = Date.Today
             dtpTglAntrean.Value = Date.Today
             lblNoAntrean.Text = "-"
@@ -403,10 +440,6 @@ Namespace Forms
             btnUbah.Enabled = False
             btnHapus.Enabled = False
             btnCetakStruk.Enabled = False
-        End Sub
-
-        Private Sub lblNomor_Click(sender As Object, e As EventArgs) Handles lblNomor.Click
-
         End Sub
     End Class
 End Namespace

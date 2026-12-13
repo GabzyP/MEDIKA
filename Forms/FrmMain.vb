@@ -112,7 +112,7 @@ Namespace Forms
             picKartuPendapatan.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Hospital, Theme.WarnaHijauAksi, 28)
             lblKartuPendapatan.Font = Theme.FontKecil
             lblKartuPendapatan.ForeColor = Theme.WarnaTeksRedup
-            lblPendapatanHariIni.Font = New Font(Theme.FontAngkaKpi.FontFamily, 18.0F, FontStyle.Bold)
+            lblPendapatanHariIni.Font = Theme.FontAngkaKpiSedang
             lblPendapatanHariIni.ForeColor = Theme.WarnaTeks
 
             Theme.StyleCard(pnlGrafik)
@@ -277,6 +277,7 @@ Namespace Forms
                 pnlEmptyAntrean.Visible = antreanAktifTable.Rows.Count = 0
                 dgvAntreanAktif.Visible = antreanAktifTable.Rows.Count > 0
             Catch ex As Exception
+                AppLogger.LogError("FrmMain.RefreshDashboard", ex)
                 MessageBox.Show("Data dashboard tidak dapat dimuat.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub

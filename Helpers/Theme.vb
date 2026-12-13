@@ -38,12 +38,14 @@ Namespace Helpers
         Public Const TinggiTombol As Integer = 36
 
         ' Hierarki font (Segoe UI)
+        Public ReadOnly FontBrand As New Font("Segoe UI", 22.0F, FontStyle.Bold)
         Public ReadOnly FontJudul As New Font("Segoe UI", 16.0F, FontStyle.Bold)
         Public ReadOnly FontSubJudul As New Font("Segoe UI", 12.0F, FontStyle.Bold)
         Public ReadOnly FontBiasa As New Font("Segoe UI", 10.0F, FontStyle.Regular)
         Public ReadOnly FontBiasaBold As New Font("Segoe UI", 10.0F, FontStyle.Bold)
         Public ReadOnly FontKecil As New Font("Segoe UI", 9.0F, FontStyle.Regular)
         Public ReadOnly FontAngkaKpi As New Font("Segoe UI", 24.0F, FontStyle.Bold)
+        Public ReadOnly FontAngkaKpiSedang As New Font("Segoe UI", 18.0F, FontStyle.Bold)
 
         Public Sub StylePrimaryButton(btn As Button)
             If btn Is Nothing Then Return

@@ -28,5 +28,15 @@ Namespace Helpers
             End If
             Return Convert.ToInt32(Db.ExecuteScalar(sql, parameters)) > 0
         End Function
+
+        Public Function IsDuplicateNik(nik As String, Optional excludeId As Integer? = Nothing) As Boolean
+            Dim sql As String = "SELECT COUNT(*) FROM tb_pasien WHERE nik = @nik"
+            Dim parameters As New Dictionary(Of String, Object) From {{"@nik", nik}}
+            If excludeId.HasValue Then
+                sql &= " AND id_pasien <> @id"
+                parameters.Add("@id", excludeId.Value)
+            End If
+            Return Convert.ToInt32(Db.ExecuteScalar(sql, parameters)) > 0
+        End Function
     End Module
 End Namespace

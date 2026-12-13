@@ -75,6 +75,7 @@ Namespace Forms
                 DialogResult = DialogResult.OK
                 Close()
             Catch ex As Exception
+                AppLogger.LogError("FrmObatMasuk.btnSimpan_Click", ex)
                 MessageBox.Show("Penambahan stok obat gagal disimpan.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub

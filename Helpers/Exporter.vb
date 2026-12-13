@@ -2,16 +2,19 @@ Imports CsvHelper
 Imports QuestPDF.Fluent
 Imports System.Data
 Imports System.Globalization
-Imports PdfDocument = iText.Kernel.Pdf.PdfDocument
-Imports PdfWriter = iText.Kernel.Pdf.PdfWriter
-Imports PdfPageSize = iText.Kernel.Geom.PageSize
-Imports LayoutDocument = iText.Layout.Document
-Imports Paragraph = iText.Layout.Element.Paragraph
-Imports TextAlignment = iText.Layout.Properties.TextAlignment
 
 Namespace Helpers
     Public Module Exporter
         Private ReadOnly IdCulture As CultureInfo = CultureInfo.GetCultureInfo("id-ID")
+
+        Private Function SanitizeCsvCell(value As String) As String
+            If String.IsNullOrEmpty(value) Then Return String.Empty
+            Dim firstChar As Char = value(0)
+            If firstChar = "="c OrElse firstChar = "+"c OrElse firstChar = "-"c OrElse firstChar = "@"c OrElse firstChar = ControlChars.Tab OrElse firstChar = ControlChars.Cr Then
+                Return "'" & value
+            End If
+            Return value
+        End Function
 
         Public Sub ExportCsv(data As DataTable, path As String)
             Dim options As New CsvWriterOptions With {
@@ -20,12 +23,13 @@ Namespace Helpers
             }
             Using csv As CsvWriter = CsvWriter.ToFile(path, options)
                 For Each column As DataColumn In data.Columns
-                    csv.WriteField(column.ColumnName)
+                    csv.WriteField(SanitizeCsvCell(column.ColumnName))
                 Next
                 csv.EndRecord()
                 For Each row As DataRow In data.Rows
                     For Each column As DataColumn In data.Columns
-                        csv.WriteField(If(row.IsNull(column), String.Empty, Convert.ToString(row(column), IdCulture)))
+                        Dim rawValue As String = If(row.IsNull(column), String.Empty, Convert.ToString(row(column), IdCulture))
+                        csv.WriteField(SanitizeCsvCell(rawValue))
                     Next
                     csv.EndRecord()
                 Next
@@ -40,7 +44,7 @@ Namespace Helpers
                     page.Margin(24)
                     page.DefaultTextStyle(Function(style) style.FontSize(8))
                     page.Header().Column(Sub(header)
-                        header.Item().Text("KLINIK RAWAT JALAN").FontSize(16).Bold()
+                        header.Item().Text("MEDIKA — KLINIK RAWAT JALAN").FontSize(16).Bold()
                         header.Item().Text("Laporan Kunjungan Medis")
                         header.Item().Text($"Periode: {periode} | Poli: {poli}")
                     End Sub)
@@ -80,41 +84,55 @@ Namespace Helpers
         End Sub
 
         Public Sub BuatPdfStrukAntrean(path As String, noAntrean As String, namaPasien As String, poli As String, tanggal As DateTime)
-            Using writer As New PdfWriter(path), pdf As New PdfDocument(writer)
-                pdf.SetDefaultPageSize(PdfPageSize.A7)
-                Using document As New LayoutDocument(pdf)
-                    document.Add(New Paragraph("KLINIK RAWAT JALAN").SetTextAlignment(TextAlignment.CENTER).SimulateBold())
-                    document.Add(New Paragraph("NOMOR ANTREAN").SetTextAlignment(TextAlignment.CENTER))
-                    document.Add(New Paragraph(noAntrean).SetFontSize(24).SimulateBold().SetTextAlignment(TextAlignment.CENTER))
-                    document.Add(New Paragraph($"Pasien: {namaPasien}"))
-                    document.Add(New Paragraph($"Poli: {poli}"))
-                    document.Add(New Paragraph($"Tanggal: {tanggal.ToString("dd MMM yyyy HH:mm", IdCulture)}"))
-                End Using
-            End Using
+            QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community
+            QuestPDF.Fluent.Document.Create(Sub(document)
+                document.Page(Sub(page)
+                    page.Size(QuestPDF.Helpers.PageSizes.A7)
+                    page.Margin(12)
+                    page.DefaultTextStyle(Function(style) style.FontSize(8))
+                    page.Content().Column(Sub(col)
+                        col.Spacing(4)
+                        col.Item().AlignCenter().Text("MEDIKA — KLINIK RAWAT JALAN").FontSize(9).Bold()
+                        col.Item().AlignCenter().Text("NOMOR ANTREAN").FontSize(8)
+                        col.Item().PaddingVertical(4).AlignCenter().Text(noAntrean).FontSize(22).Bold()
+                        col.Item().LineHorizontal(0.5F)
+                        col.Item().Text($"Pasien: {namaPasien}")
+                        col.Item().Text($"Poli: {poli}")
+                        col.Item().Text($"Tanggal: {tanggal.ToString("dd MMM yyyy HH:mm", IdCulture)}")
+                    End Sub)
+                End Sub)
+            End Sub).GeneratePdf(path)
         End Sub
 
         Public Sub BuatPdfStrukObat(path As String, idResep As Integer, namaPasien As String, tanggal As DateTime, detail As DataTable, total As Decimal)
-            Using writer As New PdfWriter(path), pdf As New PdfDocument(writer)
-                pdf.SetDefaultPageSize(PdfPageSize.A7)
-                Using document As New LayoutDocument(pdf)
-                    document.Add(New Paragraph("MEDIKA — APOTEK").SetTextAlignment(TextAlignment.CENTER).SimulateBold())
-                    document.Add(New Paragraph("STRUK RESEP OBAT").SetTextAlignment(TextAlignment.CENTER))
-                    document.Add(New Paragraph($"No. Resep: #{idResep}").SetFontSize(9))
-                    document.Add(New Paragraph($"Pasien: {namaPasien}").SetFontSize(9))
-                    document.Add(New Paragraph($"Tanggal: {tanggal.ToString("dd MMM yyyy HH:mm", IdCulture)}").SetFontSize(9))
-                    document.Add(New Paragraph("--------------------------------").SetFontSize(8))
-                    If detail IsNot Nothing Then
-                        For Each row As DataRow In detail.Rows
-                            Dim namaObat As String = Convert.ToString(row("nama_obat"))
-                            Dim jumlah As Integer = Convert.ToInt32(row("jumlah"))
-                            Dim subtotal As Decimal = Convert.ToDecimal(row("subtotal"), CultureInfo.InvariantCulture)
-                            document.Add(New Paragraph($"{namaObat} x{jumlah} = {subtotal.ToString("C0", IdCulture)}").SetFontSize(8))
-                        Next
-                    End If
-                    document.Add(New Paragraph("--------------------------------").SetFontSize(8))
-                    document.Add(New Paragraph($"Total: {total.ToString("C0", IdCulture)}").SetFontSize(10).SimulateBold())
-                End Using
-            End Using
+            QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community
+            QuestPDF.Fluent.Document.Create(Sub(document)
+                document.Page(Sub(page)
+                    page.Size(QuestPDF.Helpers.PageSizes.A7)
+                    page.Margin(12)
+                    page.DefaultTextStyle(Function(style) style.FontSize(8))
+                    page.Content().Column(Sub(col)
+                        col.Spacing(3)
+                        col.Item().AlignCenter().Text("MEDIKA — APOTEK").FontSize(9).Bold()
+                        col.Item().AlignCenter().Text("STRUK RESEP OBAT").FontSize(8)
+                        col.Item().LineHorizontal(0.5F)
+                        col.Item().Text($"No. Resep: #{idResep}")
+                        col.Item().Text($"Pasien: {namaPasien}")
+                        col.Item().Text($"Tanggal: {tanggal.ToString("dd MMM yyyy HH:mm", IdCulture)}")
+                        col.Item().LineHorizontal(0.5F)
+                        If detail IsNot Nothing Then
+                            For Each row As DataRow In detail.Rows
+                                Dim namaObat As String = Convert.ToString(row("nama_obat"))
+                                Dim jumlah As Integer = Convert.ToInt32(row("jumlah"))
+                                Dim subtotal As Decimal = Convert.ToDecimal(row("subtotal"), CultureInfo.InvariantCulture)
+                                col.Item().Text($"{namaObat} x{jumlah} = {subtotal.ToString("C0", IdCulture)}").FontSize(7.5F)
+                            Next
+                        End If
+                        col.Item().LineHorizontal(0.5F)
+                        col.Item().AlignRight().Text($"Total: {total.ToString("C0", IdCulture)}").FontSize(9).Bold()
+                    End Sub)
+                End Sub)
+            End Sub).GeneratePdf(path)
         End Sub
 
         Public Sub BuatPdfLaporanApotek(data As DataTable, path As String, periode As String)

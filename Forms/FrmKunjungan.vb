@@ -121,6 +121,7 @@ Namespace Forms
                 cmbObat.ValueMember = "id_obat"
                 If _obatTable.Rows.Count > 0 Then cmbObat.SelectedIndex = 0
             Catch ex As Exception
+                AppLogger.LogError("FrmKunjungan.RefreshAvailableMedicines", ex)
                 MessageBox.Show("Daftar obat tidak dapat dimuat.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
@@ -186,6 +187,7 @@ Namespace Forms
                 UpdateSummary()
                 If _selectedId.HasValue Then LoadResepForVisit(_selectedId.Value)
             Catch ex As Exception
+                AppLogger.LogError("FrmKunjungan.RefreshData", ex)
                 MessageBox.Show("Data kunjungan tidak dapat dimuat.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
@@ -216,6 +218,7 @@ Namespace Forms
                 cmbAntrean.ValueMember = "id_antrean"
                 If queues.Rows.Count > 0 Then cmbAntrean.SelectedIndex = 0
             Catch ex As Exception
+                AppLogger.LogError("FrmKunjungan.RefreshAvailableQueues", ex)
                 MessageBox.Show("Daftar antrean selesai tidak dapat dimuat.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
@@ -230,6 +233,7 @@ Namespace Forms
                 txtPoliInfo.Text = Convert.ToString(info.Rows(0)("poli_tujuan"))
                 dtpTglKunjungan.Value = Date.ParseExact(Convert.ToString(info.Rows(0)("tgl_antrean")), "yyyy-MM-dd", CultureInfo.InvariantCulture)
             Catch ex As Exception
+                AppLogger.LogError("FrmKunjungan.cmbAntrean_SelectedIndexChanged", ex)
                 MessageBox.Show("Informasi antrean tidak dapat dibaca.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
@@ -272,16 +276,24 @@ Namespace Forms
             If Not ValidateInput() Then Return
             Try
                 Dim parameters As Dictionary(Of String, Object) = VisitParameters()
-                Dim exists As Integer = Convert.ToInt32(Db.ExecuteScalar("SELECT COUNT(*) FROM tb_kunjungan WHERE id_antrean=@antrean;", New Dictionary(Of String, Object) From {{"@antrean", parameters("@antrean")}}))
-                If exists > 0 Then
-                    MessageBox.Show("Antrean tersebut sudah memiliki data kunjungan.", "Informasi", MessageBoxButtons.OK, MessageBoxIcon.Information)
-                    Return
-                End If
-                Db.ExecuteNonQuery("INSERT INTO tb_kunjungan (id_antrean,id_pasien,tgl_kunjungan,keluhan,diagnosa,tindakan,biaya) VALUES (@antrean,@pasien,@tanggal,@keluhan,@diagnosa,@tindakan,@biaya);", parameters)
+                Using connection As SqliteConnection = Db.GetConnection(), transaction As SqliteTransaction = connection.BeginTransaction()
+                    Dim exists As Integer = Convert.ToInt32(Db.ExecuteScalar("SELECT COUNT(*) FROM tb_kunjungan WHERE id_antrean=@antrean;",
+                        New Dictionary(Of String, Object) From {{"@antrean", parameters("@antrean")}}, transaction))
+                    If exists > 0 Then
+                        transaction.Rollback()
+                        MessageBox.Show("Antrean tersebut sudah memiliki data kunjungan.", "Informasi", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                        Return
+                    End If
+                    Db.ExecuteNonQuery("INSERT INTO tb_kunjungan (id_antrean,id_pasien,tgl_kunjungan,keluhan,diagnosa,tindakan,biaya) VALUES (@antrean,@pasien,@tanggal,@keluhan,@diagnosa,@tindakan,@biaya);", parameters, transaction)
+                    Dim newKunjunganId As Integer = Convert.ToInt32(Db.ExecuteScalar("SELECT last_insert_rowid();", Nothing, transaction))
+                    SavePrescriptionInTransaction(newKunjunganId, Convert.ToString(parameters("@tanggal")), transaction)
+                    transaction.Commit()
+                End Using
                 RefreshData()
                 SetNewMode()
                 AppEvents.RaiseDataChanged()
             Catch ex As Exception
+                AppLogger.LogError("FrmKunjungan.btnSimpan_Click", ex)
                 MessageBox.Show("Data kunjungan tidak dapat disimpan.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
@@ -302,6 +314,7 @@ Namespace Forms
                 SetNewMode()
                 AppEvents.RaiseDataChanged()
             Catch ex As Exception
+                AppLogger.LogError("FrmKunjungan.btnUbah_Click", ex)
                 MessageBox.Show("Data kunjungan tidak dapat diperbarui.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
@@ -354,8 +367,7 @@ Namespace Forms
         End Sub
 
         Private Sub btnTambahResep_Click(sender As Object, e As EventArgs) Handles btnTambahResep.Click
-            If Not _selectedId.HasValue Then Return
-            If cmbObat.SelectedValue Is Nothing OrElse TypeOf cmbObat.SelectedValue Is DataRowView Then
+            If _obatTable Is Nothing OrElse cmbObat.SelectedValue Is Nothing OrElse TypeOf cmbObat.SelectedValue Is DataRowView Then
                 MessageBox.Show("Pilih obat terlebih dahulu.", "Validasi", MessageBoxButtons.OK, MessageBoxIcon.Warning)
                 Return
             End If
@@ -373,19 +385,32 @@ Namespace Forms
 
             Dim namaObat As String = Convert.ToString(selectedRows(0)("nama_obat"))
             Dim harga As Decimal = Convert.ToDecimal(selectedRows(0)("harga"), CultureInfo.InvariantCulture)
+            Dim stokTersedia As Integer = Convert.ToInt32(selectedRows(0)("stok"))
 
+            Dim existingRow As DataRow = Nothing
+            Dim existingQty As Integer = 0
             For Each row As DataRow In _resepTable.Rows
                 If Convert.ToInt32(row("id_obat")) = idObat Then
-                    Dim newQty As Integer = Convert.ToInt32(row("jumlah")) + jumlah
-                    row("jumlah") = newQty
-                    row("subtotal") = newQty * Convert.ToDecimal(row("harga_satuan"), CultureInfo.InvariantCulture)
-                    UpdateResepTotal()
-                    txtJumlahResep.Text = "1"
-                    Return
+                    existingRow = row
+                    existingQty = Convert.ToInt32(row("jumlah"))
+                    Exit For
                 End If
             Next
 
-            _resepTable.Rows.Add(idObat, namaObat, jumlah, harga, jumlah * harga)
+            Dim totalQty As Integer = existingQty + jumlah
+            If totalQty > stokTersedia Then
+                MessageBox.Show($"Jumlah obat '{namaObat}' ({totalQty}) melebihi stok tersedia ({stokTersedia}).", "Stok Tidak Cukup", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                txtJumlahResep.Focus()
+                Return
+            End If
+
+            If existingRow IsNot Nothing Then
+                existingRow("jumlah") = totalQty
+                existingRow("subtotal") = totalQty * Convert.ToDecimal(existingRow("harga_satuan"), CultureInfo.InvariantCulture)
+            Else
+                _resepTable.Rows.Add(idObat, namaObat, jumlah, harga, jumlah * harga)
+            End If
+
             UpdateResepTotal()
             txtJumlahResep.Text = "1"
         End Sub
@@ -412,6 +437,7 @@ Namespace Forms
                 SetNewMode()
                 AppEvents.RaiseDataChanged()
             Catch ex As Exception
+                AppLogger.LogError("FrmKunjungan.btnHapus_Click", ex)
                 MessageBox.Show("Data kunjungan tidak dapat dihapus.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
@@ -437,6 +463,7 @@ Namespace Forms
                 btnUbah.Enabled = True
                 btnHapus.Enabled = True
             Catch ex As Exception
+                AppLogger.LogError("FrmKunjungan.dgvKunjungan_CellClick", ex)
                 MessageBox.Show("Data kunjungan yang dipilih tidak dapat dibuka.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
@@ -464,6 +491,7 @@ Namespace Forms
                 Exporter.ExportCsv(GetExportTable(), dlgSimpanCsv.FileName)
                 MessageBox.Show("Data berhasil diekspor.", "Informasi", MessageBoxButtons.OK, MessageBoxIcon.Information)
             Catch ex As Exception
+                AppLogger.LogError("FrmKunjungan.btnEksporCsv_Click", ex)
                 MessageBox.Show("File CSV tidak dapat dibuat.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
@@ -483,6 +511,7 @@ Namespace Forms
                     Process.Start(New ProcessStartInfo(dlgSimpanPdf.FileName) With {.UseShellExecute = True})
                 End If
             Catch ex As Exception
+                AppLogger.LogError("FrmKunjungan.btnCetakPdf_Click", ex)
                 MessageBox.Show("Laporan PDF tidak dapat dibuat.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
@@ -513,7 +542,7 @@ Namespace Forms
             If _resepTable IsNot Nothing Then _resepTable.Clear()
             UpdateResepTotal()
             lblJudulResep.Text = "Resep Obat"
-            pnlResep.Enabled = False
+            pnlResep.Enabled = True
             errKunjungan.Clear()
             btnSimpan.Enabled = True
             btnUbah.Enabled = False

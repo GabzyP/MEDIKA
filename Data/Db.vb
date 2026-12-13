@@ -1,15 +1,38 @@
 Imports Microsoft.Data.Sqlite
 Imports System.Data
+Imports System.IO
 
 Namespace Data
     Public Module Db
-        Private ReadOnly _connectionString As String = $"Data Source={IO.Path.Combine(Application.StartupPath, "klinik.db")};"
+        Private ReadOnly _initLock As New Object()
+        Private _pathInitialized As Boolean = False
+
+        Private ReadOnly _dbDirectory As String = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "Medika")
+
+        Private ReadOnly _dbPath As String = Path.Combine(_dbDirectory, "klinik.db")
+        Private ReadOnly _connectionString As String = $"Data Source={_dbPath};"
+
+        Private Sub EnsureDatabaseLocation()
+            If _pathInitialized Then Return
+            SyncLock _initLock
+                If _pathInitialized Then Return
+                Directory.CreateDirectory(_dbDirectory)
+                Dim legacyPath As String = Path.Combine(Application.StartupPath, "klinik.db")
+                If File.Exists(legacyPath) AndAlso Not File.Exists(_dbPath) Then
+                    File.Copy(legacyPath, _dbPath)
+                End If
+                _pathInitialized = True
+            End SyncLock
+        End Sub
 
         Public Function GetConnection() As SqliteConnection
+            EnsureDatabaseLocation()
             Dim connection As New SqliteConnection(_connectionString)
             connection.Open()
             Using command As SqliteCommand = connection.CreateCommand()
-                command.CommandText = "PRAGMA foreign_keys = ON;"
+                command.CommandText = "PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000;"
                 command.ExecuteNonQuery()
             End Using
             Return connection

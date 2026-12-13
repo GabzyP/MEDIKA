@@ -15,7 +15,7 @@ Namespace Data
                 "CREATE TABLE IF NOT EXISTS tb_dokter (id_dokter INTEGER PRIMARY KEY AUTOINCREMENT, nama_dokter TEXT NOT NULL, poli TEXT NOT NULL, jadwal_hari TEXT, jam_mulai TEXT, jam_selesai TEXT, aktif INTEGER NOT NULL DEFAULT 1);" &
                 "CREATE TABLE IF NOT EXISTS tb_obat (id_obat INTEGER PRIMARY KEY AUTOINCREMENT, kode_obat TEXT NOT NULL UNIQUE, nama_obat TEXT NOT NULL, satuan TEXT NOT NULL, stok INTEGER NOT NULL DEFAULT 0 CHECK (stok >= 0), harga REAL NOT NULL DEFAULT 0 CHECK (harga >= 0), stok_minimum INTEGER NOT NULL DEFAULT 0, tgl_kedaluwarsa TEXT);" &
                 "CREATE TABLE IF NOT EXISTS tb_resep (id_resep INTEGER PRIMARY KEY AUTOINCREMENT, id_kunjungan INTEGER NOT NULL UNIQUE REFERENCES tb_kunjungan(id_kunjungan) ON DELETE RESTRICT, tgl_resep TEXT NOT NULL, status_resep TEXT NOT NULL DEFAULT 'Menunggu' CHECK (status_resep IN ('Menunggu','Disiapkan','Selesai','Batal')), total_harga REAL NOT NULL DEFAULT 0 CHECK (total_harga >= 0));" &
-                "CREATE TABLE IF NOT EXISTS tb_resep_detail (id_detail INTEGER PRIMARY KEY AUTOINCREMENT, id_resep INTEGER NOT NULL REFERENCES tb_resep(id_resep) ON DELETE CASCADE, id_obat INTEGER NOT NULL REFERENCES tb_obat(id_obat) ON DELETE RESTRICT, jumlah INTEGER NOT NULL CHECK (jumlah > 0), harga_satuan REAL NOT NULL CHECK (harga_satuan >= 0), subtotal REAL NOT NULL CHECK (subtotal >= 0));" &
+                "CREATE TABLE IF NOT EXISTS tb_resep_detail (id_detail INTEGER PRIMARY KEY AUTOINCREMENT, id_resep INTEGER NOT NULL REFERENCES tb_resep(id_resep) ON DELETE CASCADE, id_obat INTEGER NOT NULL REFERENCES tb_obat(id_obat) ON DELETE RESTRICT, jumlah INTEGER NOT NULL CHECK (jumlah > 0), harga_satuan REAL NOT NULL CHECK (harga_satuan >= 0), subtotal REAL NOT NULL CHECK (subtotal >= 0), UNIQUE (id_resep, id_obat));" &
                 "CREATE TABLE IF NOT EXISTS tb_stok_log (id_log INTEGER PRIMARY KEY AUTOINCREMENT, id_obat INTEGER NOT NULL REFERENCES tb_obat(id_obat) ON DELETE RESTRICT, perubahan INTEGER NOT NULL, stok_akhir INTEGER NOT NULL, keterangan TEXT, tanggal TEXT NOT NULL);" &
                 "CREATE INDEX IF NOT EXISTS idx_resep_status ON tb_resep(status_resep, tgl_resep);" &
                 "CREATE INDEX IF NOT EXISTS idx_detail_resep ON tb_resep_detail(id_resep);"
@@ -24,12 +24,17 @@ Namespace Data
                 command.CommandText = schema
                 command.ExecuteNonQuery()
                 EnsureAntreanDokterColumn(connection)
+                EnsureUniqueIndexSafe(connection, "CREATE UNIQUE INDEX IF NOT EXISTS ux_resep_detail_resep_obat ON tb_resep_detail(id_resep, id_obat);", "DbInit.ux_resep_detail_resep_obat")
+                EnsureUniqueIndexSafe(connection, "CREATE UNIQUE INDEX IF NOT EXISTS ux_pasien_nik ON tb_pasien(nik);", "DbInit.ux_pasien_nik")
             End Using
 
+            ' TODO: Tambahkan modul ubah password / manajemen petugas untuk mengganti akun bawaan admin/admin123.
             SeedPetugas()
+#If DEBUG Then
             SeedPasien()
             SeedDokter()
             SeedObat()
+#End If
         End Sub
 
         Private Sub EnsureAntreanDokterColumn(connection As SqliteConnection)
@@ -55,6 +60,17 @@ Namespace Data
             End If
         End Sub
 
+        Private Sub EnsureUniqueIndexSafe(connection As SqliteConnection, sql As String, logContext As String)
+            Try
+                Using indexCommand As SqliteCommand = connection.CreateCommand()
+                    indexCommand.CommandText = sql
+                    indexCommand.ExecuteNonQuery()
+                End Using
+            Catch ex As SqliteException
+                Helpers.AppLogger.LogError(logContext, ex)
+            End Try
+        End Sub
+
         Private Sub SeedPetugas()
             Dim staffCount As Integer = Convert.ToInt32(Db.ExecuteScalar("SELECT COUNT(*) FROM tb_petugas;"))
             If staffCount > 0 Then Return
@@ -67,6 +83,7 @@ Namespace Data
                 })
         End Sub
 
+#If DEBUG Then
         Private Sub SeedPasien()
             Dim patientCount As Integer = Convert.ToInt32(Db.ExecuteScalar("SELECT COUNT(*) FROM tb_pasien;"))
             If patientCount > 0 Then Return
@@ -95,7 +112,7 @@ Namespace Data
                 {"dr. Sarah Wijaya", Helpers.PoliHelper.Umum, "Senin-Jumat", "08:00", "14:00", 1},
                 {"drg. Kevin Hartono", Helpers.PoliHelper.Gigi, "Senin-Kamis", "09:00", "15:00", 1},
                 {"dr. Maya Putri, Sp.A", Helpers.PoliHelper.Anak, "Senin-Jumat", "08:00", "12:00", 1},
-                {"dr. Rina Anggraini, Sp.OG", Helpers.PoliHelper.KIA, "Selasa-Sabtu", "09:00", "14:00", 1},
+                {"dr. Rina Anggraini, Sp.OG", Helpers.PoliHelper.Kia, "Selasa-Sabtu", "09:00", "14:00", 1},
                 {"dr. Budi Prasetyo, Sp.PD", Helpers.PoliHelper.PenyakitDalam, "Senin-Jumat", "13:00", "17:00", 1},
                 {"dr. Dewi Sartika, Sp.M", Helpers.PoliHelper.Mata, "Rabu-Jumat", "10:00", "15:00", 1}
             }
@@ -135,5 +152,6 @@ Namespace Data
                     })
             Next
         End Sub
+#End If
     End Module
 End Namespace

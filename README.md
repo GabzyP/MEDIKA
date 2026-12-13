@@ -43,7 +43,7 @@ Aplikasi desktop **VB.NET WinForms (.NET 10)** dengan penyimpanan **SQLite** lok
 - **.NET 10** (`net10.0-windows`, `OptionStrict On`)
 - **UI:** `Guna.UI2.WinForms` `2.0.5.1`, `FontAwesome.Sharp` `6.6.0`
 - **Database:** `Microsoft.Data.Sqlite` `11.0.0`
-- **Ekspor & PDF:** `CsvHelper` `34.1.0`, `QuestPDF` `2026.9.2`, `itext7` `9.8.0`
+- **Ekspor & PDF:** `CsvHelper` `34.1.0`, `QuestPDF` `2026.9.2`
 
 ## Cara Menjalankan
 

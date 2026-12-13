@@ -156,6 +156,7 @@ Namespace Forms
                     dgvResep.DataSource = New DataTable()
                 End If
             Catch ex As Exception
+                AppLogger.LogError("FrmApotek.RefreshData", ex)
                 MessageBox.Show("Data resep apotek tidak dapat dimuat.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
@@ -163,10 +164,9 @@ Namespace Forms
         Private Sub RenderActiveCards(table As DataTable)
             flpAntreanResep.SuspendLayout()
             Try
-                For Each ctrl As Control In flpAntreanResep.Controls
-                    ctrl.Dispose()
-                Next
-                flpAntreanResep.Controls.Clear()
+                While flpAntreanResep.Controls.Count > 0
+                    flpAntreanResep.Controls(0).Dispose()
+                End While
 
                 For Each row As DataRow In table.Rows
                     Dim id As Integer = Convert.ToInt32(row("id_resep"))
@@ -223,6 +223,7 @@ Namespace Forms
                 btnCetakStrukObat.Enabled = True
                 UpdateSelectedCardVisual()
             Catch ex As Exception
+                AppLogger.LogError("FrmApotek.SelectRecipe", ex)
                 MessageBox.Show("Detail resep tidak dapat dibuka.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
@@ -269,6 +270,7 @@ Namespace Forms
                 RefreshData()
                 AppEvents.RaiseDataChanged()
             Catch ex As Exception
+                AppLogger.LogError("FrmApotek.btnSiapkan_Click", ex)
                 MessageBox.Show("Status resep tidak dapat diperbarui.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
@@ -290,30 +292,31 @@ Namespace Forms
                         Return
                     End If
 
-                    Dim items As New List(Of (IdObat As Integer, NamaObat As String, Jumlah As Integer, StokSekarang As Integer))()
+                    Dim items As New List(Of (IdObat As Integer, NamaObat As String, Jumlah As Integer))()
                     Using cmd As SqliteCommand = connection.CreateCommand()
                         cmd.Transaction = transaction
-                        cmd.CommandText = "SELECT d.id_obat, o.nama_obat, d.jumlah, o.stok FROM tb_resep_detail d INNER JOIN tb_obat o ON o.id_obat = d.id_obat WHERE d.id_resep = @id;"
+                        cmd.CommandText = "SELECT d.id_obat, o.nama_obat, d.jumlah FROM tb_resep_detail d INNER JOIN tb_obat o ON o.id_obat = d.id_obat WHERE d.id_resep = @id;"
                         cmd.Parameters.AddWithValue("@id", idResep)
                         Using reader As SqliteDataReader = cmd.ExecuteReader()
                             While reader.Read()
-                                items.Add((reader.GetInt32(0), reader.GetString(1), reader.GetInt32(2), reader.GetInt32(3)))
+                                items.Add((reader.GetInt32(0), reader.GetString(1), reader.GetInt32(2)))
                             End While
                         End Using
                     End Using
 
                     For Each item In items
-                        If item.StokSekarang < item.Jumlah Then
+                        Dim rowsAffected As Integer = Db.ExecuteNonQuery("UPDATE tb_obat SET stok = stok - @jumlah WHERE id_obat = @id AND stok >= @jumlah;",
+                            New Dictionary(Of String, Object) From {{"@jumlah", item.Jumlah}, {"@id", item.IdObat}}, transaction)
+                        If rowsAffected = 0 Then
+                            Dim stokTersedia As Integer = Convert.ToInt32(Db.ExecuteScalar("SELECT stok FROM tb_obat WHERE id_obat = @id;",
+                                New Dictionary(Of String, Object) From {{"@id", item.IdObat}}, transaction))
                             transaction.Rollback()
-                            MessageBox.Show($"Stok obat '{item.NamaObat}' tidak mencukupi. Tersedia: {item.StokSekarang}, diminta: {item.Jumlah}.", "Stok Tidak Cukup", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                            MessageBox.Show($"Stok obat '{item.NamaObat}' tidak mencukupi. Tersedia: {stokTersedia}, diminta: {item.Jumlah}.", "Stok Tidak Cukup", MessageBoxButtons.OK, MessageBoxIcon.Warning)
                             Return
                         End If
-                    Next
 
-                    For Each item In items
-                        Dim stokAkhir As Integer = item.StokSekarang - item.Jumlah
-                        Db.ExecuteNonQuery("UPDATE tb_obat SET stok = @stok WHERE id_obat = @id;",
-                            New Dictionary(Of String, Object) From {{"@stok", stokAkhir}, {"@id", item.IdObat}}, transaction)
+                        Dim stokAkhir As Integer = Convert.ToInt32(Db.ExecuteScalar("SELECT stok FROM tb_obat WHERE id_obat = @id;",
+                            New Dictionary(Of String, Object) From {{"@id", item.IdObat}}, transaction))
                         Db.ExecuteNonQuery("INSERT INTO tb_stok_log (id_obat, perubahan, stok_akhir, keterangan, tanggal) VALUES (@id, @perubahan, @akhir, @ket, @tgl);",
                             New Dictionary(Of String, Object) From {
                                 {"@id", item.IdObat},
@@ -335,6 +338,7 @@ Namespace Forms
                 AppEvents.RaiseDataChanged()
                 MessageBox.Show("Resep selesai diproses dan stok obat telah diperbarui.", "Informasi", MessageBoxButtons.OK, MessageBoxIcon.Information)
             Catch ex As Exception
+                AppLogger.LogError("FrmApotek.CompletePrescription", ex)
                 MessageBox.Show("Resep tidak dapat diselesaikan.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
@@ -354,6 +358,7 @@ Namespace Forms
                 RefreshData()
                 AppEvents.RaiseDataChanged()
             Catch ex As Exception
+                AppLogger.LogError("FrmApotek.btnBatalResep_Click", ex)
                 MessageBox.Show("Resep tidak dapat dibatalkan.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
@@ -371,6 +376,7 @@ Namespace Forms
                     Process.Start(New ProcessStartInfo(dlgSimpanStrukObat.FileName) With {.UseShellExecute = True})
                 End If
             Catch ex As Exception
+                AppLogger.LogError("FrmApotek.btnCetakStrukObat_Click", ex)
                 MessageBox.Show("Struk obat tidak dapat dibuat.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
@@ -415,6 +421,7 @@ Namespace Forms
                 Exporter.ExportCsv(reportData, dlgSimpanCsv.FileName)
                 MessageBox.Show("Laporan Apotek CSV berhasil diekspor.", "Informasi", MessageBoxButtons.OK, MessageBoxIcon.Information)
             Catch ex As Exception
+                AppLogger.LogError("FrmApotek.btnEksporApotekCsv_Click", ex)
                 MessageBox.Show("File CSV tidak dapat dibuat.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
@@ -434,6 +441,7 @@ Namespace Forms
                     Process.Start(New ProcessStartInfo(dlgSimpanPdf.FileName) With {.UseShellExecute = True})
                 End If
             Catch ex As Exception
+                AppLogger.LogError("FrmApotek.btnCetakApotekPdf_Click", ex)
                 MessageBox.Show("Laporan PDF Apotek tidak dapat dibuat.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub

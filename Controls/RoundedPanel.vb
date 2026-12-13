@@ -107,12 +107,12 @@ Namespace Controls
                 End Using
 
                 If _accentWidth > 0 AndAlso _accentColor <> Color.Empty Then
-                    Dim prevClip = e.Graphics.Clip
+                    Dim state As GraphicsState = e.Graphics.Save()
                     e.Graphics.SetClip(path)
                     Using accentBrush As New SolidBrush(_accentColor)
                         e.Graphics.FillRectangle(accentBrush, 0, 0, _accentWidth, Height)
                     End Using
-                    e.Graphics.Clip = prevClip
+                    e.Graphics.Restore(state)
                 End If
 
                 If _borderThickness > 0 Then

@@ -82,6 +82,7 @@ Namespace Forms
                 sql &= " ORDER BY nama_pasien;"
                 dgvPasien.DataSource = Db.GetTable(sql, parameters)
             Catch ex As Exception
+                AppLogger.LogError("FrmPasien.RefreshData", ex)
                 MessageBox.Show("Data pasien tidak dapat dimuat.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
@@ -125,6 +126,7 @@ Namespace Forms
             If txtNoHp.Text.Trim() <> String.Empty AndAlso Not Validator.IsValidNoHp(txtNoHp.Text.Trim()) Then Return ShowValidationError(txtNoHp, "Nomor HP harus 8-15 digit dan dapat diawali tanda +.")
             If dtpTglLahir.Value.Date > Date.Today Then Return ShowValidationError(dtpTglLahir, "Tanggal lahir tidak boleh di masa depan.")
             If Validator.IsDuplicateNoRm(txtNoRm.Text.Trim(), _selectedId) Then Return ShowValidationError(txtNoRm, "Nomor rekam medis sudah digunakan.")
+            If Validator.IsDuplicateNik(txtNik.Text.Trim(), _selectedId) Then Return ShowValidationError(txtNik, "NIK sudah terdaftar.")
             Return True
         End Function
 
@@ -146,10 +148,12 @@ Namespace Forms
         Private Sub btnGenerateRm_Click(sender As Object, e As EventArgs) Handles btnGenerateRm.Click
             Try
                 Dim year As String = Date.Today.Year.ToString(CultureInfo.InvariantCulture)
-                Dim count As Integer = Convert.ToInt32(Db.ExecuteScalar("SELECT COUNT(*) FROM tb_pasien WHERE no_rm LIKE @prefix;",
-                    New Dictionary(Of String, Object) From {{"@prefix", "RM-" & year & "-%"}}))
-                txtNoRm.Text = $"RM-{year}-{count + 1:0000}"
+                Dim maxVal As Object = Db.ExecuteScalar("SELECT MAX(CAST(substr(no_rm, 9) AS INTEGER)) FROM tb_pasien WHERE no_rm LIKE @prefix;",
+                    New Dictionary(Of String, Object) From {{"@prefix", "RM-" & year & "-%"}})
+                Dim nextNumber As Integer = If(maxVal Is Nothing OrElse Convert.IsDBNull(maxVal), 1, Convert.ToInt32(maxVal) + 1)
+                txtNoRm.Text = $"RM-{year}-{nextNumber:0000}"
             Catch ex As Exception
+                AppLogger.LogError("FrmPasien.btnGenerateRm_Click", ex)
                 MessageBox.Show("Nomor rekam medis tidak dapat dibuat.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
@@ -162,6 +166,7 @@ Namespace Forms
                 SetNewMode()
                 AppEvents.RaiseDataChanged()
             Catch ex As Exception
+                AppLogger.LogError("FrmPasien.btnSimpan_Click", ex)
                 MessageBox.Show("Data pasien tidak dapat disimpan.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
@@ -176,6 +181,7 @@ Namespace Forms
                 SetNewMode()
                 AppEvents.RaiseDataChanged()
             Catch ex As Exception
+                AppLogger.LogError("FrmPasien.btnUbah_Click", ex)
                 MessageBox.Show("Data pasien tidak dapat diperbarui.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
@@ -193,6 +199,7 @@ Namespace Forms
                 SetNewMode()
                 AppEvents.RaiseDataChanged()
             Catch ex As Exception
+                AppLogger.LogError("FrmPasien.btnHapus_Click", ex)
                 MessageBox.Show("Data pasien tidak dapat dihapus.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
@@ -223,6 +230,7 @@ Namespace Forms
                 btnHapus.Enabled = True
                 UpdatePatientSummary(id, nama, noRm, tglLahir, jk)
             Catch ex As Exception
+                AppLogger.LogError("FrmPasien.dgvPasien_CellClick", ex)
                 MessageBox.Show("Data pasien yang dipilih tidak dapat dibuka.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub

@@ -19,7 +19,7 @@ Namespace Forms
             pnlBrand.BackColor = Theme.WarnaUtama
             Dim loginImg As Image = IconHelper.LoadAssetImage("login_illustration.png")
             picBrandIcon.Image = If(loginImg, IconHelper.GetIconBitmap(IconHelper.AppIcon.Hospital, Theme.WarnaAksenHijau, 64))
-            lblBrandName.Font = New Font(Theme.FontJudul.FontFamily, 22.0F, FontStyle.Bold)
+            lblBrandName.Font = Theme.FontBrand
             lblBrandName.ForeColor = Color.White
             lblBrandTagline.Font = Theme.FontBiasa
             lblBrandTagline.ForeColor = Theme.WarnaAksenHijau
@@ -84,6 +84,7 @@ Namespace Forms
                     Close()
                 End If
             Catch ex As Exception
+                AppLogger.LogError("FrmLogin.btnLogin_Click", ex)
                 MessageBox.Show("Tidak dapat memproses login. Silakan coba kembali.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub

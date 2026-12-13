@@ -1,10 +1,12 @@
 .vs/
 bin/
 obj/
+*.user
 
 Docs/
 
 PRD.md
 SKILL.md
-SOLUSI-UI-DAN-FITUR-MEDIKA.md
-PROMPT-REVISI-VISUAL.md
+SOLUSI.md
+PROMPT.md
+PERBAIKAN.md

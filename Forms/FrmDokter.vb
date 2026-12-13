@@ -75,6 +75,7 @@ Namespace Forms
                 Dim table As DataTable = Db.GetTable(sql, parameters)
                 RenderDoctorCards(table)
             Catch ex As Exception
+                AppLogger.LogError("FrmDokter.RefreshData", ex)
                 MessageBox.Show("Data dokter tidak dapat dimuat.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
@@ -82,10 +83,9 @@ Namespace Forms
         Private Sub RenderDoctorCards(table As DataTable)
             flpDokter.SuspendLayout()
             Try
-                For Each ctrl As Control In flpDokter.Controls
-                    ctrl.Dispose()
-                Next
-                flpDokter.Controls.Clear()
+                While flpDokter.Controls.Count > 0
+                    flpDokter.Controls(0).Dispose()
+                End While
 
                 For Each row As DataRow In table.Rows
                     Dim id As Integer = Convert.ToInt32(row("id_dokter"))
@@ -132,6 +132,7 @@ Namespace Forms
                 btnHapus.Enabled = True
                 UpdateSelectedCardVisual()
             Catch ex As Exception
+                AppLogger.LogError("FrmDokter.LoadDoctorIntoEditor", ex)
                 MessageBox.Show("Data dokter yang dipilih tidak dapat dibuka.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
@@ -177,6 +178,7 @@ Namespace Forms
                 RefreshData()
                 AppEvents.RaiseDataChanged()
             Catch ex As Exception
+                AppLogger.LogError("FrmDokter.btnSimpan_Click", ex)
                 MessageBox.Show("Data dokter tidak dapat disimpan.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
@@ -191,6 +193,7 @@ Namespace Forms
                 RefreshData()
                 AppEvents.RaiseDataChanged()
             Catch ex As Exception
+                AppLogger.LogError("FrmDokter.btnUbah_Click", ex)
                 MessageBox.Show("Data dokter tidak dapat diperbarui.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
@@ -208,6 +211,7 @@ Namespace Forms
                 RefreshData()
                 AppEvents.RaiseDataChanged()
             Catch ex As Exception
+                AppLogger.LogError("FrmDokter.btnHapus_Click", ex)
                 MessageBox.Show("Data dokter tidak dapat dihapus.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub

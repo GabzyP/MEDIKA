@@ -118,6 +118,7 @@ Namespace Forms
                 Dim table As DataTable = Db.GetTable(sql, parameters)
                 RenderObatCards(table)
             Catch ex As Exception
+                AppLogger.LogError("FrmObat.RefreshData", ex)
                 MessageBox.Show("Data obat tidak dapat dimuat.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
@@ -125,10 +126,9 @@ Namespace Forms
         Private Sub RenderObatCards(table As DataTable)
             flpObat.SuspendLayout()
             Try
-                For Each ctrl As Control In flpObat.Controls
-                    ctrl.Dispose()
-                Next
-                flpObat.Controls.Clear()
+                While flpObat.Controls.Count > 0
+                    flpObat.Controls(0).Dispose()
+                End While
 
                 For Each row As DataRow In table.Rows
                     Dim id As Integer = Convert.ToInt32(row("id_obat"))
@@ -183,6 +183,7 @@ Namespace Forms
                 btnObatMasuk.Enabled = True
                 UpdateSelectedCardVisual()
             Catch ex As Exception
+                AppLogger.LogError("FrmObat.LoadObatIntoEditor", ex)
                 MessageBox.Show("Data obat yang dipilih tidak dapat dibuka.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
@@ -256,6 +257,7 @@ Namespace Forms
                 RefreshData()
                 AppEvents.RaiseDataChanged()
             Catch ex As Exception
+                AppLogger.LogError("FrmObat.btnSimpan_Click", ex)
                 MessageBox.Show("Data obat tidak dapat disimpan.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
@@ -270,6 +272,7 @@ Namespace Forms
                 RefreshData()
                 AppEvents.RaiseDataChanged()
             Catch ex As Exception
+                AppLogger.LogError("FrmObat.btnUbah_Click", ex)
                 MessageBox.Show("Data obat tidak dapat diperbarui.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
@@ -289,6 +292,7 @@ Namespace Forms
                 RefreshData()
                 AppEvents.RaiseDataChanged()
             Catch ex As Exception
+                AppLogger.LogError("FrmObat.btnHapus_Click", ex)
                 MessageBox.Show("Data obat tidak dapat dihapus.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
