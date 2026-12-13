@@ -132,8 +132,15 @@ Namespace Helpers
             End If
         End Sub
 
+        Public Sub EnableDoubleBuffering(ctrl As Control)
+            If ctrl Is Nothing Then Return
+            Dim prop As System.Reflection.PropertyInfo = GetType(Control).GetProperty("DoubleBuffered", System.Reflection.BindingFlags.Instance Or System.Reflection.BindingFlags.NonPublic)
+            prop?.SetValue(ctrl, True, Nothing)
+        End Sub
+
         Public Sub StyleGrid(grid As DataGridView)
             If grid Is Nothing Then Return
+            EnableDoubleBuffering(grid)
             grid.BackgroundColor = WarnaPermukaan
             grid.BorderStyle = BorderStyle.None
             grid.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal

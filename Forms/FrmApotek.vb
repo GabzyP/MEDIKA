@@ -29,6 +29,7 @@ Namespace Forms
             pnlAntreanBody.BackColor = Theme.WarnaPermukaan
             pnlAntreanKosong.BackColor = Theme.WarnaPermukaan
             flpAntreanResep.BackColor = Theme.WarnaPermukaan
+            Theme.EnableDoubleBuffering(flpAntreanResep)
             Dim emptyImg As Image = IconHelper.LoadAssetImage("empty_state.png")
             picEmptyApotek.Image = If(emptyImg, IconHelper.GetIconBitmap(IconHelper.AppIcon.Apotek, Theme.WarnaAksenHijau, 48))
             tlpRiwayat.BackColor = Theme.WarnaPermukaan

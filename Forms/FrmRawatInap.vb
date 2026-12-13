@@ -27,6 +27,7 @@ Namespace Forms
             tlpKamar.BackColor = Theme.WarnaPermukaan
             tlpKamarHeader.BackColor = Theme.WarnaPermukaan
             flpKamar.BackColor = Theme.WarnaPermukaan
+            Theme.EnableDoubleBuffering(flpKamar)
             tlpFilter.BackColor = Theme.WarnaPermukaan
 
             Theme.StyleCard(pnlKamar)
@@ -144,7 +145,7 @@ Namespace Forms
         End Sub
 
         Private Sub flpKamar_SizeChanged(sender As Object, e As EventArgs) Handles flpKamar.SizeChanged
-            If flpKamar.Controls.Count = 0 Then Return
+            If Not IsHandleCreated OrElse flpKamar.Controls.Count = 0 Then Return
             Dim cardWidth As Integer = ComputeKamarCardWidth()
             Dim cardHeight As Integer = ComputeKamarCardHeight()
             flpKamar.SuspendLayout()

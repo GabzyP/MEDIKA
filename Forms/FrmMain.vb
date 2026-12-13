@@ -22,11 +22,21 @@ Namespace Forms
             ApplyTheme()
         End Sub
 
+        Protected Overrides ReadOnly Property CreateParams As CreateParams
+            Get
+                Dim cp As CreateParams = MyBase.CreateParams
+                cp.ExStyle = cp.ExStyle Or &H2000000 ' WS_EX_COMPOSITED
+                Return cp
+            End Get
+        End Property
+
         Private Sub ApplyTheme()
             Dim appIcon As Icon = IconHelper.GetAppIcon()
             If appIcon IsNot Nothing Then Icon = appIcon
             BackColor = Theme.WarnaLatar
             pnlContent.BackColor = Theme.WarnaLatar
+            Theme.EnableDoubleBuffering(pnlContent)
+            Theme.EnableDoubleBuffering(flpBedList)
             pnlDashboard.BackColor = Theme.WarnaLatar
             tlpDashboard.BackColor = Theme.WarnaLatar
             tlpKpi.BackColor = Theme.WarnaLatar
@@ -245,82 +255,92 @@ Namespace Forms
 
         Private Sub btnPasien_Click(sender As Object, e As EventArgs) Handles btnPasien.Click
             If Not SessionInfo.BolehAkses("Pasien") Then Return
-            If _frmPasien Is Nothing OrElse _frmPasien.IsDisposed Then _frmPasien = New FrmPasien()
+            Dim isNew As Boolean = (_frmPasien Is Nothing OrElse _frmPasien.IsDisposed)
+            If isNew Then _frmPasien = New FrmPasien()
             SetActiveMenu(btnPasien)
             OpenChild(_frmPasien, "Data Pasien")
-            _frmPasien.RefreshData()
+            If Not isNew Then _frmPasien.RefreshData()
         End Sub
 
         Private Sub btnAntrean_Click(sender As Object, e As EventArgs) Handles btnAntrean.Click
             If Not SessionInfo.BolehAkses("Antrean") Then Return
-            If _frmAntrean Is Nothing OrElse _frmAntrean.IsDisposed Then _frmAntrean = New FrmAntrean()
+            Dim isNew As Boolean = (_frmAntrean Is Nothing OrElse _frmAntrean.IsDisposed)
+            If isNew Then _frmAntrean = New FrmAntrean()
             SetActiveMenu(btnAntrean)
             OpenChild(_frmAntrean, "Antrean Pasien")
-            _frmAntrean.RefreshData()
+            If Not isNew Then _frmAntrean.RefreshData()
         End Sub
 
         Private Sub btnKunjungan_Click(sender As Object, e As EventArgs) Handles btnKunjungan.Click
             If Not SessionInfo.BolehAkses("Kunjungan") Then Return
-            If _frmKunjungan Is Nothing OrElse _frmKunjungan.IsDisposed Then _frmKunjungan = New FrmKunjungan()
+            Dim isNew As Boolean = (_frmKunjungan Is Nothing OrElse _frmKunjungan.IsDisposed)
+            If isNew Then _frmKunjungan = New FrmKunjungan()
             SetActiveMenu(btnKunjungan)
             OpenChild(_frmKunjungan, "Data Kunjungan")
-            _frmKunjungan.RefreshData()
+            If Not isNew Then _frmKunjungan.RefreshData()
         End Sub
 
         Private Sub btnDokter_Click(sender As Object, e As EventArgs) Handles btnDokter.Click
             If Not SessionInfo.BolehAkses("Dokter") Then Return
-            If _frmDokter Is Nothing OrElse _frmDokter.IsDisposed Then _frmDokter = New FrmDokter()
+            Dim isNew As Boolean = (_frmDokter Is Nothing OrElse _frmDokter.IsDisposed)
+            If isNew Then _frmDokter = New FrmDokter()
             SetActiveMenu(btnDokter)
             OpenChild(_frmDokter, "Data Dokter")
-            _frmDokter.RefreshData()
+            If Not isNew Then _frmDokter.RefreshData()
         End Sub
 
         Private Sub btnLab_Click(sender As Object, e As EventArgs) Handles btnLab.Click
             If Not SessionInfo.BolehAkses("Laboratorium") Then Return
-            If _frmLab Is Nothing OrElse _frmLab.IsDisposed Then _frmLab = New FrmLab()
+            Dim isNew As Boolean = (_frmLab Is Nothing OrElse _frmLab.IsDisposed)
+            If isNew Then _frmLab = New FrmLab()
             SetActiveMenu(btnLab)
             OpenChild(_frmLab, "Laboratorium")
-            _frmLab.RefreshData()
+            If Not isNew Then _frmLab.RefreshData()
         End Sub
 
         Private Sub btnRawatInap_Click(sender As Object, e As EventArgs) Handles btnRawatInap.Click
             If Not SessionInfo.BolehAkses("RawatInap") Then Return
-            If _frmRawatInap Is Nothing OrElse _frmRawatInap.IsDisposed Then _frmRawatInap = New FrmRawatInap()
+            Dim isNew As Boolean = (_frmRawatInap Is Nothing OrElse _frmRawatInap.IsDisposed)
+            If isNew Then _frmRawatInap = New FrmRawatInap()
             SetActiveMenu(btnRawatInap)
             OpenChild(_frmRawatInap, "Rawat Inap")
-            _frmRawatInap.RefreshData()
+            If Not isNew Then _frmRawatInap.RefreshData()
         End Sub
 
         Private Sub btnObat_Click(sender As Object, e As EventArgs) Handles btnObat.Click
             If Not SessionInfo.BolehAkses("Obat") Then Return
-            If _frmObat Is Nothing OrElse _frmObat.IsDisposed Then _frmObat = New FrmObat()
+            Dim isNew As Boolean = (_frmObat Is Nothing OrElse _frmObat.IsDisposed)
+            If isNew Then _frmObat = New FrmObat()
             SetActiveMenu(btnObat)
             OpenChild(_frmObat, "Data Obat")
-            _frmObat.RefreshData()
+            If Not isNew Then _frmObat.RefreshData()
         End Sub
 
         Private Sub btnApotek_Click(sender As Object, e As EventArgs) Handles btnApotek.Click
             If Not SessionInfo.BolehAkses("Apotek") Then Return
-            If _frmApotek Is Nothing OrElse _frmApotek.IsDisposed Then _frmApotek = New FrmApotek()
+            Dim isNew As Boolean = (_frmApotek Is Nothing OrElse _frmApotek.IsDisposed)
+            If isNew Then _frmApotek = New FrmApotek()
             SetActiveMenu(btnApotek)
             OpenChild(_frmApotek, "Apotek")
-            _frmApotek.RefreshData()
+            If Not isNew Then _frmApotek.RefreshData()
         End Sub
 
         Private Sub btnKasir_Click(sender As Object, e As EventArgs) Handles btnKasir.Click
             If Not SessionInfo.BolehAkses("Kasir") Then Return
-            If _frmKasir Is Nothing OrElse _frmKasir.IsDisposed Then _frmKasir = New FrmKasir()
+            Dim isNew As Boolean = (_frmKasir Is Nothing OrElse _frmKasir.IsDisposed)
+            If isNew Then _frmKasir = New FrmKasir()
             SetActiveMenu(btnKasir)
             OpenChild(_frmKasir, "Kasir")
-            _frmKasir.RefreshData()
+            If Not isNew Then _frmKasir.RefreshData()
         End Sub
 
         Private Sub btnPetugas_Click(sender As Object, e As EventArgs) Handles btnPetugas.Click
             If Not SessionInfo.BolehAkses("Petugas") Then Return
-            If _frmPetugas Is Nothing OrElse _frmPetugas.IsDisposed Then _frmPetugas = New FrmPetugas()
+            Dim isNew As Boolean = (_frmPetugas Is Nothing OrElse _frmPetugas.IsDisposed)
+            If isNew Then _frmPetugas = New FrmPetugas()
             SetActiveMenu(btnPetugas)
             OpenChild(_frmPetugas, "Manajemen Petugas")
-            _frmPetugas.RefreshData()
+            If Not isNew Then _frmPetugas.RefreshData()
         End Sub
 
         Private Sub btnGantiPassword_Click(sender As Object, e As EventArgs) Handles btnGantiPassword.Click
@@ -366,28 +386,38 @@ Namespace Forms
         End Sub
 
         Private Sub OpenChild(child As Form, title As String)
-            pnlDashboard.Visible = False
-            For Each control As Control In pnlContent.Controls
-                If TypeOf control Is Form Then control.Visible = False
-            Next
-            If Not pnlContent.Controls.Contains(child) Then
-                child.TopLevel = False
-                child.FormBorderStyle = FormBorderStyle.None
-                child.Dock = DockStyle.Fill
-                pnlContent.Controls.Add(child)
-            End If
-            child.Visible = True
-            child.BringToFront()
+            pnlContent.SuspendLayout()
+            Try
+                pnlDashboard.Visible = False
+                For Each control As Control In pnlContent.Controls
+                    If TypeOf control Is Form Then control.Visible = False
+                Next
+                If Not pnlContent.Controls.Contains(child) Then
+                    child.TopLevel = False
+                    child.FormBorderStyle = FormBorderStyle.None
+                    child.Dock = DockStyle.Fill
+                    pnlContent.Controls.Add(child)
+                End If
+                child.Visible = True
+                child.BringToFront()
+            Finally
+                pnlContent.ResumeLayout(True)
+            End Try
             lblJudulHalaman.Text = title
             Text = $"Medika — {title}"
         End Sub
 
         Private Sub ShowDashboard()
-            For Each control As Control In pnlContent.Controls
-                If TypeOf control Is Form Then control.Visible = False
-            Next
-            pnlDashboard.Visible = True
-            pnlDashboard.BringToFront()
+            pnlContent.SuspendLayout()
+            Try
+                For Each control As Control In pnlContent.Controls
+                    If TypeOf control Is Form Then control.Visible = False
+                Next
+                pnlDashboard.Visible = True
+                pnlDashboard.BringToFront()
+            Finally
+                pnlContent.ResumeLayout(True)
+            End Try
             SetActiveMenu(btnDashboard)
             lblJudulHalaman.Text = "Dashboard"
             Text = "Medika — Dashboard"
@@ -465,12 +495,12 @@ Namespace Forms
         End Sub
 
         Private Sub flpBedList_SizeChanged(sender As Object, e As EventArgs) Handles flpBedList.SizeChanged
-            If flpBedList.Controls.Count = 0 Then Return
+            If Not IsHandleCreated OrElse flpBedList.Controls.Count = 0 Then Return
             Dim rowWidth As Integer = Math.Max(220, flpBedList.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 6)
             flpBedList.SuspendLayout()
             Try
                 For Each ctrl As Control In flpBedList.Controls
-                    ctrl.Width = rowWidth
+                    If ctrl.Width <> rowWidth Then ctrl.Width = rowWidth
                 Next
             Finally
                 flpBedList.ResumeLayout()

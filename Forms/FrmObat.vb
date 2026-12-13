@@ -25,6 +25,7 @@ Namespace Forms
             tlpRingkasan.BackColor = Theme.WarnaLatar
             tlpFilter.BackColor = Theme.WarnaPermukaan
             flpObat.BackColor = Theme.WarnaPermukaan
+            Theme.EnableDoubleBuffering(flpObat)
 
             Theme.StyleCard(pnlEditor)
             Theme.StyleCard(pnlGridAtas)
@@ -212,7 +213,7 @@ Namespace Forms
         End Sub
 
         Private Sub flpObat_SizeChanged(sender As Object, e As EventArgs) Handles flpObat.SizeChanged
-            If flpObat.Controls.Count = 0 Then Return
+            If Not IsHandleCreated OrElse flpObat.Controls.Count = 0 Then Return
             Dim cardWidth As Integer = ComputeObatCardWidth()
             Dim cardHeight As Integer = ComputeObatCardHeight()
             flpObat.SuspendLayout()

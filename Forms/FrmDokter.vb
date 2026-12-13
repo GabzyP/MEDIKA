@@ -22,6 +22,7 @@ Namespace Forms
             tlpKiri.BackColor = Theme.WarnaLatar
             tlpFilter.BackColor = Theme.WarnaPermukaan
             flpDokter.BackColor = Theme.WarnaPermukaan
+            Theme.EnableDoubleBuffering(flpDokter)
 
             Theme.StyleCard(pnlEditor)
             Theme.StyleCard(pnlGridAtas)
@@ -174,7 +175,7 @@ Namespace Forms
         End Sub
 
         Private Sub flpDokter_SizeChanged(sender As Object, e As EventArgs) Handles flpDokter.SizeChanged
-            If flpDokter.Controls.Count = 0 Then Return
+            If Not IsHandleCreated OrElse flpDokter.Controls.Count = 0 Then Return
             Dim cardWidth As Integer = ComputeDokterCardWidth()
             Dim cardHeight As Integer = ComputeDokterCardHeight()
             flpDokter.SuspendLayout()

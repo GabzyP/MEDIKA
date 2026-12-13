@@ -23,6 +23,7 @@ Namespace Forms
             tlpMain.BackColor = Theme.WarnaLatar
             tlpKanan.BackColor = Theme.WarnaLatar
             tlpSedangDilayani.BackColor = Theme.WarnaPermukaan
+            Theme.EnableDoubleBuffering(tlpSedangDilayani)
 
             Theme.StyleCard(pnlEditor)
             Theme.StyleCard(pnlSedangDilayani)
