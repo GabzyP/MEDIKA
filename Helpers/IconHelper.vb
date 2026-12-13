@@ -34,6 +34,8 @@ Namespace Helpers
             Restore
             Laboratorium
             RawatInap
+            Eye
+            EyeSlash
         End Enum
 
         Public Function GetIconChar(icon As AppIcon) As IconChar
@@ -94,6 +96,10 @@ Namespace Helpers
                     Return IconChar.Flask
                 Case AppIcon.RawatInap
                     Return IconChar.Bed
+                Case AppIcon.Eye
+                    Return IconChar.Eye
+                Case AppIcon.EyeSlash
+                    Return IconChar.EyeSlash
                 Case Else
                     Return IconChar.CircleInfo
             End Select

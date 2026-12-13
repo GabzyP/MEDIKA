@@ -6,6 +6,7 @@ Imports System.Data
 Namespace Forms
     Partial Public Class FrmLogin
         Private _failedAttempts As Integer
+        Private _passwordVisible As Boolean
 
         Public Sub New()
             InitializeComponent()
@@ -41,16 +42,21 @@ Namespace Forms
             txtUsername.IconLeft = IconHelper.GetIconBitmap(IconHelper.AppIcon.User, Theme.WarnaTeksRedup, 16)
             Theme.StyleTextBox(txtPassword)
             txtPassword.IconLeft = IconHelper.GetIconBitmap(IconHelper.AppIcon.Lock, Theme.WarnaTeksRedup, 16)
-
-            chkTampilkanPassword.Font = Theme.FontKecil
-            chkTampilkanPassword.ForeColor = Theme.WarnaTeksRedup
+            txtPassword.IconRight = IconHelper.GetIconBitmap(IconHelper.AppIcon.Eye, Theme.WarnaTeksRedup, 16)
+            txtPassword.IconRightCursor = Cursors.Hand
 
             Theme.StylePrimaryButton(btnLogin)
-            Theme.StyleSecondaryButton(btnKeluar)
+            btnLogin.Height = 42
         End Sub
 
-        Private Sub chkTampilkanPassword_CheckedChanged(sender As Object, e As EventArgs) Handles chkTampilkanPassword.CheckedChanged
-            txtPassword.UseSystemPasswordChar = Not chkTampilkanPassword.Checked
+        Private Sub txtPassword_IconRightClick(sender As Object, e As EventArgs) Handles txtPassword.IconRightClick
+            _passwordVisible = Not _passwordVisible
+            txtPassword.UseSystemPasswordChar = Not _passwordVisible
+            Dim oldIcon As Image = txtPassword.IconRight
+            txtPassword.IconRight = IconHelper.GetIconBitmap(
+                If(_passwordVisible, IconHelper.AppIcon.EyeSlash, IconHelper.AppIcon.Eye),
+                Theme.WarnaTeksRedup, 16)
+            If oldIcon IsNot Nothing Then oldIcon.Dispose()
         End Sub
 
         Private Sub btnLogin_Click(sender As Object, e As EventArgs) Handles btnLogin.Click
@@ -97,11 +103,6 @@ Namespace Forms
                 AppLogger.LogError("FrmLogin.btnLogin_Click", ex)
                 MessageBox.Show("Tidak dapat memproses login. Silakan coba kembali.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
-        End Sub
-
-        Private Sub btnKeluar_Click(sender As Object, e As EventArgs) Handles btnKeluar.Click
-            DialogResult = DialogResult.Cancel
-            Close()
         End Sub
     End Class
 End Namespace

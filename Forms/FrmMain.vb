@@ -1,4 +1,5 @@
 Imports Guna.UI2.WinForms
+Imports KlinikRawatJalan.Controls
 Imports KlinikRawatJalan.Data
 Imports KlinikRawatJalan.Helpers
 Imports KlinikRawatJalan.Models
@@ -59,15 +60,13 @@ Namespace Forms
             btnKasir.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Kasir, Color.White, 18)
             btnPetugas.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Petugas, Color.White, 18)
 
-            Theme.StyleSidebarButton(btnBackupDb, False)
-            btnBackupDb.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Backup, Color.White, 17)
-            Theme.StyleSidebarButton(btnRestoreDb, False)
-            btnRestoreDb.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Restore, Color.White, 17)
+            StyleSidebarIconButton(btnBackupDb, IconHelper.AppIcon.Backup)
+            StyleSidebarIconButton(btnRestoreDb, IconHelper.AppIcon.Restore)
+            StyleSidebarIconButton(btnGantiPassword, IconHelper.AppIcon.GantiPassword)
 
-            Theme.StyleSidebarButton(btnGantiPassword, False)
-            btnGantiPassword.FillColor = Theme.WarnaUtamaHover
-            btnGantiPassword.HoverState.FillColor = Theme.WarnaAksenBiru
-            btnGantiPassword.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.GantiPassword, Color.White, 16)
+            ttSidebar.SetToolTip(btnBackupDb, "Backup Database")
+            ttSidebar.SetToolTip(btnRestoreDb, "Restore Database")
+            ttSidebar.SetToolTip(btnGantiPassword, "Ganti Password")
 
             Theme.StyleDangerButton(btnLogout)
             btnLogout.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Logout, Color.White, 18)
@@ -137,6 +136,32 @@ Namespace Forms
             lblPendapatanHariIni.ForeColor = Theme.WarnaTeks
 
             Theme.StyleCard(pnlGrafik)
+            flpBedList.BackColor = Theme.WarnaPermukaan
+            lblJudulBed.Font = Theme.FontSubJudul
+            lblJudulBed.ForeColor = Theme.WarnaUtama
+            lblRingkasanBed.Font = Theme.FontBiasaBold
+            lblRingkasanBed.ForeColor = Theme.WarnaAksenBiru
+            lblJudulLayanan.Font = Theme.FontBiasaBold
+            lblJudulLayanan.ForeColor = Theme.WarnaUtama
+
+            For Each miniCard As RoundedPanel In New RoundedPanel() {pnlLayananLab, pnlLayananInap, pnlLayananTagihan}
+                miniCard.FillColor = Theme.WarnaPanelLembut
+                miniCard.BorderColor = Theme.WarnaGaris
+                miniCard.BorderThickness = 1
+                miniCard.CornerRadius = Theme.RadiusSedang
+            Next
+
+            lblValLabAktif.Font = Theme.FontAngkaKpiSedang
+            lblValLabAktif.ForeColor = Theme.WarnaAksenBiru
+            lblValPasienDirawat.Font = Theme.FontAngkaKpiSedang
+            lblValPasienDirawat.ForeColor = Theme.WarnaUtama
+            lblValTagihanBelum.Font = Theme.FontAngkaKpiSedang
+            lblValTagihanBelum.ForeColor = Theme.WarnaPeringatan
+
+            For Each caption As Label In New Label() {lblCaptionLabAktif, lblCaptionPasienDirawat, lblCaptionTagihanBelum}
+                caption.Font = Theme.FontKecil
+                caption.ForeColor = Theme.WarnaTeksRedup
+            Next
 
             lblJudulAntrean.Font = Theme.FontSubJudul
             lblJudulAntrean.ForeColor = Theme.WarnaUtama
@@ -149,6 +174,19 @@ Namespace Forms
             picEmptyAntrean.Image = If(emptyImg, IconHelper.GetIconBitmap(IconHelper.AppIcon.Antrean, Theme.WarnaAksenHijau, 48))
 
             SetActiveMenu(btnDashboard)
+        End Sub
+
+        Private Sub StyleSidebarIconButton(btn As Guna2Button, icon As IconHelper.AppIcon)
+            btn.Text = String.Empty
+            btn.BorderRadius = Theme.RadiusSedang
+            btn.BorderThickness = 0
+            btn.FillColor = Theme.WarnaUtamaHover
+            btn.HoverState.FillColor = Theme.WarnaAksenBiru
+            btn.Image = IconHelper.GetIconBitmap(icon, Color.White, 17)
+            btn.ImageSize = New Size(17, 17)
+            btn.ImageAlign = HorizontalAlignment.Center
+            btn.ImageOffset = New Point(0, 0)
+            btn.Cursor = Cursors.Hand
         End Sub
 
         Private Sub SetActiveMenu(activeBtn As Guna2Button)
@@ -169,8 +207,9 @@ Namespace Forms
             btnObat.Visible = SessionInfo.BolehAkses("Obat")
             btnApotek.Visible = SessionInfo.BolehAkses("Apotek")
             btnKasir.Visible = SessionInfo.BolehAkses("Kasir")
-            btnPetugas.Visible = SessionInfo.BolehAkses("Petugas")
-            btnPetugas.Enabled = btnPetugas.Visible
+            Dim bolehPetugas As Boolean = SessionInfo.BolehAkses("Petugas")
+            btnPetugas.Visible = bolehPetugas
+            btnPetugas.Enabled = bolehPetugas
             btnBackupDb.Visible = SessionInfo.BolehAkses("BackupDb")
             btnRestoreDb.Visible = SessionInfo.BolehAkses("RestoreDb")
             btnGantiPassword.Visible = SessionInfo.BolehAkses("GantiPassword")
@@ -373,24 +412,7 @@ Namespace Forms
                     New Dictionary(Of String, Object) From {{"@tanggal", today}}), Globalization.CultureInfo.InvariantCulture)
                 lblPendapatanHariIni.Text = pendapatanLunas.ToString("C0", idCulture)
 
-                Dim startDate As Date = Date.Today.AddDays(-6)
-                Dim chartRows As DataTable = Db.GetTable("SELECT tgl_kunjungan, COUNT(*) AS jumlah FROM tb_kunjungan WHERE tgl_kunjungan BETWEEN @dari AND @sampai GROUP BY tgl_kunjungan;",
-                    New Dictionary(Of String, Object) From {
-                        {"@dari", startDate.ToString("yyyy-MM-dd", Globalization.CultureInfo.InvariantCulture)},
-                        {"@sampai", today}
-                    })
-                Dim countsByDate As New Dictionary(Of String, Integer)()
-                For Each r As DataRow In chartRows.Rows
-                    countsByDate(Convert.ToString(r("tgl_kunjungan"))) = Convert.ToInt32(r("jumlah"))
-                Next
-                Dim series As New List(Of KeyValuePair(Of String, Integer))()
-                For offset As Integer = 0 To 6
-                    Dim d As Date = startDate.AddDays(offset)
-                    Dim iso As String = d.ToString("yyyy-MM-dd", Globalization.CultureInfo.InvariantCulture)
-                    Dim count As Integer = If(countsByDate.ContainsKey(iso), countsByDate(iso), 0)
-                    series.Add(New KeyValuePair(Of String, Integer)(d.ToString("dd/MM", idCulture), count))
-                Next
-                grafikKunjungan.SetData(series)
+                RefreshOperationalSummary()
                 lblSapaan.Text = $"Selamat bertugas, {SessionInfo.NamaPetugas}"
                 Dim antreanAktifTable As DataTable = Db.GetTable("SELECT a.no_antrean, p.nama_pasien, a.poli_tujuan, a.status_antrean FROM tb_antrean a INNER JOIN tb_pasien p ON p.id_pasien = a.id_pasien WHERE a.tgl_antrean = @tanggal AND a.status_antrean IN ('Menunggu','Diperiksa') ORDER BY a.poli_tujuan, a.no_antrean;",
                     New Dictionary(Of String, Object) From {{"@tanggal", today}})
@@ -400,6 +422,58 @@ Namespace Forms
             Catch ex As Exception
                 AppLogger.LogError("FrmMain.RefreshDashboard", ex)
                 MessageBox.Show("Data dashboard tidak dapat dimuat.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            End Try
+        End Sub
+
+        Private Sub RefreshOperationalSummary()
+            Dim rooms As DataTable = Db.GetTable(
+                "SELECT k.kode_kamar, k.nama_kamar, k.kapasitas_bed, " &
+                "(SELECT COUNT(*) FROM tb_rawat_inap ri WHERE ri.id_kamar = k.id_kamar AND ri.status_inap = 'Dirawat') AS terisi " &
+                "FROM tb_kamar k WHERE k.aktif = 1 ORDER BY k.kode_kamar;")
+
+            Dim totalTerisi As Integer = 0
+            Dim totalKapasitas As Integer = 0
+            Dim rowWidth As Integer = Math.Max(220, flpBedList.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 6)
+
+            flpBedList.SuspendLayout()
+            Try
+                While flpBedList.Controls.Count > 0
+                    flpBedList.Controls(0).Dispose()
+                End While
+
+                For Each row As DataRow In rooms.Rows
+                    Dim terisi As Integer = Convert.ToInt32(row("terisi"))
+                    Dim kapasitas As Integer = Convert.ToInt32(row("kapasitas_bed"))
+                    totalTerisi += terisi
+                    totalKapasitas += kapasitas
+                    flpBedList.Controls.Add(New BedOccupancyRow(
+                        Convert.ToString(row("kode_kamar")),
+                        Convert.ToString(row("nama_kamar")),
+                        terisi,
+                        kapasitas,
+                        rowWidth))
+                Next
+            Finally
+                flpBedList.ResumeLayout()
+            End Try
+
+            lblRingkasanBed.Text = $"{totalTerisi} / {totalKapasitas} Bed Terisi"
+            lblValLabAktif.Text = Convert.ToString(Db.ExecuteScalar("SELECT COUNT(*) FROM tb_order_lab WHERE status_lab IN ('Menunggu','Diproses');"))
+            lblValPasienDirawat.Text = Convert.ToString(Db.ExecuteScalar("SELECT COUNT(*) FROM tb_rawat_inap WHERE status_inap = 'Dirawat';"))
+            lblValTagihanBelum.Text = Convert.ToString(Db.ExecuteScalar(
+                "SELECT COUNT(*) FROM tb_kunjungan k WHERE NOT EXISTS (SELECT 1 FROM tb_pembayaran b WHERE b.id_kunjungan = k.id_kunjungan AND b.status_bayar = 'Lunas');"))
+        End Sub
+
+        Private Sub flpBedList_SizeChanged(sender As Object, e As EventArgs) Handles flpBedList.SizeChanged
+            If flpBedList.Controls.Count = 0 Then Return
+            Dim rowWidth As Integer = Math.Max(220, flpBedList.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 6)
+            flpBedList.SuspendLayout()
+            Try
+                For Each ctrl As Control In flpBedList.Controls
+                    ctrl.Width = rowWidth
+                Next
+            Finally
+                flpBedList.ResumeLayout()
             End Try
         End Sub
 

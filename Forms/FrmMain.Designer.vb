@@ -34,6 +34,7 @@ Partial Class FrmMain
         btnApotek = New Guna2Button()
         btnKasir = New Guna2Button()
         btnPetugas = New Guna2Button()
+        tlpSidebarActions = New TableLayoutPanel()
         btnBackupDb = New Guna2Button()
         btnRestoreDb = New Guna2Button()
         btnGantiPassword = New Guna2Button()
@@ -83,12 +84,31 @@ Partial Class FrmMain
         lblEmptyAntrean = New Label()
         dgvAntreanAktif = New DataGridView()
         pnlGrafik = New RoundedPanel()
-        grafikKunjungan = New GrafikBatang()
+        tlpOperasional = New TableLayoutPanel()
+        tlpBedHeader = New TableLayoutPanel()
+        lblJudulBed = New Label()
+        lblRingkasanBed = New Label()
+        flpBedList = New FlowLayoutPanel()
+        lblJudulLayanan = New Label()
+        tlpLayanan = New TableLayoutPanel()
+        pnlLayananLab = New RoundedPanel()
+        tlpLayananLab = New TableLayoutPanel()
+        lblValLabAktif = New Label()
+        lblCaptionLabAktif = New Label()
+        pnlLayananInap = New RoundedPanel()
+        tlpLayananInap = New TableLayoutPanel()
+        lblValPasienDirawat = New Label()
+        lblCaptionPasienDirawat = New Label()
+        pnlLayananTagihan = New RoundedPanel()
+        tlpLayananTagihan = New TableLayoutPanel()
+        lblValTagihanBelum = New Label()
+        lblCaptionTagihanBelum = New Label()
         colNoAntrean = New DataGridViewTextBoxColumn()
         colNama = New DataGridViewTextBoxColumn()
         colPoli = New DataGridViewTextBoxColumn()
         colStatus = New DataGridViewTextBoxColumn()
         tmrJam = New Timer(components)
+        ttSidebar = New ToolTip(components)
         dlgBackupDb = New SaveFileDialog()
         dlgRestoreDb = New OpenFileDialog()
         CType(picLogo, ComponentModel.ISupportInitialize).BeginInit()
@@ -103,6 +123,7 @@ Partial Class FrmMain
         CType(dgvAntreanAktif, ComponentModel.ISupportInitialize).BeginInit()
         pnlSidebar.SuspendLayout()
         flpMenu.SuspendLayout()
+        tlpSidebarActions.SuspendLayout()
         pnlHeader.SuspendLayout()
         pnlContent.SuspendLayout()
         pnlDashboard.SuspendLayout()
@@ -119,11 +140,20 @@ Partial Class FrmMain
         pnlGridAntrean.SuspendLayout()
         pnlEmptyAntrean.SuspendLayout()
         pnlGrafik.SuspendLayout()
+        tlpOperasional.SuspendLayout()
+        tlpBedHeader.SuspendLayout()
+        tlpLayanan.SuspendLayout()
+        pnlLayananLab.SuspendLayout()
+        tlpLayananLab.SuspendLayout()
+        pnlLayananInap.SuspendLayout()
+        tlpLayananInap.SuspendLayout()
+        pnlLayananTagihan.SuspendLayout()
+        tlpLayananTagihan.SuspendLayout()
         SuspendLayout()
 
         ' pnlSidebar
         pnlSidebar.Controls.Add(btnLogout)
-        pnlSidebar.Controls.Add(btnGantiPassword)
+        pnlSidebar.Controls.Add(tlpSidebarActions)
         pnlSidebar.Controls.Add(flpMenu)
         pnlSidebar.Controls.Add(lblAppName)
         pnlSidebar.Controls.Add(picLogo)
@@ -161,8 +191,6 @@ Partial Class FrmMain
         flpMenu.Controls.Add(btnApotek)
         flpMenu.Controls.Add(btnKasir)
         flpMenu.Controls.Add(btnPetugas)
-        flpMenu.Controls.Add(btnBackupDb)
-        flpMenu.Controls.Add(btnRestoreDb)
         flpMenu.FlowDirection = FlowDirection.TopDown
         flpMenu.Location = New Point(12, 82)
         flpMenu.Margin = New Padding(0)
@@ -238,24 +266,41 @@ Partial Class FrmMain
         btnPetugas.TabIndex = 8
         btnPetugas.Text = "Petugas"
 
-        btnBackupDb.Margin = New Padding(0, 0, 0, 6)
+        ' tlpSidebarActions
+        tlpSidebarActions.Anchor = AnchorStyles.Left Or AnchorStyles.Bottom
+        tlpSidebarActions.BackColor = Color.Transparent
+        tlpSidebarActions.ColumnCount = 3
+        tlpSidebarActions.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 33.33333F))
+        tlpSidebarActions.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 33.33333F))
+        tlpSidebarActions.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 33.33334F))
+        tlpSidebarActions.Controls.Add(btnBackupDb, 0, 0)
+        tlpSidebarActions.Controls.Add(btnRestoreDb, 1, 0)
+        tlpSidebarActions.Controls.Add(btnGantiPassword, 2, 0)
+        tlpSidebarActions.Location = New Point(12, 610)
+        tlpSidebarActions.Margin = New Padding(0)
+        tlpSidebarActions.Name = "tlpSidebarActions"
+        tlpSidebarActions.RowCount = 1
+        tlpSidebarActions.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F))
+        tlpSidebarActions.Size = New Size(204, 38)
+        tlpSidebarActions.TabIndex = 11
+
+        btnBackupDb.Dock = DockStyle.Fill
+        btnBackupDb.Margin = New Padding(0, 0, 4, 0)
         btnBackupDb.Name = "btnBackupDb"
-        btnBackupDb.Size = New Size(204, 38)
-        btnBackupDb.TabIndex = 9
-        btnBackupDb.Text = "Backup DB"
+        btnBackupDb.TabIndex = 0
+        btnBackupDb.Text = ""
 
-        btnRestoreDb.Margin = New Padding(0, 0, 0, 6)
+        btnRestoreDb.Dock = DockStyle.Fill
+        btnRestoreDb.Margin = New Padding(2, 0, 2, 0)
         btnRestoreDb.Name = "btnRestoreDb"
-        btnRestoreDb.Size = New Size(204, 38)
-        btnRestoreDb.TabIndex = 10
-        btnRestoreDb.Text = "Restore DB"
+        btnRestoreDb.TabIndex = 1
+        btnRestoreDb.Text = ""
 
-        btnGantiPassword.Anchor = AnchorStyles.Left Or AnchorStyles.Bottom
-        btnGantiPassword.Location = New Point(12, 610)
+        btnGantiPassword.Dock = DockStyle.Fill
+        btnGantiPassword.Margin = New Padding(4, 0, 0, 0)
         btnGantiPassword.Name = "btnGantiPassword"
-        btnGantiPassword.Size = New Size(204, 38)
-        btnGantiPassword.TabIndex = 11
-        btnGantiPassword.Text = "Ganti Password"
+        btnGantiPassword.TabIndex = 2
+        btnGantiPassword.Text = ""
 
         btnLogout.Anchor = AnchorStyles.Left Or AnchorStyles.Bottom
         btnLogout.Location = New Point(12, 656)
@@ -692,20 +737,179 @@ Partial Class FrmMain
         colStatus.HeaderText = "Status"
         colStatus.Name = "colStatus"
 
-        ' pnlGrafik
-        pnlGrafik.Controls.Add(grafikKunjungan)
+        ' pnlGrafik (Ringkasan Operasional Hari Ini)
+        pnlGrafik.Controls.Add(tlpOperasional)
         pnlGrafik.Dock = DockStyle.Fill
         pnlGrafik.Margin = New Padding(8, 0, 0, 0)
         pnlGrafik.Name = "pnlGrafik"
-        pnlGrafik.Padding = New Padding(8)
+        pnlGrafik.Padding = New Padding(14)
         pnlGrafik.Size = New Size(380, 284)
         pnlGrafik.TabIndex = 1
 
-        grafikKunjungan.Dock = DockStyle.Fill
-        grafikKunjungan.Judul = "Kunjungan 7 Hari Terakhir"
-        grafikKunjungan.Name = "grafikKunjungan"
-        grafikKunjungan.Size = New Size(364, 268)
-        grafikKunjungan.TabIndex = 0
+        tlpOperasional.BackColor = Color.Transparent
+        tlpOperasional.ColumnCount = 1
+        tlpOperasional.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100.0F))
+        tlpOperasional.Controls.Add(tlpBedHeader, 0, 0)
+        tlpOperasional.Controls.Add(flpBedList, 0, 1)
+        tlpOperasional.Controls.Add(lblJudulLayanan, 0, 2)
+        tlpOperasional.Controls.Add(tlpLayanan, 0, 3)
+        tlpOperasional.Dock = DockStyle.Fill
+        tlpOperasional.Margin = New Padding(0)
+        tlpOperasional.Name = "tlpOperasional"
+        tlpOperasional.RowCount = 4
+        tlpOperasional.RowStyles.Add(New RowStyle(SizeType.Absolute, 26.0F))
+        tlpOperasional.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F))
+        tlpOperasional.RowStyles.Add(New RowStyle(SizeType.Absolute, 26.0F))
+        tlpOperasional.RowStyles.Add(New RowStyle(SizeType.Absolute, 78.0F))
+
+        tlpBedHeader.BackColor = Color.Transparent
+        tlpBedHeader.ColumnCount = 2
+        tlpBedHeader.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 60.0F))
+        tlpBedHeader.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 40.0F))
+        tlpBedHeader.Controls.Add(lblJudulBed, 0, 0)
+        tlpBedHeader.Controls.Add(lblRingkasanBed, 1, 0)
+        tlpBedHeader.Dock = DockStyle.Fill
+        tlpBedHeader.Margin = New Padding(0)
+        tlpBedHeader.Name = "tlpBedHeader"
+        tlpBedHeader.RowCount = 1
+        tlpBedHeader.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F))
+
+        lblJudulBed.AutoEllipsis = True
+        lblJudulBed.BackColor = Color.Transparent
+        lblJudulBed.Dock = DockStyle.Fill
+        lblJudulBed.Name = "lblJudulBed"
+        lblJudulBed.Text = "Keterisian Bed Rawat Inap"
+        lblJudulBed.TextAlign = ContentAlignment.MiddleLeft
+
+        lblRingkasanBed.AutoEllipsis = True
+        lblRingkasanBed.BackColor = Color.Transparent
+        lblRingkasanBed.Dock = DockStyle.Fill
+        lblRingkasanBed.Name = "lblRingkasanBed"
+        lblRingkasanBed.Text = "0 / 0 Bed Terisi"
+        lblRingkasanBed.TextAlign = ContentAlignment.MiddleRight
+
+        flpBedList.AutoScroll = True
+        flpBedList.Dock = DockStyle.Fill
+        flpBedList.FlowDirection = FlowDirection.TopDown
+        flpBedList.Margin = New Padding(0, 6, 0, 4)
+        flpBedList.Name = "flpBedList"
+        flpBedList.Padding = New Padding(0)
+        flpBedList.WrapContents = False
+
+        lblJudulLayanan.AutoEllipsis = True
+        lblJudulLayanan.BackColor = Color.Transparent
+        lblJudulLayanan.Dock = DockStyle.Fill
+        lblJudulLayanan.Margin = New Padding(0, 2, 0, 0)
+        lblJudulLayanan.Name = "lblJudulLayanan"
+        lblJudulLayanan.Text = "Status Layanan Aktif"
+        lblJudulLayanan.TextAlign = ContentAlignment.BottomLeft
+
+        tlpLayanan.BackColor = Color.Transparent
+        tlpLayanan.ColumnCount = 3
+        tlpLayanan.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 33.33333F))
+        tlpLayanan.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 33.33333F))
+        tlpLayanan.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 33.33334F))
+        tlpLayanan.Controls.Add(pnlLayananLab, 0, 0)
+        tlpLayanan.Controls.Add(pnlLayananInap, 1, 0)
+        tlpLayanan.Controls.Add(pnlLayananTagihan, 2, 0)
+        tlpLayanan.Dock = DockStyle.Fill
+        tlpLayanan.Margin = New Padding(0, 6, 0, 0)
+        tlpLayanan.Name = "tlpLayanan"
+        tlpLayanan.RowCount = 1
+        tlpLayanan.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F))
+
+        pnlLayananLab.Controls.Add(tlpLayananLab)
+        pnlLayananLab.Dock = DockStyle.Fill
+        pnlLayananLab.Margin = New Padding(0, 0, 4, 0)
+        pnlLayananLab.Name = "pnlLayananLab"
+        pnlLayananLab.Padding = New Padding(6)
+
+        tlpLayananLab.BackColor = Color.Transparent
+        tlpLayananLab.ColumnCount = 1
+        tlpLayananLab.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100.0F))
+        tlpLayananLab.Controls.Add(lblValLabAktif, 0, 0)
+        tlpLayananLab.Controls.Add(lblCaptionLabAktif, 0, 1)
+        tlpLayananLab.Dock = DockStyle.Fill
+        tlpLayananLab.Margin = New Padding(0)
+        tlpLayananLab.Name = "tlpLayananLab"
+        tlpLayananLab.RowCount = 2
+        tlpLayananLab.RowStyles.Add(New RowStyle(SizeType.Percent, 55.0F))
+        tlpLayananLab.RowStyles.Add(New RowStyle(SizeType.Percent, 45.0F))
+
+        lblValLabAktif.BackColor = Color.Transparent
+        lblValLabAktif.Dock = DockStyle.Fill
+        lblValLabAktif.Name = "lblValLabAktif"
+        lblValLabAktif.Text = "0"
+        lblValLabAktif.TextAlign = ContentAlignment.BottomCenter
+
+        lblCaptionLabAktif.AutoEllipsis = True
+        lblCaptionLabAktif.BackColor = Color.Transparent
+        lblCaptionLabAktif.Dock = DockStyle.Fill
+        lblCaptionLabAktif.Name = "lblCaptionLabAktif"
+        lblCaptionLabAktif.Text = "Order Lab Aktif"
+        lblCaptionLabAktif.TextAlign = ContentAlignment.TopCenter
+
+        pnlLayananInap.Controls.Add(tlpLayananInap)
+        pnlLayananInap.Dock = DockStyle.Fill
+        pnlLayananInap.Margin = New Padding(2, 0, 2, 0)
+        pnlLayananInap.Name = "pnlLayananInap"
+        pnlLayananInap.Padding = New Padding(6)
+
+        tlpLayananInap.BackColor = Color.Transparent
+        tlpLayananInap.ColumnCount = 1
+        tlpLayananInap.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100.0F))
+        tlpLayananInap.Controls.Add(lblValPasienDirawat, 0, 0)
+        tlpLayananInap.Controls.Add(lblCaptionPasienDirawat, 0, 1)
+        tlpLayananInap.Dock = DockStyle.Fill
+        tlpLayananInap.Margin = New Padding(0)
+        tlpLayananInap.Name = "tlpLayananInap"
+        tlpLayananInap.RowCount = 2
+        tlpLayananInap.RowStyles.Add(New RowStyle(SizeType.Percent, 55.0F))
+        tlpLayananInap.RowStyles.Add(New RowStyle(SizeType.Percent, 45.0F))
+
+        lblValPasienDirawat.BackColor = Color.Transparent
+        lblValPasienDirawat.Dock = DockStyle.Fill
+        lblValPasienDirawat.Name = "lblValPasienDirawat"
+        lblValPasienDirawat.Text = "0"
+        lblValPasienDirawat.TextAlign = ContentAlignment.BottomCenter
+
+        lblCaptionPasienDirawat.AutoEllipsis = True
+        lblCaptionPasienDirawat.BackColor = Color.Transparent
+        lblCaptionPasienDirawat.Dock = DockStyle.Fill
+        lblCaptionPasienDirawat.Name = "lblCaptionPasienDirawat"
+        lblCaptionPasienDirawat.Text = "Pasien Dirawat"
+        lblCaptionPasienDirawat.TextAlign = ContentAlignment.TopCenter
+
+        pnlLayananTagihan.Controls.Add(tlpLayananTagihan)
+        pnlLayananTagihan.Dock = DockStyle.Fill
+        pnlLayananTagihan.Margin = New Padding(4, 0, 0, 0)
+        pnlLayananTagihan.Name = "pnlLayananTagihan"
+        pnlLayananTagihan.Padding = New Padding(6)
+
+        tlpLayananTagihan.BackColor = Color.Transparent
+        tlpLayananTagihan.ColumnCount = 1
+        tlpLayananTagihan.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100.0F))
+        tlpLayananTagihan.Controls.Add(lblValTagihanBelum, 0, 0)
+        tlpLayananTagihan.Controls.Add(lblCaptionTagihanBelum, 0, 1)
+        tlpLayananTagihan.Dock = DockStyle.Fill
+        tlpLayananTagihan.Margin = New Padding(0)
+        tlpLayananTagihan.Name = "tlpLayananTagihan"
+        tlpLayananTagihan.RowCount = 2
+        tlpLayananTagihan.RowStyles.Add(New RowStyle(SizeType.Percent, 55.0F))
+        tlpLayananTagihan.RowStyles.Add(New RowStyle(SizeType.Percent, 45.0F))
+
+        lblValTagihanBelum.BackColor = Color.Transparent
+        lblValTagihanBelum.Dock = DockStyle.Fill
+        lblValTagihanBelum.Name = "lblValTagihanBelum"
+        lblValTagihanBelum.Text = "0"
+        lblValTagihanBelum.TextAlign = ContentAlignment.BottomCenter
+
+        lblCaptionTagihanBelum.AutoEllipsis = True
+        lblCaptionTagihanBelum.BackColor = Color.Transparent
+        lblCaptionTagihanBelum.Dock = DockStyle.Fill
+        lblCaptionTagihanBelum.Name = "lblCaptionTagihanBelum"
+        lblCaptionTagihanBelum.Text = "Tagihan Belum Lunas"
+        lblCaptionTagihanBelum.TextAlign = ContentAlignment.TopCenter
 
         ' tmrJam
         tmrJam.Interval = 1000
@@ -740,6 +944,15 @@ Partial Class FrmMain
         CType(picKartuPendapatan, ComponentModel.ISupportInitialize).EndInit()
         CType(picEmptyAntrean, ComponentModel.ISupportInitialize).EndInit()
         CType(dgvAntreanAktif, ComponentModel.ISupportInitialize).EndInit()
+        tlpLayananTagihan.ResumeLayout(False)
+        pnlLayananTagihan.ResumeLayout(False)
+        tlpLayananInap.ResumeLayout(False)
+        pnlLayananInap.ResumeLayout(False)
+        tlpLayananLab.ResumeLayout(False)
+        pnlLayananLab.ResumeLayout(False)
+        tlpLayanan.ResumeLayout(False)
+        tlpBedHeader.ResumeLayout(False)
+        tlpOperasional.ResumeLayout(False)
         pnlGrafik.ResumeLayout(False)
         pnlEmptyAntrean.ResumeLayout(False)
         pnlGridAntrean.ResumeLayout(False)
@@ -765,6 +978,7 @@ Partial Class FrmMain
         pnlContent.ResumeLayout(False)
         pnlHeader.ResumeLayout(False)
         pnlHeader.PerformLayout()
+        tlpSidebarActions.ResumeLayout(False)
         flpMenu.ResumeLayout(False)
         pnlSidebar.ResumeLayout(False)
         pnlSidebar.PerformLayout()
@@ -786,6 +1000,7 @@ Partial Class FrmMain
     Friend WithEvents btnApotek As Guna2Button
     Friend WithEvents btnKasir As Guna2Button
     Friend WithEvents btnPetugas As Guna2Button
+    Friend WithEvents tlpSidebarActions As TableLayoutPanel
     Friend WithEvents btnBackupDb As Guna2Button
     Friend WithEvents btnRestoreDb As Guna2Button
     Friend WithEvents btnGantiPassword As Guna2Button
@@ -835,12 +1050,31 @@ Partial Class FrmMain
     Friend WithEvents lblEmptyAntrean As Label
     Friend WithEvents dgvAntreanAktif As DataGridView
     Friend WithEvents pnlGrafik As RoundedPanel
-    Friend WithEvents grafikKunjungan As GrafikBatang
+    Friend WithEvents tlpOperasional As TableLayoutPanel
+    Friend WithEvents tlpBedHeader As TableLayoutPanel
+    Friend WithEvents lblJudulBed As Label
+    Friend WithEvents lblRingkasanBed As Label
+    Friend WithEvents flpBedList As FlowLayoutPanel
+    Friend WithEvents lblJudulLayanan As Label
+    Friend WithEvents tlpLayanan As TableLayoutPanel
+    Friend WithEvents pnlLayananLab As RoundedPanel
+    Friend WithEvents tlpLayananLab As TableLayoutPanel
+    Friend WithEvents lblValLabAktif As Label
+    Friend WithEvents lblCaptionLabAktif As Label
+    Friend WithEvents pnlLayananInap As RoundedPanel
+    Friend WithEvents tlpLayananInap As TableLayoutPanel
+    Friend WithEvents lblValPasienDirawat As Label
+    Friend WithEvents lblCaptionPasienDirawat As Label
+    Friend WithEvents pnlLayananTagihan As RoundedPanel
+    Friend WithEvents tlpLayananTagihan As TableLayoutPanel
+    Friend WithEvents lblValTagihanBelum As Label
+    Friend WithEvents lblCaptionTagihanBelum As Label
     Friend WithEvents colNoAntrean As DataGridViewTextBoxColumn
     Friend WithEvents colNama As DataGridViewTextBoxColumn
     Friend WithEvents colPoli As DataGridViewTextBoxColumn
     Friend WithEvents colStatus As DataGridViewTextBoxColumn
     Friend WithEvents tmrJam As Timer
+    Friend WithEvents ttSidebar As ToolTip
     Friend WithEvents dlgBackupDb As SaveFileDialog
     Friend WithEvents dlgRestoreDb As OpenFileDialog
 End Class
