@@ -44,6 +44,7 @@ Namespace Helpers
         Public ReadOnly FontBiasa As New Font("Segoe UI", 10.0F, FontStyle.Regular)
         Public ReadOnly FontBiasaBold As New Font("Segoe UI", 10.0F, FontStyle.Bold)
         Public ReadOnly FontKecil As New Font("Segoe UI", 9.0F, FontStyle.Regular)
+        Public ReadOnly FontKecilBold As New Font("Segoe UI", 9.0F, FontStyle.Bold)
         Public ReadOnly FontAngkaKpi As New Font("Segoe UI", 24.0F, FontStyle.Bold)
         Public ReadOnly FontAngkaKpiSedang As New Font("Segoe UI", 18.0F, FontStyle.Bold)
         Public ReadOnly FontDisplayJudul As New Font("Segoe UI", 20.0F, FontStyle.Bold)

@@ -45,7 +45,7 @@ Namespace Forms
             tlpKanan = New TableLayoutPanel()
             pnlSedangDilayani = New RoundedPanel()
             lblJudulSedangDilayani = New Label()
-            flpSedangDilayani = New FlowLayoutPanel()
+            tlpSedangDilayani = New TableLayoutPanel()
             pnlFilter = New RoundedPanel()
             lblFilterStatus = New Label()
             cmbFilterStatus = New ComboBox()
@@ -280,20 +280,20 @@ Namespace Forms
             tlpKanan.Margin = New Padding(0)
             tlpKanan.Name = "tlpKanan"
             tlpKanan.RowCount = 3
-            tlpKanan.RowStyles.Add(New RowStyle(SizeType.Absolute, 128.0F))
+            tlpKanan.RowStyles.Add(New RowStyle(SizeType.Absolute, 152.0F))
             tlpKanan.RowStyles.Add(New RowStyle(SizeType.Absolute, 76.0F))
             tlpKanan.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F))
             tlpKanan.Size = New Size(804, 640)
             tlpKanan.TabIndex = 1
 
             ' pnlSedangDilayani
-            pnlSedangDilayani.Controls.Add(flpSedangDilayani)
+            pnlSedangDilayani.Controls.Add(tlpSedangDilayani)
             pnlSedangDilayani.Controls.Add(lblJudulSedangDilayani)
             pnlSedangDilayani.Dock = DockStyle.Fill
             pnlSedangDilayani.Margin = New Padding(0, 0, 0, 12)
             pnlSedangDilayani.Name = "pnlSedangDilayani"
             pnlSedangDilayani.Padding = New Padding(12, 8, 12, 8)
-            pnlSedangDilayani.Size = New Size(804, 116)
+            pnlSedangDilayani.Size = New Size(804, 140)
             pnlSedangDilayani.TabIndex = 0
 
             lblJudulSedangDilayani.AutoSize = True
@@ -304,14 +304,21 @@ Namespace Forms
             lblJudulSedangDilayani.TabIndex = 0
             lblJudulSedangDilayani.Text = "Sedang Dilayani Hari Ini"
 
-            flpSedangDilayani.AutoScroll = True
-            flpSedangDilayani.Dock = DockStyle.Fill
-            flpSedangDilayani.FlowDirection = FlowDirection.LeftToRight
-            flpSedangDilayani.Name = "flpSedangDilayani"
-            flpSedangDilayani.Padding = New Padding(0, 6, 0, 0)
-            flpSedangDilayani.Size = New Size(780, 79)
-            flpSedangDilayani.TabIndex = 1
-            flpSedangDilayani.WrapContents = False
+            tlpSedangDilayani.ColumnCount = 6
+            tlpSedangDilayani.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 16.66667F))
+            tlpSedangDilayani.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 16.66667F))
+            tlpSedangDilayani.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 16.66667F))
+            tlpSedangDilayani.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 16.66667F))
+            tlpSedangDilayani.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 16.66667F))
+            tlpSedangDilayani.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 16.66667F))
+            tlpSedangDilayani.Dock = DockStyle.Fill
+            tlpSedangDilayani.Margin = New Padding(0)
+            tlpSedangDilayani.Name = "tlpSedangDilayani"
+            tlpSedangDilayani.Padding = New Padding(0, 6, 0, 0)
+            tlpSedangDilayani.RowCount = 1
+            tlpSedangDilayani.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F))
+            tlpSedangDilayani.Size = New Size(780, 103)
+            tlpSedangDilayani.TabIndex = 1
 
             ' pnlFilter
             pnlFilter.Controls.Add(lblFilterStatus)
@@ -502,7 +509,7 @@ Namespace Forms
         Friend WithEvents tlpKanan As TableLayoutPanel
         Friend WithEvents pnlSedangDilayani As RoundedPanel
         Friend WithEvents lblJudulSedangDilayani As Label
-        Friend WithEvents flpSedangDilayani As FlowLayoutPanel
+        Friend WithEvents tlpSedangDilayani As TableLayoutPanel
         Friend WithEvents pnlFilter As RoundedPanel
         Friend WithEvents grpRentang As GroupBox
         Friend WithEvents rdoHariIni As RadioButton

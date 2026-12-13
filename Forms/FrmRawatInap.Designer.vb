@@ -109,7 +109,7 @@ Namespace Forms
             tlpKiri.Margin = New Padding(0, 0, 16, 0)
             tlpKiri.Name = "tlpKiri"
             tlpKiri.RowCount = 3
-            tlpKiri.RowStyles.Add(New RowStyle(SizeType.Absolute, 182.0F))
+            tlpKiri.RowStyles.Add(New RowStyle(SizeType.Absolute, 246.0F))
             tlpKiri.RowStyles.Add(New RowStyle(SizeType.Absolute, 62.0F))
             tlpKiri.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F))
             tlpKiri.TabIndex = 0
@@ -159,9 +159,9 @@ Namespace Forms
             flpKamar.Dock = DockStyle.Fill
             flpKamar.FlowDirection = FlowDirection.LeftToRight
             flpKamar.Name = "flpKamar"
-            flpKamar.Padding = New Padding(0, 4, 0, 0)
+            flpKamar.Padding = New Padding(0, 4, 0, 4)
             flpKamar.TabIndex = 1
-            flpKamar.WrapContents = False
+            flpKamar.WrapContents = True
 
             ' pnlFilter
             pnlFilter.Controls.Add(tlpFilter)

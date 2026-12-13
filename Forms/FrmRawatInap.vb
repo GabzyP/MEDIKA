@@ -94,12 +94,25 @@ Namespace Forms
             RefreshInpatientGrid()
         End Sub
 
+        Private Function ComputeKamarCardWidth() As Integer
+            Dim availableWidth As Integer = flpKamar.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 8
+            Return Math.Max(200, (availableWidth - (3 * 10)) \ 3)
+        End Function
+
+        Private Function ComputeKamarCardHeight() As Integer
+            Dim dpiScale As Single = Math.Max(1.0F, CSng(flpKamar.DeviceDpi) / 96.0F)
+            Return Math.Max(122, CInt(Math.Round(122.0F * dpiScale)))
+        End Function
+
         Private Sub RefreshRoomBoard()
             Try
                 Dim rooms As DataTable = Db.GetTable(
                     "SELECT k.id_kamar, k.kode_kamar, k.nama_kamar, k.kelas, k.kapasitas_bed, k.tarif_per_hari, " &
                     "(SELECT COUNT(*) FROM tb_rawat_inap ri WHERE ri.id_kamar = k.id_kamar AND ri.status_inap = 'Dirawat') AS terisi " &
                     "FROM tb_kamar k WHERE k.aktif = 1 ORDER BY k.kode_kamar;")
+
+                Dim cardWidth As Integer = ComputeKamarCardWidth()
+                Dim cardHeight As Integer = ComputeKamarCardHeight()
 
                 flpKamar.SuspendLayout()
                 Try
@@ -115,7 +128,9 @@ Namespace Forms
                             Convert.ToString(row("kelas")),
                             Convert.ToInt32(row("terisi")),
                             Convert.ToInt32(row("kapasitas_bed")),
-                            Convert.ToDecimal(row("tarif_per_hari"), CultureInfo.InvariantCulture))
+                            Convert.ToDecimal(row("tarif_per_hari"), CultureInfo.InvariantCulture),
+                            cardWidth,
+                            cardHeight)
                         AddHandler card.CardClicked, AddressOf KamarCard_Clicked
                         flpKamar.Controls.Add(card)
                     Next
@@ -125,6 +140,23 @@ Namespace Forms
             Catch ex As Exception
                 AppLogger.LogError("FrmRawatInap.RefreshRoomBoard", ex)
                 MessageBox.Show("Papan status kamar tidak dapat dimuat.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            End Try
+        End Sub
+
+        Private Sub flpKamar_SizeChanged(sender As Object, e As EventArgs) Handles flpKamar.SizeChanged
+            If flpKamar.Controls.Count = 0 Then Return
+            Dim cardWidth As Integer = ComputeKamarCardWidth()
+            Dim cardHeight As Integer = ComputeKamarCardHeight()
+            flpKamar.SuspendLayout()
+            Try
+                For Each ctrl As Control In flpKamar.Controls
+                    Dim card As KamarCard = TryCast(ctrl, KamarCard)
+                    If card IsNot Nothing AndAlso (card.Width <> cardWidth OrElse card.Height <> cardHeight) Then
+                        card.Size = New Size(cardWidth, cardHeight)
+                    End If
+                Next
+            Finally
+                flpKamar.ResumeLayout()
             End Try
         End Sub
 

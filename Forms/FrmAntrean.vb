@@ -22,7 +22,7 @@ Namespace Forms
             BackColor = Theme.WarnaLatar
             tlpMain.BackColor = Theme.WarnaLatar
             tlpKanan.BackColor = Theme.WarnaLatar
-            flpSedangDilayani.BackColor = Theme.WarnaPermukaan
+            tlpSedangDilayani.BackColor = Theme.WarnaPermukaan
 
             Theme.StyleCard(pnlEditor)
             Theme.StyleCard(pnlSedangDilayani)
@@ -122,57 +122,23 @@ Namespace Forms
                 End If
             Next
 
-            flpSedangDilayani.SuspendLayout()
+            tlpSedangDilayani.SuspendLayout()
             Try
-                While flpSedangDilayani.Controls.Count > 0
-                    flpSedangDilayani.Controls(0).Dispose()
+                While tlpSedangDilayani.Controls.Count > 0
+                    tlpSedangDilayani.Controls(0).Dispose()
                 End While
 
-                For Each poli As String In PoliHelper.GetAllPoli()
+                Dim daftarPoli As String() = PoliHelper.GetAllPoli()
+                For colIndex As Integer = 0 To Math.Min(daftarPoli.Length, tlpSedangDilayani.ColumnCount) - 1
+                    Dim poli As String = daftarPoli(colIndex)
                     Dim hasActive As Boolean = activeByPoli.ContainsKey(poli)
-                    Dim tile As New RoundedPanel() With {
-                        .Size = New Size(122, 68),
-                        .Margin = New Padding(0, 0, 8, 0),
-                        .CornerRadius = Theme.RadiusSedang,
-                        .FillColor = If(hasActive, Theme.WarnaStatusBiruLatar, Theme.WarnaPanelLembut),
-                        .BorderColor = If(hasActive, Theme.WarnaAksenBiru, Theme.WarnaGaris),
-                        .BorderThickness = 1
-                    }
-
-                    Dim lblP As New Label() With {
-                        .AutoSize = False,
-                        .Text = poli,
-                        .Font = Theme.FontKecil,
-                        .ForeColor = Theme.WarnaTeksRedup,
-                        .BackColor = Color.Transparent,
-                        .Location = New Point(8, 6),
-                        .Size = New Size(106, 16)
-                    }
-                    Dim lblNo As New Label() With {
-                        .AutoSize = False,
-                        .Text = If(hasActive, activeByPoli(poli).NoAntrean, "-"),
-                        .Font = Theme.FontSubJudul,
-                        .ForeColor = If(hasActive, Theme.WarnaAksenBiru, Theme.WarnaTeksRedup),
-                        .BackColor = Color.Transparent,
-                        .Location = New Point(8, 22),
-                        .Size = New Size(106, 22)
-                    }
-                    Dim lblNm As New Label() With {
-                        .AutoSize = False,
-                        .Text = If(hasActive, activeByPoli(poli).Nama, "Kosong"),
-                        .Font = Theme.FontKecil,
-                        .ForeColor = Theme.WarnaTeks,
-                        .BackColor = Color.Transparent,
-                        .Location = New Point(8, 45),
-                        .Size = New Size(106, 16)
-                    }
-                    tile.Controls.Add(lblNm)
-                    tile.Controls.Add(lblNo)
-                    tile.Controls.Add(lblP)
-                    flpSedangDilayani.Controls.Add(tile)
+                    Dim noAntrean As String = If(hasActive, activeByPoli(poli).NoAntrean, "-")
+                    Dim namaPasien As String = If(hasActive, activeByPoli(poli).Nama, "Kosong")
+                    Dim tile As New PoliQueueTile(poli, noAntrean, namaPasien, hasActive)
+                    tlpSedangDilayani.Controls.Add(tile, colIndex, 0)
                 Next
             Finally
-                flpSedangDilayani.ResumeLayout()
+                tlpSedangDilayani.ResumeLayout()
             End Try
         End Sub
 
