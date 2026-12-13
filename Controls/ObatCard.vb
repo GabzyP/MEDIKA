@@ -18,7 +18,7 @@ Namespace Controls
         Private _isSelected As Boolean
         Private _isHovered As Boolean
 
-        Public Sub New(idObat As Integer, kodeObat As String, namaObat As String, satuan As String, stok As Integer, stokMin As Integer, harga As Decimal, tglKedaluwarsaIso As String, Optional fotoPath As String = "", Optional cardWidth As Integer = 178, Optional cardHeight As Integer = 210)
+        Public Sub New(idObat As Integer, kodeObat As String, namaObat As String, satuan As String, stok As Integer, stokMin As Integer, harga As Decimal, tglKedaluwarsaIso As String, Optional fotoPath As String = "", Optional cardWidth As Integer = 178, Optional cardHeight As Integer = 184)
             MyBase.New()
             _idObat = idObat
 
@@ -35,7 +35,7 @@ Namespace Controls
             Dim loadedPhoto As Image = PhotoHelper.LoadPhoto(fotoPath)
             _cardImage = If(loadedPhoto, IconHelper.GetSatuanAssetImage(satuan))
 
-            Size = New Size(Math.Max(150, cardWidth), Math.Max(205, cardHeight))
+            Size = New Size(Math.Max(150, cardWidth), Math.Max(180, cardHeight))
             Margin = New Padding(0, 0, 10, 10)
             Padding = New Padding(0)
             Cursor = Cursors.Hand
@@ -43,7 +43,7 @@ Namespace Controls
 
             Dim rootLayout As New TableLayoutPanel() With {
                 .ColumnCount = 1,
-                .RowCount = 3,
+                .RowCount = 4,
                 .Dock = DockStyle.Fill,
                 .BackColor = Color.Transparent,
                 .Margin = New Padding(0),
@@ -51,16 +51,17 @@ Namespace Controls
                 .Cursor = Cursors.Hand
             }
             rootLayout.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100.0F))
-            rootLayout.RowStyles.Add(New RowStyle(SizeType.Percent, 50.0F))
-            rootLayout.RowStyles.Add(New RowStyle(SizeType.Percent, 30.0F))
-            rootLayout.RowStyles.Add(New RowStyle(SizeType.Percent, 20.0F))
+            rootLayout.RowStyles.Add(New RowStyle(SizeType.Percent, 58.0F))
+            rootLayout.RowStyles.Add(New RowStyle(SizeType.Percent, 16.0F))
+            rootLayout.RowStyles.Add(New RowStyle(SizeType.Percent, 11.0F))
+            rootLayout.RowStyles.Add(New RowStyle(SizeType.Percent, 15.0F))
 
             _picFoto = New PictureBox() With {
                 .Dock = DockStyle.Fill,
                 .BackColor = Theme.WarnaPanelLembut,
                 .Image = _cardImage,
                 .SizeMode = PictureBoxSizeMode.Zoom,
-                .Margin = New Padding(0, 0, 0, 8),
+                .Margin = New Padding(0, 0, 0, 6),
                 .Cursor = Cursors.Hand
             }
 
@@ -71,8 +72,21 @@ Namespace Controls
                 .Dock = DockStyle.Fill,
                 .Font = Theme.FontBiasaBold,
                 .ForeColor = Theme.WarnaTeks,
-                .Margin = New Padding(0, 0, 0, 4),
+                .Margin = New Padding(0),
                 .Text = namaObat,
+                .TextAlign = ContentAlignment.BottomLeft,
+                .Cursor = Cursors.Hand
+            }
+
+            Dim lblSatuan As New Label() With {
+                .AutoSize = False,
+                .AutoEllipsis = True,
+                .BackColor = Color.Transparent,
+                .Dock = DockStyle.Fill,
+                .Font = Theme.FontKecil,
+                .ForeColor = Theme.WarnaTeksRedup,
+                .Margin = New Padding(0, 0, 0, 2),
+                .Text = If(satuan, String.Empty).Trim(),
                 .TextAlign = ContentAlignment.TopLeft,
                 .Cursor = Cursors.Hand
             }
@@ -99,7 +113,7 @@ Namespace Controls
                 .ForeColor = Theme.WarnaUtama,
                 .Margin = New Padding(0),
                 .Text = hargaText,
-                .TextAlign = ContentAlignment.MiddleLeft,
+                .TextAlign = ContentAlignment.BottomLeft,
                 .Cursor = Cursors.Hand
             }
 
@@ -112,7 +126,7 @@ Namespace Controls
                 .ForeColor = stokColor,
                 .Margin = New Padding(0),
                 .Text = $"Stok {stok.ToString(CultureInfo.InvariantCulture)}",
-                .TextAlign = ContentAlignment.MiddleRight,
+                .TextAlign = ContentAlignment.BottomRight,
                 .Cursor = Cursors.Hand
             }
 
@@ -121,7 +135,8 @@ Namespace Controls
 
             rootLayout.Controls.Add(_picFoto, 0, 0)
             rootLayout.Controls.Add(lblNama, 0, 1)
-            rootLayout.Controls.Add(footerLayout, 0, 2)
+            rootLayout.Controls.Add(lblSatuan, 0, 2)
+            rootLayout.Controls.Add(footerLayout, 0, 3)
             Controls.Add(rootLayout)
 
             WireInteractionRecursive(Me)

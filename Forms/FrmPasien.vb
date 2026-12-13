@@ -6,6 +6,8 @@ Imports System.Globalization
 Namespace Forms
     Partial Public Class FrmPasien
         Private _selectedId As Integer?
+        Private _iconSimpanBaru As Bitmap
+        Private _iconSimpanUbah As Bitmap
 
         Public Sub New()
             InitializeComponent()
@@ -48,13 +50,11 @@ Namespace Forms
             rdoPerempuan.Font = Theme.FontBiasa
             rdoPerempuan.ForeColor = Theme.WarnaTeks
 
-            Theme.StylePrimaryButton(btnSimpan)
-            btnSimpan.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Tambah, Color.White, 16)
-            btnSimpan.ImageOffset = New Point(-4, 0)
+            _iconSimpanBaru = IconHelper.GetIconBitmap(IconHelper.AppIcon.Tambah, Color.White, 16)
+            _iconSimpanUbah = IconHelper.GetIconBitmap(IconHelper.AppIcon.Edit, Color.White, 16)
 
-            Theme.StyleSecondaryButton(btnUbah)
-            btnUbah.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Edit, Theme.WarnaUtama, 16)
-            btnUbah.ImageOffset = New Point(-4, 0)
+            Theme.StylePrimaryButton(btnSimpan)
+            btnSimpan.ImageOffset = New Point(-4, 0)
 
             Theme.StyleDangerButton(btnHapus)
             btnHapus.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Hapus, Color.White, 16)
@@ -66,7 +66,31 @@ Namespace Forms
             Theme.StyleAccentButton(btnLihatRiwayat)
             btnLihatRiwayat.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.RekamMedis, Color.White, 15)
             btnLihatRiwayat.ImageOffset = New Point(-4, 0)
+            UpdateEditorButtonState()
             Theme.NormalizeNativeInputs(Me)
+        End Sub
+
+        Private Sub FrmPasien_FormClosed(sender As Object, e As FormClosedEventArgs) Handles MyBase.FormClosed
+            btnSimpan.Image = Nothing
+            If _iconSimpanBaru IsNot Nothing Then _iconSimpanBaru.Dispose()
+            If _iconSimpanUbah IsNot Nothing Then _iconSimpanUbah.Dispose()
+            Dim oldHapus As Image = btnHapus.Image
+            btnHapus.Image = Nothing
+            If oldHapus IsNot Nothing Then oldHapus.Dispose()
+        End Sub
+
+        Private Sub UpdateEditorButtonState()
+            If _selectedId.HasValue Then
+                btnSimpan.Text = "Simpan Perubahan"
+                btnSimpan.Image = _iconSimpanUbah
+                btnSimpan.Enabled = True
+                btnHapus.Enabled = True
+            Else
+                btnSimpan.Text = "Tambah Pasien"
+                btnSimpan.Image = _iconSimpanBaru
+                btnSimpan.Enabled = True
+                btnHapus.Enabled = False
+            End If
         End Sub
 
         Private Sub FrmPasien_Load(sender As Object, e As EventArgs) Handles MyBase.Load
@@ -163,6 +187,14 @@ Namespace Forms
         End Sub
 
         Private Sub btnSimpan_Click(sender As Object, e As EventArgs) Handles btnSimpan.Click
+            If _selectedId.HasValue Then
+                SimpanPerubahan()
+            Else
+                SimpanBaru()
+            End If
+        End Sub
+
+        Private Sub SimpanBaru()
             If Not ValidateInput() Then Return
             Try
                 Db.ExecuteNonQuery("INSERT INTO tb_pasien (no_rm, nik, nama_pasien, tgl_lahir, jenis_kelamin, alamat, no_hp) VALUES (@rm, @nik, @nama, @lahir, @jk, @alamat, @hp);", PatientParameters())
@@ -170,12 +202,12 @@ Namespace Forms
                 SetNewMode()
                 AppEvents.RaiseDataChanged()
             Catch ex As Exception
-                AppLogger.LogError("FrmPasien.btnSimpan_Click", ex)
+                AppLogger.LogError("FrmPasien.SimpanBaru", ex)
                 MessageBox.Show("Data pasien tidak dapat disimpan.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
 
-        Private Sub btnUbah_Click(sender As Object, e As EventArgs) Handles btnUbah.Click
+        Private Sub SimpanPerubahan()
             If Not _selectedId.HasValue OrElse Not ValidateInput() Then Return
             Try
                 Dim parameters As Dictionary(Of String, Object) = PatientParameters()
@@ -185,7 +217,7 @@ Namespace Forms
                 SetNewMode()
                 AppEvents.RaiseDataChanged()
             Catch ex As Exception
-                AppLogger.LogError("FrmPasien.btnUbah_Click", ex)
+                AppLogger.LogError("FrmPasien.SimpanPerubahan", ex)
                 MessageBox.Show("Data pasien tidak dapat diperbarui.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
@@ -229,10 +261,8 @@ Namespace Forms
                 rdoPerempuan.Checked = Not rdoLaki.Checked
                 txtAlamat.Text = If(row.IsNull("alamat"), String.Empty, Convert.ToString(row("alamat")))
                 txtNoHp.Text = If(row.IsNull("no_hp"), String.Empty, Convert.ToString(row("no_hp")))
-                btnSimpan.Enabled = False
-                btnUbah.Enabled = True
-                btnHapus.Enabled = True
                 btnLihatRiwayat.Enabled = True
+                UpdateEditorButtonState()
                 UpdatePatientSummary(id, nama, noRm, tglLahir, jk)
             Catch ex As Exception
                 AppLogger.LogError("FrmPasien.dgvPasien_CellClick", ex)
@@ -270,10 +300,8 @@ Namespace Forms
             rdoLaki.Checked = False
             rdoPerempuan.Checked = False
             errPasien.Clear()
-            btnSimpan.Enabled = True
-            btnUbah.Enabled = False
-            btnHapus.Enabled = False
             btnLihatRiwayat.Enabled = False
+            UpdateEditorButtonState()
             ResetPatientSummary()
         End Sub
     End Class

@@ -7,6 +7,8 @@ Namespace Forms
     Partial Public Class FrmMasterJenisLab
         Private _selectedId As Integer?
         Private ReadOnly _idCulture As CultureInfo = CultureInfo.GetCultureInfo("id-ID")
+        Private _iconSimpanBaru As Bitmap
+        Private _iconSimpanUbah As Bitmap
 
         Public Sub New()
             InitializeComponent()
@@ -35,12 +37,43 @@ Namespace Forms
             chkAktif.Font = Theme.FontBiasa
             chkAktif.ForeColor = Theme.WarnaTeks
 
+            _iconSimpanBaru = IconHelper.GetIconBitmap(IconHelper.AppIcon.Tambah, Color.White, 16)
+            _iconSimpanUbah = IconHelper.GetIconBitmap(IconHelper.AppIcon.Edit, Color.White, 16)
+
             Theme.StylePrimaryButton(btnSimpan)
-            Theme.StyleSecondaryButton(btnUbah)
+            btnSimpan.ImageOffset = New Point(-4, 0)
+
             Theme.StyleDangerButton(btnHapus)
+            btnHapus.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Hapus, Color.White, 16)
+            btnHapus.ImageOffset = New Point(-4, 0)
+
             Theme.StyleSecondaryButton(btnBersihkan)
             Theme.StyleSecondaryButton(btnTutup)
+            UpdateEditorButtonState()
             Theme.NormalizeNativeInputs(Me)
+        End Sub
+
+        Private Sub FrmMasterJenisLab_FormClosed(sender As Object, e As FormClosedEventArgs) Handles MyBase.FormClosed
+            btnSimpan.Image = Nothing
+            If _iconSimpanBaru IsNot Nothing Then _iconSimpanBaru.Dispose()
+            If _iconSimpanUbah IsNot Nothing Then _iconSimpanUbah.Dispose()
+            Dim oldHapus As Image = btnHapus.Image
+            btnHapus.Image = Nothing
+            If oldHapus IsNot Nothing Then oldHapus.Dispose()
+        End Sub
+
+        Private Sub UpdateEditorButtonState()
+            If _selectedId.HasValue Then
+                btnSimpan.Text = "Simpan Perubahan"
+                btnSimpan.Image = _iconSimpanUbah
+                btnSimpan.Enabled = True
+                btnHapus.Enabled = True
+            Else
+                btnSimpan.Text = "Tambah Jenis Lab"
+                btnSimpan.Image = _iconSimpanBaru
+                btnSimpan.Enabled = True
+                btnHapus.Enabled = False
+            End If
         End Sub
 
         Private Sub FrmMasterJenisLab_Load(sender As Object, e As EventArgs) Handles MyBase.Load
@@ -114,6 +147,14 @@ Namespace Forms
         End Function
 
         Private Sub btnSimpan_Click(sender As Object, e As EventArgs) Handles btnSimpan.Click
+            If _selectedId.HasValue Then
+                SimpanPerubahan()
+            Else
+                SimpanBaru()
+            End If
+        End Sub
+
+        Private Sub SimpanBaru()
             If Not ValidateInput() Then Return
             Try
                 Db.ExecuteNonQuery(
@@ -123,12 +164,12 @@ Namespace Forms
                 RefreshData()
                 AppEvents.RaiseDataChanged()
             Catch ex As Exception
-                AppLogger.LogError("FrmMasterJenisLab.btnSimpan_Click", ex)
+                AppLogger.LogError("FrmMasterJenisLab.SimpanBaru", ex)
                 MessageBox.Show("Jenis pemeriksaan lab tidak dapat disimpan.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
 
-        Private Sub btnUbah_Click(sender As Object, e As EventArgs) Handles btnUbah.Click
+        Private Sub SimpanPerubahan()
             If Not _selectedId.HasValue OrElse Not ValidateInput() Then Return
             Try
                 Dim parameters As Dictionary(Of String, Object) = BuildParameters()
@@ -140,7 +181,7 @@ Namespace Forms
                 RefreshData()
                 AppEvents.RaiseDataChanged()
             Catch ex As Exception
-                AppLogger.LogError("FrmMasterJenisLab.btnUbah_Click", ex)
+                AppLogger.LogError("FrmMasterJenisLab.SimpanPerubahan", ex)
                 MessageBox.Show("Jenis pemeriksaan lab tidak dapat diperbarui.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
@@ -176,9 +217,7 @@ Namespace Forms
                 txtTarif.Text = Convert.ToDecimal(row.Cells(colTarif.Name).Value, CultureInfo.InvariantCulture).ToString("N0", _idCulture)
                 chkAktif.Checked = Convert.ToInt32(row.Cells(colAktif.Name).Value) = 1
                 errLab.Clear()
-                btnSimpan.Enabled = False
-                btnUbah.Enabled = True
-                btnHapus.Enabled = True
+                UpdateEditorButtonState()
             Catch ex As Exception
                 AppLogger.LogError("FrmMasterJenisLab.dgvJenisLab_CellClick", ex)
             End Try
@@ -205,9 +244,7 @@ Namespace Forms
             txtTarif.Text = "0"
             chkAktif.Checked = True
             errLab.Clear()
-            btnSimpan.Enabled = True
-            btnUbah.Enabled = False
-            btnHapus.Enabled = False
+            UpdateEditorButtonState()
         End Sub
     End Class
 End Namespace

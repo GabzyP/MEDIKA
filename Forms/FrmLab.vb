@@ -332,5 +332,9 @@ Namespace Forms
             btnBatal.Enabled = False
             btnCetakPdf.Enabled = False
         End Sub
+
+        Private Sub lblKeteranganHasil_Click(sender As Object, e As EventArgs) Handles lblKeteranganHasil.Click
+
+        End Sub
     End Class
 End Namespace

@@ -8,11 +8,14 @@ Imports System.Globalization
 Namespace Forms
     Public Partial Class FrmKunjungan
         Private _selectedId As Integer?
+        Private _selectedIsPaid As Boolean
         Private _selectedResepId As Integer?
         Private _selectedResepStatus As String = String.Empty
         Private _filteredTable As DataTable
         Private _obatTable As DataTable
         Private _resepTable As DataTable
+        Private _iconSimpanBaru As Bitmap
+        Private _iconSimpanUbah As Bitmap
         Private ReadOnly _idCulture As CultureInfo = CultureInfo.GetCultureInfo("id-ID")
 
         Public Sub New()
@@ -39,13 +42,11 @@ Namespace Forms
             lblTotalBiaya.Font = Theme.FontBiasaBold
             lblTotalBiaya.ForeColor = Theme.WarnaHijauAksi
 
-            Theme.StylePrimaryButton(btnSimpan)
-            btnSimpan.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Tambah, Color.White, 16)
-            btnSimpan.ImageOffset = New Point(-4, 0)
+            _iconSimpanBaru = IconHelper.GetIconBitmap(IconHelper.AppIcon.Tambah, Color.White, 16)
+            _iconSimpanUbah = IconHelper.GetIconBitmap(IconHelper.AppIcon.Edit, Color.White, 16)
 
-            Theme.StyleSecondaryButton(btnUbah)
-            btnUbah.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Edit, Theme.WarnaUtama, 16)
-            btnUbah.ImageOffset = New Point(-4, 0)
+            Theme.StylePrimaryButton(btnSimpan)
+            btnSimpan.ImageOffset = New Point(-4, 0)
 
             Theme.StyleDangerButton(btnHapus)
             btnHapus.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Hapus, Color.White, 16)
@@ -80,7 +81,32 @@ Namespace Forms
             lblTotalResep.ForeColor = Theme.WarnaHijauAksi
             Theme.StyleAccentButton(btnTambahResep)
             Theme.StyleDangerButton(btnHapusBarisResep)
+            UpdateEditorButtonState()
             Theme.NormalizeNativeInputs(Me)
+        End Sub
+
+        Private Sub FrmKunjungan_FormClosed(sender As Object, e As FormClosedEventArgs) Handles MyBase.FormClosed
+            btnSimpan.Image = Nothing
+            If _iconSimpanBaru IsNot Nothing Then _iconSimpanBaru.Dispose()
+            If _iconSimpanUbah IsNot Nothing Then _iconSimpanUbah.Dispose()
+            Dim oldHapus As Image = btnHapus.Image
+            btnHapus.Image = Nothing
+            If oldHapus IsNot Nothing Then oldHapus.Dispose()
+        End Sub
+
+        Private Sub UpdateEditorButtonState()
+            If _selectedId.HasValue Then
+                btnSimpan.Text = "Simpan Perubahan"
+                btnSimpan.Image = _iconSimpanUbah
+                btnSimpan.Enabled = Not _selectedIsPaid
+                btnHapus.Enabled = Not _selectedIsPaid
+            Else
+                btnSimpan.Text = "Simpan Kunjungan"
+                btnSimpan.Image = _iconSimpanBaru
+                btnSimpan.Enabled = True
+                btnHapus.Enabled = False
+            End If
+            btnBersihkan.Enabled = True
         End Sub
 
         Private Sub FrmKunjungan_Load(sender As Object, e As EventArgs) Handles MyBase.Load
@@ -282,6 +308,14 @@ Namespace Forms
         End Function
 
         Private Sub btnSimpan_Click(sender As Object, e As EventArgs) Handles btnSimpan.Click
+            If _selectedId.HasValue Then
+                SimpanPerubahan()
+            Else
+                SimpanBaru()
+            End If
+        End Sub
+
+        Private Sub SimpanBaru()
             If Not ValidateInput() Then Return
             Try
                 Dim parameters As Dictionary(Of String, Object) = VisitParameters()
@@ -302,12 +336,12 @@ Namespace Forms
                 SetNewMode()
                 AppEvents.RaiseDataChanged()
             Catch ex As Exception
-                AppLogger.LogError("FrmKunjungan.btnSimpan_Click", ex)
+                AppLogger.LogError("FrmKunjungan.SimpanBaru", ex)
                 MessageBox.Show("Data kunjungan tidak dapat disimpan.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
 
-        Private Sub btnUbah_Click(sender As Object, e As EventArgs) Handles btnUbah.Click
+        Private Sub SimpanPerubahan()
             If Not _selectedId.HasValue OrElse Not ValidateInput() Then Return
             Try
                 Dim parameters As Dictionary(Of String, Object) = VisitParameters()
@@ -335,7 +369,7 @@ Namespace Forms
                 SetNewMode()
                 AppEvents.RaiseDataChanged()
             Catch ex As Exception
-                AppLogger.LogError("FrmKunjungan.btnUbah_Click", ex)
+                AppLogger.LogError("FrmKunjungan.SimpanPerubahan", ex)
                 MessageBox.Show("Data kunjungan tidak dapat diperbarui.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
@@ -499,7 +533,6 @@ Namespace Forms
                 RefreshAvailableMedicines()
                 LoadResepForVisit(_selectedId.Value)
                 Dim isPaid As Boolean = IsVisitPaid(_selectedId.Value)
-                btnSimpan.Enabled = False
                 ApplyVisitLockState(isPaid)
                 UpdateOrderLabButtonLabel(_selectedId.Value, isPaid)
             Catch ex As Exception
@@ -611,8 +644,8 @@ Namespace Forms
         End Sub
 
         Private Sub ApplyVisitLockState(isPaid As Boolean)
-            btnUbah.Enabled = Not isPaid
-            btnHapus.Enabled = Not isPaid
+            _selectedIsPaid = isPaid
+            UpdateEditorButtonState()
             btnOrderLab.Enabled = Not isPaid
             txtKeluhan.ReadOnly = isPaid
             txtDiagnosa.ReadOnly = isPaid
@@ -623,6 +656,7 @@ Namespace Forms
 
         Private Sub SetNewMode()
             _selectedId = Nothing
+            _selectedIsPaid = False
             _selectedResepId = Nothing
             _selectedResepStatus = String.Empty
             cmbAntrean.Enabled = True
@@ -643,9 +677,7 @@ Namespace Forms
             lblJudulResep.Text = "Resep Obat"
             pnlResep.Enabled = True
             errKunjungan.Clear()
-            btnSimpan.Enabled = True
-            btnUbah.Enabled = False
-            btnHapus.Enabled = False
+            UpdateEditorButtonState()
             btnOrderLab.Enabled = False
             btnOrderLab.Text = "Order Lab"
             RefreshAvailableQueues()

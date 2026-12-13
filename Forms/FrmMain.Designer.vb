@@ -190,7 +190,7 @@ Partial Class FrmMain
         lblAppSub.Name = "lblAppSub"
         lblAppSub.Size = New Size(198, 20)
         lblAppSub.TabIndex = 2
-        lblAppSub.Text = "Sistem Informasi Klinik"
+        lblAppSub.Text = "Sistem Informasi Rumah Sakit"
         lblAppSub.TextAlign = ContentAlignment.MiddleLeft
 
         pnlBrandDivider.BackColor = Color.FromArgb(30, 73, 107)
@@ -316,7 +316,7 @@ Partial Class FrmMain
         btnPetugas.Name = "btnPetugas"
         btnPetugas.Size = New Size(204, 36)
         btnPetugas.TabIndex = 13
-        btnPetugas.Text = "Petugas"
+        btnPetugas.Text = "Data Petugas"
 
         ' tlpSidebarActions
         tlpSidebarActions.Anchor = AnchorStyles.Left Or AnchorStyles.Bottom

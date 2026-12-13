@@ -62,8 +62,8 @@ Partial Class FrmPasien
         txtAlamat = New TextBox()
         lblNoHp = New Label()
         txtNoHp = New TextBox()
+        tlpTombol = New TableLayoutPanel()
         btnSimpan = New Guna2Button()
-        btnUbah = New Guna2Button()
         btnHapus = New Guna2Button()
         btnBersihkan = New Guna2Button()
         errPasien = New ErrorProvider(components)
@@ -77,6 +77,7 @@ Partial Class FrmPasien
         tlpKanan.SuspendLayout()
         pnlRingkasanPasien.SuspendLayout()
         pnlEditor.SuspendLayout()
+        tlpTombol.SuspendLayout()
         grpJenisKelamin.SuspendLayout()
         SuspendLayout()
 
@@ -292,10 +293,7 @@ Partial Class FrmPasien
 
         ' pnlEditor
         pnlEditor.AutoScroll = True
-        pnlEditor.Controls.Add(btnBersihkan)
-        pnlEditor.Controls.Add(btnHapus)
-        pnlEditor.Controls.Add(btnUbah)
-        pnlEditor.Controls.Add(btnSimpan)
+        pnlEditor.Controls.Add(tlpTombol)
         pnlEditor.Controls.Add(lblNoHp)
         pnlEditor.Controls.Add(txtNoHp)
         pnlEditor.Controls.Add(txtAlamat)
@@ -433,31 +431,41 @@ Partial Class FrmPasien
         txtNoHp.Size = New Size(340, 25)
         txtNoHp.TabIndex = 13
 
-        btnSimpan.Location = New Point(16, 444)
+        tlpTombol.BackColor = Color.Transparent
+        tlpTombol.ColumnCount = 2
+        tlpTombol.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50.0F))
+        tlpTombol.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50.0F))
+        tlpTombol.Controls.Add(btnSimpan, 0, 0)
+        tlpTombol.Controls.Add(btnBersihkan, 0, 1)
+        tlpTombol.Controls.Add(btnHapus, 1, 1)
+        tlpTombol.Location = New Point(16, 444)
+        tlpTombol.Margin = New Padding(0)
+        tlpTombol.Name = "tlpTombol"
+        tlpTombol.RowCount = 2
+        tlpTombol.RowStyles.Add(New RowStyle(SizeType.Absolute, 44.0F))
+        tlpTombol.RowStyles.Add(New RowStyle(SizeType.Absolute, 36.0F))
+        tlpTombol.SetColumnSpan(btnSimpan, 2)
+        tlpTombol.Size = New Size(340, 80)
+        tlpTombol.TabIndex = 14
+
+        btnSimpan.Dock = DockStyle.Fill
+        btnSimpan.Margin = New Padding(0, 0, 0, 8)
         btnSimpan.Name = "btnSimpan"
-        btnSimpan.Size = New Size(164, 36)
-        btnSimpan.TabIndex = 14
-        btnSimpan.Text = "Simpan"
+        btnSimpan.TabIndex = 0
+        btnSimpan.Text = "Tambah Pasien"
 
-        btnUbah.Enabled = False
-        btnUbah.Location = New Point(192, 444)
-        btnUbah.Name = "btnUbah"
-        btnUbah.Size = New Size(164, 36)
-        btnUbah.TabIndex = 15
-        btnUbah.Text = "Ubah"
-
-        btnHapus.Enabled = False
-        btnHapus.Location = New Point(16, 488)
-        btnHapus.Name = "btnHapus"
-        btnHapus.Size = New Size(164, 36)
-        btnHapus.TabIndex = 16
-        btnHapus.Text = "Hapus"
-
-        btnBersihkan.Location = New Point(192, 488)
+        btnBersihkan.Dock = DockStyle.Fill
+        btnBersihkan.Margin = New Padding(0, 0, 4, 0)
         btnBersihkan.Name = "btnBersihkan"
-        btnBersihkan.Size = New Size(164, 36)
-        btnBersihkan.TabIndex = 17
-        btnBersihkan.Text = "Bersihkan"
+        btnBersihkan.TabIndex = 1
+        btnBersihkan.Text = "Batal"
+
+        btnHapus.Dock = DockStyle.Fill
+        btnHapus.Enabled = False
+        btnHapus.Margin = New Padding(4, 0, 0, 0)
+        btnHapus.Name = "btnHapus"
+        btnHapus.TabIndex = 2
+        btnHapus.Text = "Hapus"
 
         errPasien.ContainerControl = Me
 
@@ -473,6 +481,7 @@ Partial Class FrmPasien
         CType(errPasien, ComponentModel.ISupportInitialize).EndInit()
         grpJenisKelamin.ResumeLayout(False)
         grpJenisKelamin.PerformLayout()
+        tlpTombol.ResumeLayout(False)
         pnlEditor.ResumeLayout(False)
         pnlEditor.PerformLayout()
         pnlRingkasanPasien.ResumeLayout(False)
@@ -530,8 +539,8 @@ Partial Class FrmPasien
     Friend WithEvents txtAlamat As TextBox
     Friend WithEvents lblNoHp As Label
     Friend WithEvents txtNoHp As TextBox
+    Friend WithEvents tlpTombol As TableLayoutPanel
     Friend WithEvents btnSimpan As Guna2Button
-    Friend WithEvents btnUbah As Guna2Button
     Friend WithEvents btnHapus As Guna2Button
     Friend WithEvents btnBersihkan As Guna2Button
     Friend WithEvents errPasien As ErrorProvider

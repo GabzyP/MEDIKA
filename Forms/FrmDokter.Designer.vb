@@ -25,8 +25,6 @@ Partial Class FrmDokter
             Dim CustomizableEdges4 As Guna.UI2.WinForms.Suite.CustomizableEdges = New Suite.CustomizableEdges()
             Dim CustomizableEdges5 As Guna.UI2.WinForms.Suite.CustomizableEdges = New Suite.CustomizableEdges()
             Dim CustomizableEdges6 As Guna.UI2.WinForms.Suite.CustomizableEdges = New Suite.CustomizableEdges()
-            Dim CustomizableEdges7 As Guna.UI2.WinForms.Suite.CustomizableEdges = New Suite.CustomizableEdges()
-            Dim CustomizableEdges8 As Guna.UI2.WinForms.Suite.CustomizableEdges = New Suite.CustomizableEdges()
             Dim CustomizableEdges9 As Guna.UI2.WinForms.Suite.CustomizableEdges = New Suite.CustomizableEdges()
             Dim CustomizableEdges10 As Guna.UI2.WinForms.Suite.CustomizableEdges = New Suite.CustomizableEdges()
             Dim CustomizableEdges11 As Guna.UI2.WinForms.Suite.CustomizableEdges = New Suite.CustomizableEdges()
@@ -65,7 +63,6 @@ Partial Class FrmDokter
             chkAktif = New CheckBox()
             tlpTombol = New TableLayoutPanel()
             btnSimpan = New Guna2Button()
-            btnUbah = New Guna2Button()
             btnHapus = New Guna2Button()
             btnBersihkan = New Guna2Button()
             errDokter = New ErrorProvider(components)
@@ -527,76 +524,53 @@ Partial Class FrmDokter
             tlpTombol.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50F))
             tlpTombol.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50F))
             tlpTombol.Controls.Add(btnSimpan, 0, 0)
-            tlpTombol.Controls.Add(btnUbah, 1, 0)
-            tlpTombol.Controls.Add(btnHapus, 0, 1)
-            tlpTombol.Controls.Add(btnBersihkan, 1, 1)
+            tlpTombol.Controls.Add(btnBersihkan, 0, 1)
+            tlpTombol.Controls.Add(btnHapus, 1, 1)
             tlpTombol.Dock = DockStyle.Top
-            tlpTombol.Location = New Point(0, 470)
             tlpTombol.Margin = New Padding(0, 0, 0, 5)
             tlpTombol.Name = "tlpTombol"
             tlpTombol.RowCount = 2
             tlpTombol.RowStyles.Add(New RowStyle())
             tlpTombol.RowStyles.Add(New RowStyle())
-            tlpTombol.Size = New Size(296, 71)
+            tlpTombol.SetColumnSpan(btnSimpan, 2)
             tlpTombol.TabIndex = 10
             ' 
             ' btnSimpan
             ' 
             btnSimpan.CustomizableEdges = CustomizableEdges5
             btnSimpan.Dock = DockStyle.Top
-            btnSimpan.Font = New Font("Segoe UI", 9F)
             btnSimpan.ForeColor = Color.White
-            btnSimpan.Location = New Point(0, 0)
-            btnSimpan.Margin = New Padding(0, 0, 5, 7)
+            btnSimpan.Margin = New Padding(0, 0, 0, 7)
             btnSimpan.Name = "btnSimpan"
             btnSimpan.ShadowDecoration.CustomizableEdges = CustomizableEdges6
-            btnSimpan.Size = New Size(143, 32)
+            btnSimpan.Size = New Size(296, 36)
             btnSimpan.TabIndex = 0
-            btnSimpan.Text = "Simpan"
+            btnSimpan.Text = "Tambah Dokter"
             ' 
-            ' btnUbah
+            ' btnBersihkan
             ' 
-            btnUbah.CustomizableEdges = CustomizableEdges7
-            btnUbah.Dock = DockStyle.Top
-            btnUbah.Enabled = False
-            btnUbah.Font = New Font("Segoe UI", 9F)
-            btnUbah.ForeColor = Color.White
-            btnUbah.Location = New Point(153, 0)
-            btnUbah.Margin = New Padding(5, 0, 0, 7)
-            btnUbah.Name = "btnUbah"
-            btnUbah.ShadowDecoration.CustomizableEdges = CustomizableEdges8
-            btnUbah.Size = New Size(143, 32)
-            btnUbah.TabIndex = 1
-            btnUbah.Text = "Ubah"
+            btnBersihkan.CustomizableEdges = CustomizableEdges11
+            btnBersihkan.Dock = DockStyle.Top
+            btnBersihkan.ForeColor = Color.White
+            btnBersihkan.Margin = New Padding(0, 0, 5, 0)
+            btnBersihkan.Name = "btnBersihkan"
+            btnBersihkan.ShadowDecoration.CustomizableEdges = CustomizableEdges12
+            btnBersihkan.Size = New Size(143, 36)
+            btnBersihkan.TabIndex = 1
+            btnBersihkan.Text = "Batal"
             ' 
             ' btnHapus
             ' 
             btnHapus.CustomizableEdges = CustomizableEdges9
             btnHapus.Dock = DockStyle.Top
             btnHapus.Enabled = False
-            btnHapus.Font = New Font("Segoe UI", 9F)
             btnHapus.ForeColor = Color.White
-            btnHapus.Location = New Point(0, 39)
-            btnHapus.Margin = New Padding(0, 0, 5, 0)
+            btnHapus.Margin = New Padding(5, 0, 0, 0)
             btnHapus.Name = "btnHapus"
             btnHapus.ShadowDecoration.CustomizableEdges = CustomizableEdges10
-            btnHapus.Size = New Size(143, 32)
+            btnHapus.Size = New Size(143, 36)
             btnHapus.TabIndex = 2
             btnHapus.Text = "Hapus"
-            ' 
-            ' btnBersihkan
-            ' 
-            btnBersihkan.CustomizableEdges = CustomizableEdges11
-            btnBersihkan.Dock = DockStyle.Top
-            btnBersihkan.Font = New Font("Segoe UI", 9F)
-            btnBersihkan.ForeColor = Color.White
-            btnBersihkan.Location = New Point(153, 39)
-            btnBersihkan.Margin = New Padding(5, 0, 0, 0)
-            btnBersihkan.Name = "btnBersihkan"
-            btnBersihkan.ShadowDecoration.CustomizableEdges = CustomizableEdges12
-            btnBersihkan.Size = New Size(143, 32)
-            btnBersihkan.TabIndex = 3
-            btnBersihkan.Text = "Bersihkan"
             ' 
             ' errDokter
             ' 
@@ -672,7 +646,6 @@ Partial Class FrmDokter
     Friend WithEvents chkAktif As CheckBox
     Friend WithEvents tlpTombol As TableLayoutPanel
     Friend WithEvents btnSimpan As Guna2Button
-    Friend WithEvents btnUbah As Guna2Button
     Friend WithEvents btnHapus As Guna2Button
     Friend WithEvents btnBersihkan As Guna2Button
     Friend WithEvents errDokter As ErrorProvider

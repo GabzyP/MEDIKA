@@ -67,7 +67,6 @@ Partial Class FrmObat
         dtpKedaluwarsa = New DateTimePicker()
         tlpTombol = New TableLayoutPanel()
         btnSimpan = New Guna2Button()
-        btnUbah = New Guna2Button()
         btnHapus = New Guna2Button()
         btnBersihkan = New Guna2Button()
         btnObatMasuk = New Guna2Button()
@@ -344,12 +343,10 @@ Partial Class FrmObat
         tlpEditor.Controls.Add(lblKedaluwarsa, 0, 11)
         tlpEditor.Controls.Add(dtpKedaluwarsa, 0, 12)
         tlpEditor.Controls.Add(tlpTombol, 0, 13)
-        tlpEditor.Controls.Add(btnObatMasuk, 0, 14)
         tlpEditor.Dock = DockStyle.Top
         tlpEditor.Margin = New Padding(0)
         tlpEditor.Name = "tlpEditor"
-        tlpEditor.RowCount = 15
-        tlpEditor.RowStyles.Add(New RowStyle(SizeType.AutoSize))
+        tlpEditor.RowCount = 14
         tlpEditor.RowStyles.Add(New RowStyle(SizeType.AutoSize))
         tlpEditor.RowStyles.Add(New RowStyle(SizeType.AutoSize))
         tlpEditor.RowStyles.Add(New RowStyle(SizeType.AutoSize))
@@ -557,53 +554,48 @@ Partial Class FrmObat
         tlpTombol.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50.0F))
         tlpTombol.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50.0F))
         tlpTombol.Controls.Add(btnSimpan, 0, 0)
-        tlpTombol.Controls.Add(btnUbah, 1, 0)
-        tlpTombol.Controls.Add(btnHapus, 0, 1)
-        tlpTombol.Controls.Add(btnBersihkan, 1, 1)
+        tlpTombol.Controls.Add(btnBersihkan, 0, 1)
+        tlpTombol.Controls.Add(btnHapus, 1, 1)
+        tlpTombol.Controls.Add(btnObatMasuk, 0, 2)
         tlpTombol.Dock = DockStyle.Top
         tlpTombol.Margin = New Padding(0, 0, 0, 8)
         tlpTombol.Name = "tlpTombol"
-        tlpTombol.RowCount = 2
+        tlpTombol.RowCount = 3
         tlpTombol.RowStyles.Add(New RowStyle(SizeType.AutoSize))
         tlpTombol.RowStyles.Add(New RowStyle(SizeType.AutoSize))
+        tlpTombol.RowStyles.Add(New RowStyle(SizeType.AutoSize))
+        tlpTombol.SetColumnSpan(btnSimpan, 2)
+        tlpTombol.SetColumnSpan(btnObatMasuk, 2)
         tlpTombol.TabIndex = 13
 
         btnSimpan.Dock = DockStyle.Top
-        btnSimpan.Margin = New Padding(0, 0, 6, 8)
+        btnSimpan.Margin = New Padding(0, 0, 0, 8)
         btnSimpan.Name = "btnSimpan"
-        btnSimpan.Size = New Size(156, 36)
+        btnSimpan.Size = New Size(324, 36)
         btnSimpan.TabIndex = 0
-        btnSimpan.Text = "Simpan"
+        btnSimpan.Text = "Tambah Obat"
 
-        btnUbah.Dock = DockStyle.Top
-        btnUbah.Enabled = False
-        btnUbah.Margin = New Padding(6, 0, 0, 8)
-        btnUbah.Name = "btnUbah"
-        btnUbah.Size = New Size(156, 36)
-        btnUbah.TabIndex = 1
-        btnUbah.Text = "Ubah"
+        btnBersihkan.Dock = DockStyle.Top
+        btnBersihkan.Margin = New Padding(0, 0, 5, 8)
+        btnBersihkan.Name = "btnBersihkan"
+        btnBersihkan.Size = New Size(156, 36)
+        btnBersihkan.TabIndex = 1
+        btnBersihkan.Text = "Batal"
 
         btnHapus.Dock = DockStyle.Top
         btnHapus.Enabled = False
-        btnHapus.Margin = New Padding(0, 0, 6, 0)
+        btnHapus.Margin = New Padding(5, 0, 0, 8)
         btnHapus.Name = "btnHapus"
         btnHapus.Size = New Size(156, 36)
         btnHapus.TabIndex = 2
         btnHapus.Text = "Hapus"
 
-        btnBersihkan.Dock = DockStyle.Top
-        btnBersihkan.Margin = New Padding(6, 0, 0, 0)
-        btnBersihkan.Name = "btnBersihkan"
-        btnBersihkan.Size = New Size(156, 36)
-        btnBersihkan.TabIndex = 3
-        btnBersihkan.Text = "Bersihkan"
-
         btnObatMasuk.Dock = DockStyle.Top
         btnObatMasuk.Enabled = False
-        btnObatMasuk.Margin = New Padding(0, 0, 0, 8)
+        btnObatMasuk.Margin = New Padding(0, 0, 0, 0)
         btnObatMasuk.Name = "btnObatMasuk"
         btnObatMasuk.Size = New Size(324, 36)
-        btnObatMasuk.TabIndex = 14
+        btnObatMasuk.TabIndex = 3
         btnObatMasuk.Text = "Obat Masuk"
 
         errObat.ContainerControl = Me
@@ -696,7 +688,6 @@ Partial Class FrmObat
     Friend WithEvents dtpKedaluwarsa As DateTimePicker
     Friend WithEvents tlpTombol As TableLayoutPanel
     Friend WithEvents btnSimpan As Guna2Button
-    Friend WithEvents btnUbah As Guna2Button
     Friend WithEvents btnHapus As Guna2Button
     Friend WithEvents btnBersihkan As Guna2Button
     Friend WithEvents btnObatMasuk As Guna2Button

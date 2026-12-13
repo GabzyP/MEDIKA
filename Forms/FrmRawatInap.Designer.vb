@@ -305,7 +305,7 @@ Namespace Forms
             lblJudulAdmisi.BackColor = Color.Transparent
             lblJudulAdmisi.Location = New Point(16, 14)
             lblJudulAdmisi.Name = "lblJudulAdmisi"
-            lblJudulAdmisi.Text = "Admisi / Check-In Rawat Inap"
+            lblJudulAdmisi.Text = "Admisi / Check-In"
 
             lblKunjungan.AutoSize = True
             lblKunjungan.BackColor = Color.Transparent

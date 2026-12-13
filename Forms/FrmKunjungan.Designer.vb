@@ -36,8 +36,8 @@ Partial Class FrmKunjungan
         txtTindakan = New TextBox()
         lblBiaya = New Label()
         txtBiaya = New TextBox()
+        tlpTombol = New TableLayoutPanel()
         btnSimpan = New Guna2Button()
-        btnUbah = New Guna2Button()
         btnHapus = New Guna2Button()
         btnBersihkan = New Guna2Button()
         btnOrderLab = New Guna2Button()
@@ -92,6 +92,7 @@ Partial Class FrmKunjungan
         CType(dgvResepDetail, ComponentModel.ISupportInitialize).BeginInit()
         CType(errKunjungan, ComponentModel.ISupportInitialize).BeginInit()
         pnlEditor.SuspendLayout()
+        tlpTombol.SuspendLayout()
         pnlResep.SuspendLayout()
         pnlKanan.SuspendLayout()
         pnlGridKunjungan.SuspendLayout()
@@ -102,10 +103,7 @@ Partial Class FrmKunjungan
         pnlEditor.AutoScroll = True
         pnlEditor.Controls.Add(pnlResep)
         pnlEditor.Controls.Add(btnOrderLab)
-        pnlEditor.Controls.Add(btnBersihkan)
-        pnlEditor.Controls.Add(btnHapus)
-        pnlEditor.Controls.Add(btnUbah)
-        pnlEditor.Controls.Add(btnSimpan)
+        pnlEditor.Controls.Add(tlpTombol)
         pnlEditor.Controls.Add(txtBiaya)
         pnlEditor.Controls.Add(lblBiaya)
         pnlEditor.Controls.Add(txtTindakan)
@@ -238,31 +236,41 @@ Partial Class FrmKunjungan
         txtBiaya.TabIndex = 15
         txtBiaya.Text = "0"
 
-        btnSimpan.Location = New Point(16, 554)
+        tlpTombol.BackColor = Color.Transparent
+        tlpTombol.ColumnCount = 2
+        tlpTombol.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50.0F))
+        tlpTombol.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50.0F))
+        tlpTombol.Controls.Add(btnSimpan, 0, 0)
+        tlpTombol.Controls.Add(btnBersihkan, 0, 1)
+        tlpTombol.Controls.Add(btnHapus, 1, 1)
+        tlpTombol.Location = New Point(16, 554)
+        tlpTombol.Margin = New Padding(0)
+        tlpTombol.Name = "tlpTombol"
+        tlpTombol.RowCount = 2
+        tlpTombol.RowStyles.Add(New RowStyle(SizeType.Absolute, 44.0F))
+        tlpTombol.RowStyles.Add(New RowStyle(SizeType.Absolute, 36.0F))
+        tlpTombol.SetColumnSpan(btnSimpan, 2)
+        tlpTombol.Size = New Size(332, 80)
+        tlpTombol.TabIndex = 16
+
+        btnSimpan.Dock = DockStyle.Fill
+        btnSimpan.Margin = New Padding(0, 0, 0, 8)
         btnSimpan.Name = "btnSimpan"
-        btnSimpan.Size = New Size(160, 36)
-        btnSimpan.TabIndex = 16
-        btnSimpan.Text = "Simpan"
+        btnSimpan.TabIndex = 0
+        btnSimpan.Text = "Simpan Kunjungan"
 
-        btnUbah.Enabled = False
-        btnUbah.Location = New Point(188, 554)
-        btnUbah.Name = "btnUbah"
-        btnUbah.Size = New Size(160, 36)
-        btnUbah.TabIndex = 17
-        btnUbah.Text = "Ubah"
-
-        btnHapus.Enabled = False
-        btnHapus.Location = New Point(16, 598)
-        btnHapus.Name = "btnHapus"
-        btnHapus.Size = New Size(160, 36)
-        btnHapus.TabIndex = 18
-        btnHapus.Text = "Hapus"
-
-        btnBersihkan.Location = New Point(188, 598)
+        btnBersihkan.Dock = DockStyle.Fill
+        btnBersihkan.Margin = New Padding(0, 0, 4, 0)
         btnBersihkan.Name = "btnBersihkan"
-        btnBersihkan.Size = New Size(160, 36)
-        btnBersihkan.TabIndex = 19
-        btnBersihkan.Text = "Bersihkan"
+        btnBersihkan.TabIndex = 1
+        btnBersihkan.Text = "Batal"
+
+        btnHapus.Dock = DockStyle.Fill
+        btnHapus.Enabled = False
+        btnHapus.Margin = New Padding(4, 0, 0, 0)
+        btnHapus.Name = "btnHapus"
+        btnHapus.TabIndex = 2
+        btnHapus.Text = "Hapus"
 
         btnOrderLab.Enabled = False
         btnOrderLab.Location = New Point(16, 642)
@@ -579,6 +587,7 @@ Partial Class FrmKunjungan
         pnlKanan.ResumeLayout(False)
         pnlResep.ResumeLayout(False)
         pnlResep.PerformLayout()
+        tlpTombol.ResumeLayout(False)
         pnlEditor.ResumeLayout(False)
         pnlEditor.PerformLayout()
         ResumeLayout(False)
@@ -601,8 +610,8 @@ Partial Class FrmKunjungan
     Friend WithEvents txtTindakan As TextBox
     Friend WithEvents lblBiaya As Label
     Friend WithEvents txtBiaya As TextBox
+    Friend WithEvents tlpTombol As TableLayoutPanel
     Friend WithEvents btnSimpan As Guna2Button
-    Friend WithEvents btnUbah As Guna2Button
     Friend WithEvents btnHapus As Guna2Button
     Friend WithEvents btnBersihkan As Guna2Button
     Friend WithEvents btnOrderLab As Guna2Button

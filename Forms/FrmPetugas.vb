@@ -8,6 +8,8 @@ Namespace Forms
         Private _selectedId As Integer?
         Private _selectedRole As String = String.Empty
         Private _selectedAktif As Boolean
+        Private _iconSimpanBaru As Bitmap
+        Private _iconSimpanUbah As Bitmap
 
         Public Sub New()
             InitializeComponent()
@@ -36,20 +38,42 @@ Namespace Forms
             chkAktif.Font = Theme.FontBiasa
             chkAktif.ForeColor = Theme.WarnaTeks
 
-            Theme.StylePrimaryButton(btnSimpan)
-            btnSimpan.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Tambah, Color.White, 16)
-            btnSimpan.ImageOffset = New Point(-4, 0)
+            _iconSimpanBaru = IconHelper.GetIconBitmap(IconHelper.AppIcon.Tambah, Color.White, 16)
+            _iconSimpanUbah = IconHelper.GetIconBitmap(IconHelper.AppIcon.Edit, Color.White, 16)
 
-            Theme.StyleSecondaryButton(btnUbah)
-            btnUbah.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Edit, Theme.WarnaUtama, 16)
-            btnUbah.ImageOffset = New Point(-4, 0)
+            Theme.StylePrimaryButton(btnSimpan)
+            btnSimpan.ImageOffset = New Point(-4, 0)
 
             Theme.StyleDangerButton(btnHapus)
             btnHapus.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Hapus, Color.White, 16)
             btnHapus.ImageOffset = New Point(-4, 0)
 
             Theme.StyleSecondaryButton(btnBersihkan)
+            UpdateEditorButtonState()
             Theme.NormalizeNativeInputs(Me)
+        End Sub
+
+        Private Sub FrmPetugas_FormClosed(sender As Object, e As FormClosedEventArgs) Handles MyBase.FormClosed
+            btnSimpan.Image = Nothing
+            If _iconSimpanBaru IsNot Nothing Then _iconSimpanBaru.Dispose()
+            If _iconSimpanUbah IsNot Nothing Then _iconSimpanUbah.Dispose()
+            Dim oldHapus As Image = btnHapus.Image
+            btnHapus.Image = Nothing
+            If oldHapus IsNot Nothing Then oldHapus.Dispose()
+        End Sub
+
+        Private Sub UpdateEditorButtonState()
+            If _selectedId.HasValue Then
+                btnSimpan.Text = "Simpan Perubahan"
+                btnSimpan.Image = _iconSimpanUbah
+                btnSimpan.Enabled = True
+                btnHapus.Enabled = True
+            Else
+                btnSimpan.Text = "Tambah Petugas"
+                btnSimpan.Image = _iconSimpanBaru
+                btnSimpan.Enabled = True
+                btnHapus.Enabled = False
+            End If
         End Sub
 
         Private Sub FrmPetugas_Load(sender As Object, e As EventArgs) Handles MyBase.Load
@@ -127,6 +151,14 @@ Namespace Forms
         End Function
 
         Private Sub btnSimpan_Click(sender As Object, e As EventArgs) Handles btnSimpan.Click
+            If _selectedId.HasValue Then
+                SimpanPerubahan()
+            Else
+                SimpanBaru()
+            End If
+        End Sub
+
+        Private Sub SimpanBaru()
             If Not ValidateInput(True) Then Return
             Try
                 Dim parameters As New Dictionary(Of String, Object) From {
@@ -142,12 +174,12 @@ Namespace Forms
                 AppEvents.RaiseDataChanged()
                 MessageBox.Show("Akun petugas berhasil ditambahkan.", "Informasi", MessageBoxButtons.OK, MessageBoxIcon.Information)
             Catch ex As Exception
-                AppLogger.LogError("FrmPetugas.btnSimpan_Click", ex)
+                AppLogger.LogError("FrmPetugas.SimpanBaru", ex)
                 MessageBox.Show("Data petugas tidak dapat disimpan.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
 
-        Private Sub btnUbah_Click(sender As Object, e As EventArgs) Handles btnUbah.Click
+        Private Sub SimpanPerubahan()
             If Not _selectedId.HasValue OrElse Not ValidateInput(False) Then Return
 
             Dim targetId As Integer = _selectedId.Value
@@ -196,7 +228,7 @@ Namespace Forms
                 AppEvents.RaiseDataChanged()
                 MessageBox.Show("Data petugas berhasil diperbarui.", "Informasi", MessageBoxButtons.OK, MessageBoxIcon.Information)
             Catch ex As Exception
-                AppLogger.LogError("FrmPetugas.btnUbah_Click", ex)
+                AppLogger.LogError("FrmPetugas.SimpanPerubahan", ex)
                 MessageBox.Show("Data petugas tidak dapat diperbarui.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
         End Sub
@@ -246,9 +278,7 @@ Namespace Forms
                 chkAktif.Checked = _selectedAktif
                 errPetugas.Clear()
 
-                btnSimpan.Enabled = False
-                btnUbah.Enabled = True
-                btnHapus.Enabled = True
+                UpdateEditorButtonState()
             Catch ex As Exception
                 AppLogger.LogError("FrmPetugas.dgvPetugas_CellClick", ex)
                 MessageBox.Show("Data petugas yang dipilih tidak dapat dibuka.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
@@ -281,9 +311,7 @@ Namespace Forms
             txtPassword.Clear()
             chkAktif.Checked = True
             errPetugas.Clear()
-            btnSimpan.Enabled = True
-            btnUbah.Enabled = False
-            btnHapus.Enabled = False
+            UpdateEditorButtonState()
         End Sub
     End Class
 End Namespace

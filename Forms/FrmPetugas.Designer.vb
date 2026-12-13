@@ -32,8 +32,8 @@ Namespace Forms
             txtPassword = New TextBox()
             lblHintPassword = New Label()
             chkAktif = New CheckBox()
+            tlpTombol = New TableLayoutPanel()
             btnSimpan = New Guna2Button()
-            btnUbah = New Guna2Button()
             btnHapus = New Guna2Button()
             btnBersihkan = New Guna2Button()
             tlpKanan = New TableLayoutPanel()
@@ -53,6 +53,7 @@ Namespace Forms
             errPetugas = New ErrorProvider(components)
             tlpMain.SuspendLayout()
             pnlEditor.SuspendLayout()
+            tlpTombol.SuspendLayout()
             tlpKanan.SuspendLayout()
             pnlFilter.SuspendLayout()
             pnlGridPetugas.SuspendLayout()
@@ -76,10 +77,7 @@ Namespace Forms
 
             ' pnlEditor
             pnlEditor.AutoScroll = True
-            pnlEditor.Controls.Add(btnBersihkan)
-            pnlEditor.Controls.Add(btnHapus)
-            pnlEditor.Controls.Add(btnUbah)
-            pnlEditor.Controls.Add(btnSimpan)
+            pnlEditor.Controls.Add(tlpTombol)
             pnlEditor.Controls.Add(chkAktif)
             pnlEditor.Controls.Add(lblHintPassword)
             pnlEditor.Controls.Add(txtPassword)
@@ -182,29 +180,41 @@ Namespace Forms
             chkAktif.Text = "Akun Aktif"
             chkAktif.UseVisualStyleBackColor = False
 
-            btnSimpan.Location = New Point(18, 360)
+            tlpTombol.BackColor = Color.Transparent
+            tlpTombol.ColumnCount = 2
+            tlpTombol.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50.0F))
+            tlpTombol.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50.0F))
+            tlpTombol.Controls.Add(btnSimpan, 0, 0)
+            tlpTombol.Controls.Add(btnBersihkan, 0, 1)
+            tlpTombol.Controls.Add(btnHapus, 1, 1)
+            tlpTombol.Location = New Point(18, 360)
+            tlpTombol.Margin = New Padding(0)
+            tlpTombol.Name = "tlpTombol"
+            tlpTombol.RowCount = 2
+            tlpTombol.RowStyles.Add(New RowStyle(SizeType.Absolute, 44.0F))
+            tlpTombol.RowStyles.Add(New RowStyle(SizeType.Absolute, 36.0F))
+            tlpTombol.SetColumnSpan(btnSimpan, 2)
+            tlpTombol.Size = New Size(298, 80)
+            tlpTombol.TabIndex = 11
+
+            btnSimpan.Dock = DockStyle.Fill
+            btnSimpan.Margin = New Padding(0, 0, 0, 8)
             btnSimpan.Name = "btnSimpan"
-            btnSimpan.Size = New Size(143, 36)
-            btnSimpan.TabIndex = 11
-            btnSimpan.Text = "Simpan"
+            btnSimpan.TabIndex = 0
+            btnSimpan.Text = "Tambah Petugas"
 
-            btnUbah.Location = New Point(173, 360)
-            btnUbah.Name = "btnUbah"
-            btnUbah.Size = New Size(143, 36)
-            btnUbah.TabIndex = 12
-            btnUbah.Text = "Ubah"
-
-            btnHapus.Location = New Point(18, 406)
-            btnHapus.Name = "btnHapus"
-            btnHapus.Size = New Size(143, 36)
-            btnHapus.TabIndex = 13
-            btnHapus.Text = "Hapus"
-
-            btnBersihkan.Location = New Point(173, 406)
+            btnBersihkan.Dock = DockStyle.Fill
+            btnBersihkan.Margin = New Padding(0, 0, 4, 0)
             btnBersihkan.Name = "btnBersihkan"
-            btnBersihkan.Size = New Size(143, 36)
-            btnBersihkan.TabIndex = 14
-            btnBersihkan.Text = "Bersihkan"
+            btnBersihkan.TabIndex = 1
+            btnBersihkan.Text = "Batal"
+
+            btnHapus.Dock = DockStyle.Fill
+            btnHapus.Enabled = False
+            btnHapus.Margin = New Padding(4, 0, 0, 0)
+            btnHapus.Name = "btnHapus"
+            btnHapus.TabIndex = 2
+            btnHapus.Text = "Hapus"
 
             ' tlpKanan
             tlpKanan.ColumnCount = 1
@@ -323,6 +333,7 @@ Namespace Forms
             pnlFilter.ResumeLayout(False)
             pnlFilter.PerformLayout()
             tlpKanan.ResumeLayout(False)
+            tlpTombol.ResumeLayout(False)
             pnlEditor.ResumeLayout(False)
             pnlEditor.PerformLayout()
             tlpMain.ResumeLayout(False)
@@ -342,8 +353,8 @@ Namespace Forms
         Friend WithEvents txtPassword As TextBox
         Friend WithEvents lblHintPassword As Label
         Friend WithEvents chkAktif As CheckBox
+        Friend WithEvents tlpTombol As TableLayoutPanel
         Friend WithEvents btnSimpan As Guna2Button
-        Friend WithEvents btnUbah As Guna2Button
         Friend WithEvents btnHapus As Guna2Button
         Friend WithEvents btnBersihkan As Guna2Button
         Friend WithEvents tlpKanan As TableLayoutPanel
