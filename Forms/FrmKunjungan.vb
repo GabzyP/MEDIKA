@@ -163,8 +163,13 @@ Namespace Forms
             End If
 
             UpdateResepTotal()
-            lblJudulResep.Text = If(String.IsNullOrEmpty(_selectedResepStatus), "Resep Obat", $"Resep Obat ({_selectedResepStatus})")
-            pnlResep.Enabled = String.IsNullOrEmpty(_selectedResepStatus) OrElse _selectedResepStatus = "Menunggu"
+            Dim isPaid As Boolean = IsVisitPaid(idKunjungan)
+            If isPaid Then
+                lblJudulResep.Text = If(String.IsNullOrEmpty(_selectedResepStatus), "Resep Obat (Lunas)", $"Resep Obat ({_selectedResepStatus} · Lunas)")
+            Else
+                lblJudulResep.Text = If(String.IsNullOrEmpty(_selectedResepStatus), "Resep Obat", $"Resep Obat ({_selectedResepStatus})")
+            End If
+            pnlResep.Enabled = (Not isPaid) AndAlso (String.IsNullOrEmpty(_selectedResepStatus) OrElse _selectedResepStatus = "Menunggu")
         End Sub
 
         Public Sub RefreshData()
@@ -189,7 +194,12 @@ Namespace Forms
                 _filteredTable = Db.GetTable(sql, parameters)
                 dgvKunjungan.DataSource = _filteredTable
                 UpdateSummary()
-                If _selectedId.HasValue Then LoadResepForVisit(_selectedId.Value)
+                If _selectedId.HasValue Then
+                    LoadResepForVisit(_selectedId.Value)
+                    Dim isPaid As Boolean = IsVisitPaid(_selectedId.Value)
+                    ApplyVisitLockState(isPaid)
+                    UpdateOrderLabButtonLabel(_selectedId.Value, isPaid)
+                End If
             Catch ex As Exception
                 AppLogger.LogError("FrmKunjungan.RefreshData", ex)
                 MessageBox.Show("Data kunjungan tidak dapat dimuat.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
@@ -309,6 +319,18 @@ Namespace Forms
                 parameters.Add("@id", _selectedId.Value)
 
                 Using connection As SqliteConnection = Db.GetConnection(), transaction As SqliteTransaction = connection.BeginTransaction()
+                    Dim sudahLunas As Integer = Convert.ToInt32(Db.ExecuteScalar(
+                        "SELECT COUNT(*) FROM tb_pembayaran WHERE id_kunjungan = @id AND status_bayar = 'Lunas';",
+                        New Dictionary(Of String, Object) From {{"@id", _selectedId.Value}},
+                        transaction))
+                    If sudahLunas > 0 Then
+                        transaction.Rollback()
+                        MessageBox.Show("Kunjungan ini sudah dibayar lunas sehingga data kunjungan dan resep tidak dapat diubah.", "Kunjungan Sudah Lunas", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                        SetNewMode()
+                        RefreshData()
+                        Return
+                    End If
+
                     Db.ExecuteNonQuery("UPDATE tb_kunjungan SET id_pasien=@pasien,tgl_kunjungan=@tanggal,keluhan=@keluhan,diagnosa=@diagnosa,tindakan=@tindakan,biaya=@biaya WHERE id_kunjungan=@id;", parameters, transaction)
                     SavePrescriptionInTransaction(_selectedId.Value, Convert.ToString(parameters("@tanggal")), transaction)
                     transaction.Commit()
@@ -324,6 +346,12 @@ Namespace Forms
         End Sub
 
         Private Sub SavePrescriptionInTransaction(idKunjungan As Integer, tglResep As String, transaction As SqliteTransaction)
+            Dim sudahLunas As Integer = Convert.ToInt32(Db.ExecuteScalar(
+                "SELECT COUNT(*) FROM tb_pembayaran WHERE id_kunjungan = @id AND status_bayar = 'Lunas';",
+                New Dictionary(Of String, Object) From {{"@id", idKunjungan}},
+                transaction))
+            If sudahLunas > 0 Then Return
+
             Dim canEditResep As Boolean = String.IsNullOrEmpty(_selectedResepStatus) OrElse _selectedResepStatus = "Menunggu"
             If Not canEditResep Then Return
 
@@ -477,9 +505,7 @@ Namespace Forms
                 LoadResepForVisit(_selectedId.Value)
                 Dim isPaid As Boolean = IsVisitPaid(_selectedId.Value)
                 btnSimpan.Enabled = False
-                btnUbah.Enabled = True
-                btnHapus.Enabled = True
-                btnOrderLab.Enabled = Not isPaid
+                ApplyVisitLockState(isPaid)
                 UpdateOrderLabButtonLabel(_selectedId.Value, isPaid)
             Catch ex As Exception
                 AppLogger.LogError("FrmKunjungan.dgvKunjungan_CellClick", ex)
@@ -589,11 +615,27 @@ Namespace Forms
             SetNewMode()
         End Sub
 
+        Private Sub ApplyVisitLockState(isPaid As Boolean)
+            btnUbah.Enabled = Not isPaid
+            btnHapus.Enabled = Not isPaid
+            btnOrderLab.Enabled = Not isPaid
+            txtKeluhan.ReadOnly = isPaid
+            txtDiagnosa.ReadOnly = isPaid
+            txtTindakan.ReadOnly = isPaid
+            txtBiaya.ReadOnly = isPaid
+            dtpTglKunjungan.Enabled = Not isPaid
+        End Sub
+
         Private Sub SetNewMode()
             _selectedId = Nothing
             _selectedResepId = Nothing
             _selectedResepStatus = String.Empty
             cmbAntrean.Enabled = True
+            txtKeluhan.ReadOnly = False
+            txtDiagnosa.ReadOnly = False
+            txtTindakan.ReadOnly = False
+            txtBiaya.ReadOnly = False
+            dtpTglKunjungan.Enabled = True
             txtPasienInfo.Clear()
             txtPoliInfo.Clear()
             txtKeluhan.Clear()
