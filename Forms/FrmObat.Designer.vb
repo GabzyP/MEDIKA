@@ -43,6 +43,10 @@ Partial Class FrmObat
         flpObat = New FlowLayoutPanel()
         pnlEditor = New RoundedPanel()
         lblJudulEditor = New Label()
+        picFotoObat = New PictureBox()
+        lblFotoObat = New Label()
+        btnPilihFoto = New Guna2Button()
+        btnHapusFoto = New Guna2Button()
         lblKodeObat = New Label()
         txtKodeObat = New TextBox()
         lblNamaObat = New Label()
@@ -63,7 +67,9 @@ Partial Class FrmObat
         btnBersihkan = New Guna2Button()
         btnObatMasuk = New Guna2Button()
         errObat = New ErrorProvider(components)
+        dlgPilihFoto = New OpenFileDialog()
         CType(errObat, ComponentModel.ISupportInitialize).BeginInit()
+        CType(picFotoObat, ComponentModel.ISupportInitialize).BeginInit()
         tlpMain.SuspendLayout()
         tlpKiri.SuspendLayout()
         tlpRingkasan.SuspendLayout()
@@ -300,6 +306,7 @@ Partial Class FrmObat
 
         ' pnlEditor
         pnlEditor.AutoScroll = True
+        pnlEditor.AutoScrollMargin = New Size(0, 16)
         pnlEditor.Controls.Add(btnObatMasuk)
         pnlEditor.Controls.Add(btnBersihkan)
         pnlEditor.Controls.Add(btnHapus)
@@ -319,6 +326,10 @@ Partial Class FrmObat
         pnlEditor.Controls.Add(lblNamaObat)
         pnlEditor.Controls.Add(txtKodeObat)
         pnlEditor.Controls.Add(lblKodeObat)
+        pnlEditor.Controls.Add(btnHapusFoto)
+        pnlEditor.Controls.Add(btnPilihFoto)
+        pnlEditor.Controls.Add(lblFotoObat)
+        pnlEditor.Controls.Add(picFotoObat)
         pnlEditor.Controls.Add(lblJudulEditor)
         pnlEditor.Dock = DockStyle.Fill
         pnlEditor.Margin = New Padding(0)
@@ -334,140 +345,171 @@ Partial Class FrmObat
         lblJudulEditor.TabIndex = 0
         lblJudulEditor.Text = "Detail Obat"
 
+        picFotoObat.BorderStyle = BorderStyle.FixedSingle
+        picFotoObat.Location = New Point(16, 48)
+        picFotoObat.Name = "picFotoObat"
+        picFotoObat.Size = New Size(76, 76)
+        picFotoObat.SizeMode = PictureBoxSizeMode.Zoom
+        picFotoObat.TabIndex = 1
+        picFotoObat.TabStop = False
+
+        lblFotoObat.AutoSize = True
+        lblFotoObat.BackColor = Color.Transparent
+        lblFotoObat.Location = New Point(104, 48)
+        lblFotoObat.Name = "lblFotoObat"
+        lblFotoObat.Size = New Size(72, 19)
+        lblFotoObat.TabIndex = 2
+        lblFotoObat.Text = "Foto Obat"
+
+        btnPilihFoto.Location = New Point(104, 72)
+        btnPilihFoto.Name = "btnPilihFoto"
+        btnPilihFoto.Size = New Size(112, 34)
+        btnPilihFoto.TabIndex = 3
+        btnPilihFoto.Text = "Pilih Foto"
+
+        btnHapusFoto.Location = New Point(224, 72)
+        btnHapusFoto.Name = "btnHapusFoto"
+        btnHapusFoto.Size = New Size(116, 34)
+        btnHapusFoto.TabIndex = 4
+        btnHapusFoto.Text = "Hapus Foto"
+
         lblKodeObat.AutoSize = True
         lblKodeObat.BackColor = Color.Transparent
-        lblKodeObat.Location = New Point(16, 52)
+        lblKodeObat.Location = New Point(16, 138)
         lblKodeObat.Name = "lblKodeObat"
         lblKodeObat.Size = New Size(76, 19)
-        lblKodeObat.TabIndex = 1
+        lblKodeObat.TabIndex = 5
         lblKodeObat.Text = "Kode Obat"
 
-        txtKodeObat.Location = New Point(16, 74)
+        txtKodeObat.Location = New Point(16, 160)
         txtKodeObat.Name = "txtKodeObat"
         txtKodeObat.PlaceholderText = "OBT-001"
         txtKodeObat.Size = New Size(324, 25)
-        txtKodeObat.TabIndex = 2
+        txtKodeObat.TabIndex = 6
 
         lblNamaObat.AutoSize = True
         lblNamaObat.BackColor = Color.Transparent
-        lblNamaObat.Location = New Point(16, 110)
+        lblNamaObat.Location = New Point(16, 196)
         lblNamaObat.Name = "lblNamaObat"
         lblNamaObat.Size = New Size(82, 19)
-        lblNamaObat.TabIndex = 3
+        lblNamaObat.TabIndex = 7
         lblNamaObat.Text = "Nama Obat"
 
-        txtNamaObat.Location = New Point(16, 132)
+        txtNamaObat.Location = New Point(16, 218)
         txtNamaObat.Name = "txtNamaObat"
         txtNamaObat.Size = New Size(324, 25)
-        txtNamaObat.TabIndex = 4
+        txtNamaObat.TabIndex = 8
 
         lblSatuan.AutoSize = True
         lblSatuan.BackColor = Color.Transparent
-        lblSatuan.Location = New Point(16, 168)
+        lblSatuan.Location = New Point(16, 254)
         lblSatuan.Name = "lblSatuan"
         lblSatuan.Size = New Size(52, 19)
-        lblSatuan.TabIndex = 5
+        lblSatuan.TabIndex = 9
         lblSatuan.Text = "Satuan"
 
         cmbSatuan.DropDownStyle = ComboBoxStyle.DropDownList
         cmbSatuan.Items.AddRange(New Object() {"Tablet", "Kapsul", "Sirup", "Botol", "Sachet", "Pcs"})
-        cmbSatuan.Location = New Point(16, 190)
+        cmbSatuan.Location = New Point(16, 276)
         cmbSatuan.Name = "cmbSatuan"
         cmbSatuan.Size = New Size(324, 25)
-        cmbSatuan.TabIndex = 6
+        cmbSatuan.TabIndex = 10
 
         lblStok.AutoSize = True
         lblStok.BackColor = Color.Transparent
-        lblStok.Location = New Point(16, 226)
+        lblStok.Location = New Point(16, 312)
         lblStok.Name = "lblStok"
         lblStok.Size = New Size(36, 19)
-        lblStok.TabIndex = 7
+        lblStok.TabIndex = 11
         lblStok.Text = "Stok"
 
-        txtStok.Location = New Point(16, 248)
+        txtStok.Location = New Point(16, 334)
         txtStok.Name = "txtStok"
         txtStok.ReadOnly = True
         txtStok.Size = New Size(156, 25)
-        txtStok.TabIndex = 8
+        txtStok.TabIndex = 12
         txtStok.TabStop = False
         txtStok.Text = "0"
 
         lblStokMin.AutoSize = True
         lblStokMin.BackColor = Color.Transparent
-        lblStokMin.Location = New Point(184, 226)
+        lblStokMin.Location = New Point(184, 312)
         lblStokMin.Name = "lblStokMin"
         lblStokMin.Size = New Size(96, 19)
-        lblStokMin.TabIndex = 9
+        lblStokMin.TabIndex = 13
         lblStokMin.Text = "Stok Minimum"
 
-        txtStokMin.Location = New Point(184, 248)
+        txtStokMin.Location = New Point(184, 334)
         txtStokMin.Name = "txtStokMin"
         txtStokMin.Size = New Size(156, 25)
-        txtStokMin.TabIndex = 10
+        txtStokMin.TabIndex = 14
         txtStokMin.Text = "10"
 
         lblHarga.AutoSize = True
         lblHarga.BackColor = Color.Transparent
-        lblHarga.Location = New Point(16, 284)
+        lblHarga.Location = New Point(16, 370)
         lblHarga.Name = "lblHarga"
         lblHarga.Size = New Size(86, 19)
-        lblHarga.TabIndex = 11
+        lblHarga.TabIndex = 15
         lblHarga.Text = "Harga Satuan"
 
-        txtHarga.Location = New Point(16, 306)
+        txtHarga.Location = New Point(16, 392)
         txtHarga.Name = "txtHarga"
         txtHarga.Size = New Size(324, 25)
-        txtHarga.TabIndex = 12
+        txtHarga.TabIndex = 16
         txtHarga.Text = "0"
 
         lblKedaluwarsa.AutoSize = True
         lblKedaluwarsa.BackColor = Color.Transparent
-        lblKedaluwarsa.Location = New Point(16, 342)
+        lblKedaluwarsa.Location = New Point(16, 428)
         lblKedaluwarsa.Name = "lblKedaluwarsa"
         lblKedaluwarsa.Size = New Size(128, 19)
-        lblKedaluwarsa.TabIndex = 13
+        lblKedaluwarsa.TabIndex = 17
         lblKedaluwarsa.Text = "Tanggal Kedaluwarsa"
 
         dtpKedaluwarsa.Format = DateTimePickerFormat.Short
-        dtpKedaluwarsa.Location = New Point(16, 364)
+        dtpKedaluwarsa.Location = New Point(16, 450)
         dtpKedaluwarsa.Name = "dtpKedaluwarsa"
         dtpKedaluwarsa.Size = New Size(324, 25)
-        dtpKedaluwarsa.TabIndex = 14
+        dtpKedaluwarsa.TabIndex = 18
 
-        btnSimpan.Location = New Point(16, 408)
+        btnSimpan.Location = New Point(16, 492)
         btnSimpan.Name = "btnSimpan"
         btnSimpan.Size = New Size(156, 36)
-        btnSimpan.TabIndex = 15
+        btnSimpan.TabIndex = 19
         btnSimpan.Text = "Simpan"
 
         btnUbah.Enabled = False
-        btnUbah.Location = New Point(184, 408)
+        btnUbah.Location = New Point(184, 492)
         btnUbah.Name = "btnUbah"
         btnUbah.Size = New Size(156, 36)
-        btnUbah.TabIndex = 16
+        btnUbah.TabIndex = 20
         btnUbah.Text = "Ubah"
 
         btnHapus.Enabled = False
-        btnHapus.Location = New Point(16, 454)
+        btnHapus.Location = New Point(16, 538)
         btnHapus.Name = "btnHapus"
         btnHapus.Size = New Size(156, 36)
-        btnHapus.TabIndex = 17
+        btnHapus.TabIndex = 21
         btnHapus.Text = "Hapus"
 
-        btnBersihkan.Location = New Point(184, 454)
+        btnBersihkan.Location = New Point(184, 538)
         btnBersihkan.Name = "btnBersihkan"
         btnBersihkan.Size = New Size(156, 36)
-        btnBersihkan.TabIndex = 18
+        btnBersihkan.TabIndex = 22
         btnBersihkan.Text = "Bersihkan"
 
         btnObatMasuk.Enabled = False
-        btnObatMasuk.Location = New Point(16, 500)
+        btnObatMasuk.Location = New Point(16, 584)
         btnObatMasuk.Name = "btnObatMasuk"
         btnObatMasuk.Size = New Size(324, 36)
-        btnObatMasuk.TabIndex = 19
+        btnObatMasuk.TabIndex = 23
         btnObatMasuk.Text = "Obat Masuk"
 
         errObat.ContainerControl = Me
+
+        dlgPilihFoto.Filter = "File Gambar (*.jpg;*.jpeg;*.png;*.bmp;*.webp)|*.jpg;*.jpeg;*.png;*.bmp;*.webp"
+        dlgPilihFoto.Title = "Pilih Foto Obat"
 
         AutoScaleDimensions = New SizeF(7.0F, 17.0F)
         AutoScaleMode = AutoScaleMode.Font
@@ -478,6 +520,7 @@ Partial Class FrmObat
         Name = "FrmObat"
         Text = "Medika — Data Obat"
 
+        CType(picFotoObat, ComponentModel.ISupportInitialize).EndInit()
         CType(errObat, ComponentModel.ISupportInitialize).EndInit()
         pnlEditor.ResumeLayout(False)
         pnlEditor.PerformLayout()
@@ -521,6 +564,10 @@ Partial Class FrmObat
     Friend WithEvents lblKosong As Label
     Friend WithEvents pnlEditor As RoundedPanel
     Friend WithEvents lblJudulEditor As Label
+    Friend WithEvents picFotoObat As PictureBox
+    Friend WithEvents lblFotoObat As Label
+    Friend WithEvents btnPilihFoto As Guna2Button
+    Friend WithEvents btnHapusFoto As Guna2Button
     Friend WithEvents lblKodeObat As Label
     Friend WithEvents txtKodeObat As TextBox
     Friend WithEvents lblNamaObat As Label
@@ -541,5 +588,6 @@ Partial Class FrmObat
     Friend WithEvents btnBersihkan As Guna2Button
     Friend WithEvents btnObatMasuk As Guna2Button
     Friend WithEvents errObat As ErrorProvider
+    Friend WithEvents dlgPilihFoto As OpenFileDialog
 End Class
 End Namespace

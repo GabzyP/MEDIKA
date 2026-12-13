@@ -32,6 +32,10 @@ Partial Class FrmDokter
         flpDokter = New FlowLayoutPanel()
         pnlEditor = New RoundedPanel()
         lblJudulEditor = New Label()
+        picFotoDokter = New PictureBox()
+        lblFotoDokter = New Label()
+        btnPilihFoto = New Guna2Button()
+        btnHapusFoto = New Guna2Button()
         lblNamaDokter = New Label()
         txtNamaDokter = New TextBox()
         lblPoli = New Label()
@@ -48,7 +52,9 @@ Partial Class FrmDokter
         btnHapus = New Guna2Button()
         btnBersihkan = New Guna2Button()
         errDokter = New ErrorProvider(components)
+        dlgPilihFoto = New OpenFileDialog()
         CType(errDokter, ComponentModel.ISupportInitialize).BeginInit()
+        CType(picFotoDokter, ComponentModel.ISupportInitialize).BeginInit()
         tlpMain.SuspendLayout()
         tlpKiri.SuspendLayout()
         pnlGridAtas.SuspendLayout()
@@ -190,6 +196,10 @@ Partial Class FrmDokter
         pnlEditor.Controls.Add(lblPoli)
         pnlEditor.Controls.Add(txtNamaDokter)
         pnlEditor.Controls.Add(lblNamaDokter)
+        pnlEditor.Controls.Add(btnHapusFoto)
+        pnlEditor.Controls.Add(btnPilihFoto)
+        pnlEditor.Controls.Add(lblFotoDokter)
+        pnlEditor.Controls.Add(picFotoDokter)
         pnlEditor.Controls.Add(lblJudulEditor)
         pnlEditor.Dock = DockStyle.Fill
         pnlEditor.Margin = New Padding(0)
@@ -205,112 +215,143 @@ Partial Class FrmDokter
         lblJudulEditor.TabIndex = 0
         lblJudulEditor.Text = "Detail Dokter"
 
+        picFotoDokter.BorderStyle = BorderStyle.FixedSingle
+        picFotoDokter.Location = New Point(16, 48)
+        picFotoDokter.Name = "picFotoDokter"
+        picFotoDokter.Size = New Size(76, 76)
+        picFotoDokter.SizeMode = PictureBoxSizeMode.Zoom
+        picFotoDokter.TabIndex = 1
+        picFotoDokter.TabStop = False
+
+        lblFotoDokter.AutoSize = True
+        lblFotoDokter.BackColor = Color.Transparent
+        lblFotoDokter.Location = New Point(104, 48)
+        lblFotoDokter.Name = "lblFotoDokter"
+        lblFotoDokter.Size = New Size(78, 19)
+        lblFotoDokter.TabIndex = 2
+        lblFotoDokter.Text = "Foto Profil"
+
+        btnPilihFoto.Location = New Point(104, 72)
+        btnPilihFoto.Name = "btnPilihFoto"
+        btnPilihFoto.Size = New Size(112, 34)
+        btnPilihFoto.TabIndex = 3
+        btnPilihFoto.Text = "Pilih Foto"
+
+        btnHapusFoto.Location = New Point(224, 72)
+        btnHapusFoto.Name = "btnHapusFoto"
+        btnHapusFoto.Size = New Size(116, 34)
+        btnHapusFoto.TabIndex = 4
+        btnHapusFoto.Text = "Hapus Foto"
+
         lblNamaDokter.AutoSize = True
         lblNamaDokter.BackColor = Color.Transparent
-        lblNamaDokter.Location = New Point(16, 52)
+        lblNamaDokter.Location = New Point(16, 138)
         lblNamaDokter.Name = "lblNamaDokter"
         lblNamaDokter.Size = New Size(94, 19)
-        lblNamaDokter.TabIndex = 1
+        lblNamaDokter.TabIndex = 5
         lblNamaDokter.Text = "Nama Dokter"
 
-        txtNamaDokter.Location = New Point(16, 74)
+        txtNamaDokter.Location = New Point(16, 160)
         txtNamaDokter.Name = "txtNamaDokter"
         txtNamaDokter.Size = New Size(324, 25)
-        txtNamaDokter.TabIndex = 2
+        txtNamaDokter.TabIndex = 6
 
         lblPoli.AutoSize = True
         lblPoli.BackColor = Color.Transparent
-        lblPoli.Location = New Point(16, 110)
+        lblPoli.Location = New Point(16, 196)
         lblPoli.Name = "lblPoli"
         lblPoli.Size = New Size(30, 19)
-        lblPoli.TabIndex = 3
+        lblPoli.TabIndex = 7
         lblPoli.Text = "Poli"
 
         cmbPoli.DropDownStyle = ComboBoxStyle.DropDownList
-        cmbPoli.Location = New Point(16, 132)
+        cmbPoli.Location = New Point(16, 218)
         cmbPoli.Name = "cmbPoli"
         cmbPoli.Size = New Size(324, 25)
-        cmbPoli.TabIndex = 4
+        cmbPoli.TabIndex = 8
 
         lblJadwalHari.AutoSize = True
         lblJadwalHari.BackColor = Color.Transparent
-        lblJadwalHari.Location = New Point(16, 168)
+        lblJadwalHari.Location = New Point(16, 254)
         lblJadwalHari.Name = "lblJadwalHari"
         lblJadwalHari.Size = New Size(82, 19)
-        lblJadwalHari.TabIndex = 5
+        lblJadwalHari.TabIndex = 9
         lblJadwalHari.Text = "Jadwal Hari"
 
-        txtJadwalHari.Location = New Point(16, 190)
+        txtJadwalHari.Location = New Point(16, 276)
         txtJadwalHari.Name = "txtJadwalHari"
         txtJadwalHari.PlaceholderText = "Senin-Jumat"
         txtJadwalHari.Size = New Size(324, 25)
-        txtJadwalHari.TabIndex = 6
+        txtJadwalHari.TabIndex = 10
 
         lblJamMulai.AutoSize = True
         lblJamMulai.BackColor = Color.Transparent
-        lblJamMulai.Location = New Point(16, 226)
+        lblJamMulai.Location = New Point(16, 312)
         lblJamMulai.Name = "lblJamMulai"
         lblJamMulai.Size = New Size(72, 19)
-        lblJamMulai.TabIndex = 7
+        lblJamMulai.TabIndex = 11
         lblJamMulai.Text = "Jam Mulai"
 
-        txtJamMulai.Location = New Point(16, 248)
+        txtJamMulai.Location = New Point(16, 334)
         txtJamMulai.Name = "txtJamMulai"
         txtJamMulai.PlaceholderText = "08:00"
         txtJamMulai.Size = New Size(156, 25)
-        txtJamMulai.TabIndex = 8
+        txtJamMulai.TabIndex = 12
 
         lblJamSelesai.AutoSize = True
         lblJamSelesai.BackColor = Color.Transparent
-        lblJamSelesai.Location = New Point(184, 226)
+        lblJamSelesai.Location = New Point(184, 312)
         lblJamSelesai.Name = "lblJamSelesai"
         lblJamSelesai.Size = New Size(82, 19)
-        lblJamSelesai.TabIndex = 9
+        lblJamSelesai.TabIndex = 13
         lblJamSelesai.Text = "Jam Selesai"
 
-        txtJamSelesai.Location = New Point(184, 248)
+        txtJamSelesai.Location = New Point(184, 334)
         txtJamSelesai.Name = "txtJamSelesai"
         txtJamSelesai.PlaceholderText = "14:00"
         txtJamSelesai.Size = New Size(156, 25)
-        txtJamSelesai.TabIndex = 10
+        txtJamSelesai.TabIndex = 14
 
         chkAktif.AutoSize = True
         chkAktif.BackColor = Color.Transparent
         chkAktif.Checked = True
-        chkAktif.Location = New Point(16, 288)
+        chkAktif.Location = New Point(16, 374)
         chkAktif.Name = "chkAktif"
         chkAktif.Size = New Size(105, 23)
-        chkAktif.TabIndex = 11
+        chkAktif.TabIndex = 15
         chkAktif.Text = "Dokter Aktif"
         chkAktif.UseVisualStyleBackColor = False
 
-        btnSimpan.Location = New Point(16, 328)
+        btnSimpan.Location = New Point(16, 412)
         btnSimpan.Name = "btnSimpan"
         btnSimpan.Size = New Size(156, 36)
-        btnSimpan.TabIndex = 12
+        btnSimpan.TabIndex = 16
         btnSimpan.Text = "Simpan"
 
         btnUbah.Enabled = False
-        btnUbah.Location = New Point(184, 328)
+        btnUbah.Location = New Point(184, 412)
         btnUbah.Name = "btnUbah"
         btnUbah.Size = New Size(156, 36)
-        btnUbah.TabIndex = 13
+        btnUbah.TabIndex = 17
         btnUbah.Text = "Ubah"
 
         btnHapus.Enabled = False
-        btnHapus.Location = New Point(16, 374)
+        btnHapus.Location = New Point(16, 458)
         btnHapus.Name = "btnHapus"
         btnHapus.Size = New Size(156, 36)
-        btnHapus.TabIndex = 14
+        btnHapus.TabIndex = 18
         btnHapus.Text = "Hapus"
 
-        btnBersihkan.Location = New Point(184, 374)
+        btnBersihkan.Location = New Point(184, 458)
         btnBersihkan.Name = "btnBersihkan"
         btnBersihkan.Size = New Size(156, 36)
-        btnBersihkan.TabIndex = 15
+        btnBersihkan.TabIndex = 19
         btnBersihkan.Text = "Bersihkan"
 
         errDokter.ContainerControl = Me
+
+        dlgPilihFoto.Filter = "File Gambar (*.jpg;*.jpeg;*.png;*.bmp;*.webp)|*.jpg;*.jpeg;*.png;*.bmp;*.webp"
+        dlgPilihFoto.Title = "Pilih Foto Profil Dokter"
 
         AutoScaleDimensions = New SizeF(7.0F, 17.0F)
         AutoScaleMode = AutoScaleMode.Font
@@ -321,6 +362,7 @@ Partial Class FrmDokter
         Name = "FrmDokter"
         Text = "Medika — Data Dokter"
 
+        CType(picFotoDokter, ComponentModel.ISupportInitialize).EndInit()
         CType(errDokter, ComponentModel.ISupportInitialize).EndInit()
         pnlEditor.ResumeLayout(False)
         pnlEditor.PerformLayout()
@@ -346,6 +388,10 @@ Partial Class FrmDokter
     Friend WithEvents lblKosong As Label
     Friend WithEvents pnlEditor As RoundedPanel
     Friend WithEvents lblJudulEditor As Label
+    Friend WithEvents picFotoDokter As PictureBox
+    Friend WithEvents lblFotoDokter As Label
+    Friend WithEvents btnPilihFoto As Guna2Button
+    Friend WithEvents btnHapusFoto As Guna2Button
     Friend WithEvents lblNamaDokter As Label
     Friend WithEvents txtNamaDokter As TextBox
     Friend WithEvents lblPoli As Label
@@ -362,5 +408,6 @@ Partial Class FrmDokter
     Friend WithEvents btnHapus As Guna2Button
     Friend WithEvents btnBersihkan As Guna2Button
     Friend WithEvents errDokter As ErrorProvider
+    Friend WithEvents dlgPilihFoto As OpenFileDialog
 End Class
 End Namespace

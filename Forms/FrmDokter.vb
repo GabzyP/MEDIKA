@@ -1,11 +1,15 @@
 Imports KlinikRawatJalan.Controls
 Imports KlinikRawatJalan.Data
 Imports KlinikRawatJalan.Helpers
+Imports KlinikRawatJalan.Models
 Imports System.Data
 
 Namespace Forms
     Partial Public Class FrmDokter
         Private _selectedId As Integer?
+        Private _currentFotoPath As String = String.Empty
+        Private _pendingFotoSourcePath As String = String.Empty
+        Private _fotoRemoved As Boolean
 
         Public Sub New()
             InitializeComponent()
@@ -28,12 +32,22 @@ Namespace Forms
             lblKosong.Font = Theme.FontBiasa
             lblKosong.ForeColor = Theme.WarnaTeksRedup
 
-            For Each lbl As Label In New Label() {lblNamaDokter, lblPoli, lblJadwalHari, lblJamMulai, lblJamSelesai, lblCari, lblFilterPoli}
+            picFotoDokter.BackColor = Theme.WarnaPanelLembut
+
+            For Each lbl As Label In New Label() {lblFotoDokter, lblNamaDokter, lblPoli, lblJadwalHari, lblJamMulai, lblJamSelesai, lblCari, lblFilterPoli}
                 lbl.Font = Theme.FontBiasaBold
                 lbl.ForeColor = Theme.WarnaTeks
             Next
             chkAktif.Font = Theme.FontBiasa
             chkAktif.ForeColor = Theme.WarnaTeks
+
+            Theme.StyleSecondaryButton(btnPilihFoto)
+            btnPilihFoto.Height = 34
+            btnPilihFoto.Font = Theme.FontKecilBold
+
+            Theme.StyleDangerButton(btnHapusFoto)
+            btnHapusFoto.Height = 34
+            btnHapusFoto.Font = Theme.FontKecilBold
 
             Theme.StylePrimaryButton(btnSimpan)
             btnSimpan.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Tambah, Color.White, 16)
@@ -59,13 +73,59 @@ Namespace Forms
             cmbFilterPoli.Items.AddRange(PoliHelper.GetAllPoli())
             cmbFilterPoli.SelectedIndex = 0
 
+            ApplyRoleAccess()
             SetNewMode()
             RefreshData()
         End Sub
 
+        Private Sub FrmDokter_FormClosed(sender As Object, e As FormClosedEventArgs) Handles MyBase.FormClosed
+            ClearPreviewImage()
+        End Sub
+
+        Private Function IsAdminRole() As Boolean
+            Return String.Equals(SessionInfo.Role, "Admin", StringComparison.OrdinalIgnoreCase)
+        End Function
+
+        Private Sub ApplyRoleAccess()
+            Dim isAdmin As Boolean = IsAdminRole()
+            Dim hasPhoto As Boolean = Not String.IsNullOrEmpty(_pendingFotoSourcePath) OrElse (Not String.IsNullOrEmpty(_currentFotoPath) AndAlso Not _fotoRemoved)
+            btnPilihFoto.Visible = isAdmin
+            btnPilihFoto.Enabled = isAdmin
+            btnHapusFoto.Visible = isAdmin
+            btnHapusFoto.Enabled = isAdmin AndAlso hasPhoto
+        End Sub
+
+        Private Sub ClearPreviewImage()
+            Dim oldImage As Image = picFotoDokter.Image
+            picFotoDokter.Image = Nothing
+            If oldImage IsNot Nothing Then oldImage.Dispose()
+        End Sub
+
+        Private Sub SetPreviewPhoto(img As Image)
+            ClearPreviewImage()
+            If img IsNot Nothing Then
+                picFotoDokter.SizeMode = PictureBoxSizeMode.Zoom
+                picFotoDokter.Image = img
+            Else
+                picFotoDokter.SizeMode = PictureBoxSizeMode.CenterImage
+                picFotoDokter.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Dokter, Theme.WarnaTeksRedup, 34)
+            End If
+        End Sub
+
+        Private Function ComputeDokterCardWidth() As Integer
+            Dim availableWidth As Integer = flpDokter.ClientSize.Width - flpDokter.Padding.Horizontal - SystemInformation.VerticalScrollBarWidth - 6
+            Return Math.Max(210, (availableWidth - (3 * 10)) \ 3)
+        End Function
+
+        Private Function ComputeDokterCardHeight() As Integer
+            Dim dpiScale As Single = Math.Max(1.0F, CSng(flpDokter.DeviceDpi) / 96.0F)
+            Return Math.Max(142, CInt(Math.Round(142.0F * dpiScale)))
+        End Function
+
         Public Sub RefreshData()
             Try
-                Dim sql As String = "SELECT id_dokter, nama_dokter, poli, jadwal_hari, jam_mulai, jam_selesai, aktif FROM tb_dokter WHERE nama_dokter LIKE @cari"
+                ApplyRoleAccess()
+                Dim sql As String = "SELECT id_dokter, nama_dokter, poli, jadwal_hari, jam_mulai, jam_selesai, aktif, COALESCE(foto_path, '') AS foto_path FROM tb_dokter WHERE nama_dokter LIKE @cari"
                 Dim parameters As New Dictionary(Of String, Object) From {{"@cari", "%" & txtCari.Text.Trim() & "%"}}
                 If cmbFilterPoli.SelectedIndex > 0 Then
                     sql &= " AND poli = @poli"
@@ -81,6 +141,9 @@ Namespace Forms
         End Sub
 
         Private Sub RenderDoctorCards(table As DataTable)
+            Dim cardWidth As Integer = ComputeDokterCardWidth()
+            Dim cardHeight As Integer = ComputeDokterCardHeight()
+
             flpDokter.SuspendLayout()
             Try
                 While flpDokter.Controls.Count > 0
@@ -95,8 +158,9 @@ Namespace Forms
                     Dim mulai As String = If(row.IsNull("jam_mulai"), String.Empty, Convert.ToString(row("jam_mulai")))
                     Dim selesai As String = If(row.IsNull("jam_selesai"), String.Empty, Convert.ToString(row("jam_selesai")))
                     Dim aktif As Boolean = Convert.ToInt32(row("aktif")) = 1
+                    Dim fotoPath As String = If(row.IsNull("foto_path"), String.Empty, Convert.ToString(row("foto_path")))
 
-                    Dim card As New DokterCard(id, nama, poli, hari, mulai, selesai, aktif)
+                    Dim card As New DokterCard(id, nama, poli, hari, mulai, selesai, aktif, fotoPath, cardWidth, cardHeight)
                     card.IsSelected = _selectedId.HasValue AndAlso _selectedId.Value = id
                     AddHandler card.CardClicked, AddressOf DokterCard_Clicked
                     flpDokter.Controls.Add(card)
@@ -104,6 +168,23 @@ Namespace Forms
 
                 lblKosong.Visible = table.Rows.Count = 0
                 flpDokter.Visible = table.Rows.Count > 0
+            Finally
+                flpDokter.ResumeLayout()
+            End Try
+        End Sub
+
+        Private Sub flpDokter_SizeChanged(sender As Object, e As EventArgs) Handles flpDokter.SizeChanged
+            If flpDokter.Controls.Count = 0 Then Return
+            Dim cardWidth As Integer = ComputeDokterCardWidth()
+            Dim cardHeight As Integer = ComputeDokterCardHeight()
+            flpDokter.SuspendLayout()
+            Try
+                For Each ctrl As Control In flpDokter.Controls
+                    Dim card As DokterCard = TryCast(ctrl, DokterCard)
+                    If card IsNot Nothing AndAlso (card.Width <> cardWidth OrElse card.Height <> cardHeight) Then
+                        card.Size = New Size(cardWidth, cardHeight)
+                    End If
+                Next
             Finally
                 flpDokter.ResumeLayout()
             End Try
@@ -117,16 +198,25 @@ Namespace Forms
 
         Private Sub LoadDoctorIntoEditor(id As Integer)
             Try
-                Dim result As DataTable = Db.GetTable("SELECT * FROM tb_dokter WHERE id_dokter=@id;", New Dictionary(Of String, Object) From {{"@id", id}})
+                Dim result As DataTable = Db.GetTable("SELECT id_dokter, nama_dokter, poli, jadwal_hari, jam_mulai, jam_selesai, aktif, COALESCE(foto_path, '') AS foto_path FROM tb_dokter WHERE id_dokter=@id;",
+                    New Dictionary(Of String, Object) From {{"@id", id}})
                 If result.Rows.Count = 0 Then Return
                 Dim row As DataRow = result.Rows(0)
                 _selectedId = id
+                _currentFotoPath = Convert.ToString(row("foto_path"))
+                _pendingFotoSourcePath = String.Empty
+                _fotoRemoved = False
+
                 txtNamaDokter.Text = Convert.ToString(row("nama_dokter"))
                 cmbPoli.SelectedItem = Convert.ToString(row("poli"))
                 txtJadwalHari.Text = If(row.IsNull("jadwal_hari"), String.Empty, Convert.ToString(row("jadwal_hari")))
                 txtJamMulai.Text = If(row.IsNull("jam_mulai"), String.Empty, Convert.ToString(row("jam_mulai")))
                 txtJamSelesai.Text = If(row.IsNull("jam_selesai"), String.Empty, Convert.ToString(row("jam_selesai")))
                 chkAktif.Checked = Convert.ToInt32(row("aktif")) = 1
+
+                SetPreviewPhoto(PhotoHelper.LoadPhoto(_currentFotoPath))
+                ApplyRoleAccess()
+
                 btnSimpan.Enabled = False
                 btnUbah.Enabled = True
                 btnHapus.Enabled = True
@@ -146,6 +236,31 @@ Namespace Forms
             Next
         End Sub
 
+        Private Sub btnPilihFoto_Click(sender As Object, e As EventArgs) Handles btnPilihFoto.Click
+            If Not IsAdminRole() Then Return
+            dlgPilihFoto.Filter = PhotoHelper.ImageFileFilter
+            If dlgPilihFoto.ShowDialog(Me) <> DialogResult.OK Then Return
+
+            Dim previewImg As Image = PhotoHelper.LoadPhotoFromFile(dlgPilihFoto.FileName)
+            If previewImg Is Nothing Then
+                MessageBox.Show("File gambar tidak dapat dibaca. Pilih file JPG, PNG, atau BMP yang valid.", "Validasi", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                Return
+            End If
+
+            _pendingFotoSourcePath = dlgPilihFoto.FileName
+            _fotoRemoved = False
+            SetPreviewPhoto(previewImg)
+            ApplyRoleAccess()
+        End Sub
+
+        Private Sub btnHapusFoto_Click(sender As Object, e As EventArgs) Handles btnHapusFoto.Click
+            If Not IsAdminRole() Then Return
+            _pendingFotoSourcePath = String.Empty
+            _fotoRemoved = True
+            SetPreviewPhoto(Nothing)
+            ApplyRoleAccess()
+        End Sub
+
         Private Function ValidateInput() As Boolean
             errDokter.Clear()
             If Not Validator.IsRequired(txtNamaDokter.Text) Then Return ShowValidationError(txtNamaDokter, "Nama dokter wajib diisi.")
@@ -159,25 +274,31 @@ Namespace Forms
             Return False
         End Function
 
-        Private Function DokterParameters() As Dictionary(Of String, Object)
+        Private Function DokterParameters(fotoPath As String) As Dictionary(Of String, Object)
             Return New Dictionary(Of String, Object) From {
                 {"@nama", txtNamaDokter.Text.Trim()},
                 {"@poli", Convert.ToString(cmbPoli.SelectedItem)},
                 {"@hari", txtJadwalHari.Text.Trim()},
                 {"@mulai", txtJamMulai.Text.Trim()},
                 {"@selesai", txtJamSelesai.Text.Trim()},
-                {"@aktif", If(chkAktif.Checked, 1, 0)}
+                {"@aktif", If(chkAktif.Checked, 1, 0)},
+                {"@foto", If(String.IsNullOrWhiteSpace(fotoPath), CObj(DBNull.Value), fotoPath)}
             }
         End Function
 
         Private Sub btnSimpan_Click(sender As Object, e As EventArgs) Handles btnSimpan.Click
             If Not ValidateInput() Then Return
+            Dim savedFotoPath As String = String.Empty
             Try
-                Db.ExecuteNonQuery("INSERT INTO tb_dokter (nama_dokter, poli, jadwal_hari, jam_mulai, jam_selesai, aktif) VALUES (@nama, @poli, @hari, @mulai, @selesai, @aktif);", DokterParameters())
+                If IsAdminRole() AndAlso Not String.IsNullOrEmpty(_pendingFotoSourcePath) Then
+                    savedFotoPath = PhotoHelper.SavePhoto(_pendingFotoSourcePath, "dokter")
+                End If
+                Db.ExecuteNonQuery("INSERT INTO tb_dokter (nama_dokter, poli, jadwal_hari, jam_mulai, jam_selesai, aktif, foto_path) VALUES (@nama, @poli, @hari, @mulai, @selesai, @aktif, @foto);", DokterParameters(savedFotoPath))
                 SetNewMode()
                 RefreshData()
                 AppEvents.RaiseDataChanged()
             Catch ex As Exception
+                If Not String.IsNullOrEmpty(savedFotoPath) Then PhotoHelper.DeletePhotoIfExists(savedFotoPath)
                 AppLogger.LogError("FrmDokter.btnSimpan_Click", ex)
                 MessageBox.Show("Data dokter tidak dapat disimpan.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
@@ -185,14 +306,32 @@ Namespace Forms
 
         Private Sub btnUbah_Click(sender As Object, e As EventArgs) Handles btnUbah.Click
             If Not _selectedId.HasValue OrElse Not ValidateInput() Then Return
+            Dim oldFotoPath As String = _currentFotoPath
+            Dim newFotoPath As String = _currentFotoPath
+            Dim newlySavedPath As String = String.Empty
             Try
-                Dim parameters As Dictionary(Of String, Object) = DokterParameters()
+                If IsAdminRole() Then
+                    If Not String.IsNullOrEmpty(_pendingFotoSourcePath) Then
+                        newlySavedPath = PhotoHelper.SavePhoto(_pendingFotoSourcePath, "dokter")
+                        newFotoPath = newlySavedPath
+                    ElseIf _fotoRemoved Then
+                        newFotoPath = String.Empty
+                    End If
+                End If
+
+                Dim parameters As Dictionary(Of String, Object) = DokterParameters(newFotoPath)
                 parameters.Add("@id", _selectedId.Value)
-                Db.ExecuteNonQuery("UPDATE tb_dokter SET nama_dokter=@nama, poli=@poli, jadwal_hari=@hari, jam_mulai=@mulai, jam_selesai=@selesai, aktif=@aktif WHERE id_dokter=@id;", parameters)
+                Db.ExecuteNonQuery("UPDATE tb_dokter SET nama_dokter=@nama, poli=@poli, jadwal_hari=@hari, jam_mulai=@mulai, jam_selesai=@selesai, aktif=@aktif, foto_path=@foto WHERE id_dokter=@id;", parameters)
+
+                If Not String.IsNullOrEmpty(oldFotoPath) AndAlso Not String.Equals(oldFotoPath, newFotoPath, StringComparison.OrdinalIgnoreCase) Then
+                    PhotoHelper.DeletePhotoIfExists(oldFotoPath)
+                End If
+
                 SetNewMode()
                 RefreshData()
                 AppEvents.RaiseDataChanged()
             Catch ex As Exception
+                If Not String.IsNullOrEmpty(newlySavedPath) Then PhotoHelper.DeletePhotoIfExists(newlySavedPath)
                 AppLogger.LogError("FrmDokter.btnUbah_Click", ex)
                 MessageBox.Show("Data dokter tidak dapat diperbarui.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
@@ -205,8 +344,10 @@ Namespace Forms
                 Return
             End If
             If MessageBox.Show("Hapus data dokter yang dipilih?", "Konfirmasi", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) <> DialogResult.Yes Then Return
+            Dim oldFotoPath As String = _currentFotoPath
             Try
                 Db.ExecuteNonQuery("DELETE FROM tb_dokter WHERE id_dokter=@id;", New Dictionary(Of String, Object) From {{"@id", _selectedId.Value}})
+                If Not String.IsNullOrEmpty(oldFotoPath) Then PhotoHelper.DeletePhotoIfExists(oldFotoPath)
                 SetNewMode()
                 RefreshData()
                 AppEvents.RaiseDataChanged()
@@ -230,6 +371,9 @@ Namespace Forms
 
         Private Sub SetNewMode()
             _selectedId = Nothing
+            _currentFotoPath = String.Empty
+            _pendingFotoSourcePath = String.Empty
+            _fotoRemoved = False
             txtNamaDokter.Clear()
             If cmbPoli.Items.Count > 0 Then cmbPoli.SelectedIndex = 0
             txtJadwalHari.Clear()
@@ -237,6 +381,8 @@ Namespace Forms
             txtJamSelesai.Clear()
             chkAktif.Checked = True
             errDokter.Clear()
+            SetPreviewPhoto(Nothing)
+            ApplyRoleAccess()
             btnSimpan.Enabled = True
             btnUbah.Enabled = False
             btnHapus.Enabled = False

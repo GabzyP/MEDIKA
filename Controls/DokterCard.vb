@@ -12,44 +12,150 @@ Namespace Controls
 
         Private ReadOnly _idDokter As Integer
         Private ReadOnly _inisial As String
-        Private ReadOnly _namaDokter As String
-        Private ReadOnly _poli As String
-        Private ReadOnly _jadwalText As String
-        Private ReadOnly _statusText As String
-        Private ReadOnly _statusBack As Color
-        Private ReadOnly _statusFore As Color
+        Private ReadOnly _fotoImage As Image
+        Private ReadOnly _avatarHost As Panel
         Private _isSelected As Boolean
         Private _isHovered As Boolean
 
-        Public Sub New(idDokter As Integer, namaDokter As String, poli As String, jadwalHari As String, jamMulai As String, jamSelesai As String, aktif As Boolean)
+        Public Sub New(idDokter As Integer, namaDokter As String, poli As String, jadwalHari As String, jamMulai As String, jamSelesai As String, aktif As Boolean, Optional fotoPath As String = "", Optional cardWidth As Integer = 248, Optional cardHeight As Integer = 142)
             MyBase.New()
             _idDokter = idDokter
-            _namaDokter = namaDokter
-            _poli = poli
             _inisial = ExtractInitials(namaDokter)
+            _fotoImage = PhotoHelper.LoadPhoto(fotoPath)
 
             Dim hariStr As String = If(String.IsNullOrWhiteSpace(jadwalHari), "Jadwal belum diatur", jadwalHari.Trim())
             Dim jamStr As String = If(String.IsNullOrWhiteSpace(jamMulai) AndAlso String.IsNullOrWhiteSpace(jamSelesai), String.Empty, $"{jamMulai.Trim()}–{jamSelesai.Trim()}")
-            _jadwalText = If(String.IsNullOrEmpty(jamStr), hariStr, $"{hariStr} · {jamStr}")
+            Dim jadwalText As String = If(String.IsNullOrEmpty(jamStr), hariStr, $"{hariStr} · {jamStr}")
 
+            Dim statusText As String
+            Dim statusBack As Color
+            Dim statusFore As Color
             If Not aktif Then
-                _statusText = "Nonaktif"
-                _statusBack = Theme.WarnaStatusBatalLatar
-                _statusFore = Theme.WarnaBahaya
+                statusText = "Nonaktif"
+                statusBack = Theme.WarnaStatusBatalLatar
+                statusFore = Theme.WarnaBahaya
             ElseIf IsScheduledToday(jadwalHari) Then
-                _statusText = "Praktik Hari Ini"
-                _statusBack = Theme.WarnaStatusSelesaiLatar
-                _statusFore = Theme.WarnaHijauAksi
+                statusText = "Praktik Hari Ini"
+                statusBack = Theme.WarnaStatusSelesaiLatar
+                statusFore = Theme.WarnaHijauAksi
             Else
-                _statusText = "Tidak Praktik Hari Ini"
-                _statusBack = Theme.WarnaStatusMenungguLatar
-                _statusFore = Theme.WarnaPeringatan
+                statusText = "Tidak Praktik Hari Ini"
+                statusBack = Theme.WarnaStatusMenungguLatar
+                statusFore = Theme.WarnaPeringatan
             End If
 
-            Size = New Size(248, 146)
-            Margin = New Padding(0, 0, 12, 12)
+            Size = New Size(Math.Max(210, cardWidth), Math.Max(138, cardHeight))
+            Margin = New Padding(0, 0, 10, 10)
+            Padding = New Padding(0)
             Cursor = Cursors.Hand
             Theme.StyleCard(Me)
+
+            Dim dpiRatio As Single = Math.Max(1.0F, CSng(Math.Max(138, cardHeight)) / 142.0F)
+            Dim avatarColWidth As Single = CSng(Math.Round(66.0F * dpiRatio))
+
+            Dim rootLayout As New TableLayoutPanel() With {
+                .ColumnCount = 2,
+                .RowCount = 1,
+                .Dock = DockStyle.Fill,
+                .BackColor = Color.Transparent,
+                .Margin = New Padding(0),
+                .Padding = New Padding(10, 8, 10, 8),
+                .Cursor = Cursors.Hand
+            }
+            rootLayout.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, avatarColWidth))
+            rootLayout.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100.0F))
+            rootLayout.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F))
+
+            _avatarHost = New Panel() With {
+                .Dock = DockStyle.Fill,
+                .BackColor = Color.Transparent,
+                .Margin = New Padding(0, 0, 8, 0),
+                .Cursor = Cursors.Hand
+            }
+            AddHandler _avatarHost.Paint, AddressOf AvatarHost_Paint
+
+            Dim infoLayout As New TableLayoutPanel() With {
+                .ColumnCount = 1,
+                .RowCount = 4,
+                .Dock = DockStyle.Fill,
+                .BackColor = Color.Transparent,
+                .Margin = New Padding(0),
+                .Padding = New Padding(0),
+                .Cursor = Cursors.Hand
+            }
+            infoLayout.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100.0F))
+            infoLayout.RowStyles.Add(New RowStyle(SizeType.Percent, 27.0F))
+            infoLayout.RowStyles.Add(New RowStyle(SizeType.Percent, 24.0F))
+            infoLayout.RowStyles.Add(New RowStyle(SizeType.Percent, 24.0F))
+            infoLayout.RowStyles.Add(New RowStyle(SizeType.Percent, 25.0F))
+
+            Dim lblNama As New Label() With {
+                .AutoSize = False,
+                .AutoEllipsis = True,
+                .BackColor = Color.Transparent,
+                .Dock = DockStyle.Fill,
+                .Font = Theme.FontBiasaBold,
+                .ForeColor = Theme.WarnaTeks,
+                .Margin = New Padding(0),
+                .Text = namaDokter,
+                .TextAlign = ContentAlignment.MiddleLeft,
+                .Cursor = Cursors.Hand
+            }
+
+            Dim lblPoli As New Label() With {
+                .AutoSize = True,
+                .Anchor = AnchorStyles.Left,
+                .BackColor = Theme.PoliBackColor(poli),
+                .ForeColor = Theme.PoliForeColor(poli),
+                .Font = Theme.FontKecilBold,
+                .Margin = New Padding(0, 1, 0, 1),
+                .Padding = New Padding(6, 2, 6, 2),
+                .Text = poli,
+                .Cursor = Cursors.Hand
+            }
+
+            Dim lblJadwal As New Label() With {
+                .AutoSize = False,
+                .AutoEllipsis = True,
+                .BackColor = Color.Transparent,
+                .Dock = DockStyle.Fill,
+                .Font = Theme.FontKecil,
+                .ForeColor = Theme.WarnaTeksRedup,
+                .Margin = New Padding(0),
+                .Text = jadwalText,
+                .TextAlign = ContentAlignment.MiddleLeft,
+                .Cursor = Cursors.Hand
+            }
+
+            Dim lblStatus As New Label() With {
+                .AutoSize = True,
+                .Anchor = AnchorStyles.Left,
+                .BackColor = statusBack,
+                .ForeColor = statusFore,
+                .Font = Theme.FontKecilBold,
+                .Margin = New Padding(0, 1, 0, 0),
+                .Padding = New Padding(6, 2, 6, 2),
+                .Text = statusText,
+                .Cursor = Cursors.Hand
+            }
+
+            infoLayout.Controls.Add(lblNama, 0, 0)
+            infoLayout.Controls.Add(lblPoli, 0, 1)
+            infoLayout.Controls.Add(lblJadwal, 0, 2)
+            infoLayout.Controls.Add(lblStatus, 0, 3)
+
+            rootLayout.Controls.Add(_avatarHost, 0, 0)
+            rootLayout.Controls.Add(infoLayout, 1, 0)
+            Controls.Add(rootLayout)
+
+            WireInteractionRecursive(Me)
+        End Sub
+
+        Protected Overrides Sub Dispose(disposing As Boolean)
+            If disposing AndAlso _fotoImage IsNot Nothing Then
+                _fotoImage.Dispose()
+            End If
+            MyBase.Dispose(disposing)
         End Sub
 
         <Browsable(False)>
@@ -71,6 +177,33 @@ Namespace Controls
                 UpdateCardChrome()
             End Set
         End Property
+
+        Private Sub WireInteractionRecursive(ctrl As Control)
+            AddHandler ctrl.Click, AddressOf Child_Click
+            AddHandler ctrl.MouseEnter, AddressOf Child_MouseEnter
+            AddHandler ctrl.MouseLeave, AddressOf Child_MouseLeave
+            For Each child As Control In ctrl.Controls
+                WireInteractionRecursive(child)
+            Next
+        End Sub
+
+        Private Sub Child_Click(sender As Object, e As EventArgs)
+            RaiseEvent CardClicked(Me, EventArgs.Empty)
+        End Sub
+
+        Private Sub Child_MouseEnter(sender As Object, e As EventArgs)
+            If Not _isHovered Then
+                _isHovered = True
+                UpdateCardChrome()
+            End If
+        End Sub
+
+        Private Sub Child_MouseLeave(sender As Object, e As EventArgs)
+            If _isHovered AndAlso Not ClientRectangle.Contains(PointToClient(Cursor.Position)) Then
+                _isHovered = False
+                UpdateCardChrome()
+            End If
+        End Sub
 
         Private Sub UpdateCardChrome()
             If _isSelected Then
@@ -95,84 +228,48 @@ Namespace Controls
             Invalidate()
         End Sub
 
-        Protected Overrides Sub OnMouseEnter(e As EventArgs)
-            MyBase.OnMouseEnter(e)
-            _isHovered = True
-            UpdateCardChrome()
-        End Sub
+        Private Sub AvatarHost_Paint(sender As Object, e As PaintEventArgs)
+            Dim host As Panel = DirectCast(sender, Panel)
+            If host.Width <= 4 OrElse host.Height <= 4 Then Return
 
-        Protected Overrides Sub OnMouseLeave(e As EventArgs)
-            MyBase.OnMouseLeave(e)
-            _isHovered = False
-            UpdateCardChrome()
-        End Sub
-
-        Protected Overrides Sub OnClick(e As EventArgs)
-            MyBase.OnClick(e)
-            RaiseEvent CardClicked(Me, EventArgs.Empty)
-        End Sub
-
-        Protected Overrides Sub OnPaint(e As PaintEventArgs)
-            MyBase.OnPaint(e)
             Dim g As Graphics = e.Graphics
             g.SmoothingMode = SmoothingMode.AntiAlias
+            g.InterpolationMode = InterpolationMode.HighQualityBicubic
             g.TextRenderingHint = Drawing.Text.TextRenderingHint.ClearTypeGridFit
 
-            ' Avatar lingkaran inisial
-            Dim avatarRect As New Rectangle(16, 16, 44, 44)
-            Using avatarBrush As New SolidBrush(Theme.WarnaUtama)
-                g.FillEllipse(avatarBrush, avatarRect)
-            End Using
-            Using sfCenter As New StringFormat() With {.Alignment = StringAlignment.Center, .LineAlignment = StringAlignment.Center}
-                Using initBrush As New SolidBrush(Color.White)
-                    g.DrawString(_inisial, Theme.FontBiasaBold, initBrush, avatarRect, sfCenter)
-                End Using
-            End Using
+            Dim diameter As Integer = Math.Max(40, Math.Min(host.Width - 2, host.Height - 4))
+            Dim x As Integer = (host.Width - diameter) \ 2
+            Dim y As Integer = (host.Height - diameter) \ 2
+            Dim circleRect As New Rectangle(x, y, diameter, diameter)
 
-            ' Nama dokter
-            Dim nameRect As New RectangleF(70, 14, Width - 84, 24)
-            Using sfEllipsis As New StringFormat() With {.Trimming = StringTrimming.EllipsisCharacter, .FormatFlags = StringFormatFlags.NoWrap}
-                Using nameBrush As New SolidBrush(Theme.WarnaTeks)
-                    g.DrawString(_namaDokter, Theme.FontBiasaBold, nameBrush, nameRect, sfEllipsis)
-                End Using
-            End Using
+            If _fotoImage IsNot Nothing Then
+                Dim state As GraphicsState = g.Save()
+                Using clipPath As New GraphicsPath()
+                    clipPath.AddEllipse(circleRect)
+                    g.SetClip(clipPath)
 
-            ' Chip poli berwarna
-            Dim poliSize As SizeF = g.MeasureString(_poli, Theme.FontKecil)
-            Dim poliRect As New Rectangle(70, 40, CInt(Math.Ceiling(poliSize.Width)) + 16, 22)
-            DrawPill(g, poliRect, _poli, Theme.PoliBackColor(_poli), Theme.PoliForeColor(_poli))
-
-            ' Jadwal praktik
-            Dim jadwalRect As New RectangleF(16, 76, Width - 32, 22)
-            Using sfEllipsis As New StringFormat() With {.Trimming = StringTrimming.EllipsisCharacter, .FormatFlags = StringFormatFlags.NoWrap}
-                Using jadwalBrush As New SolidBrush(Theme.WarnaTeksRedup)
-                    g.DrawString(_jadwalText, Theme.FontKecil, jadwalBrush, jadwalRect, sfEllipsis)
+                    ' Center-crop agar foto tidak gepeng saat rasio tidak 1:1
+                    Dim side As Integer = Math.Min(_fotoImage.Width, _fotoImage.Height)
+                    Dim srcX As Integer = (_fotoImage.Width - side) \ 2
+                    Dim srcY As Integer = (_fotoImage.Height - side) \ 2
+                    Dim srcRect As New Rectangle(srcX, srcY, side, side)
+                    g.DrawImage(_fotoImage, circleRect, srcRect, GraphicsUnit.Pixel)
                 End Using
-            End Using
+                g.Restore(state)
 
-            ' Badge status hari ini
-            Dim statusSize As SizeF = g.MeasureString(_statusText, Theme.FontKecil)
-            Dim statusRect As New Rectangle(16, 108, CInt(Math.Ceiling(statusSize.Width)) + 16, 22)
-            DrawPill(g, statusRect, _statusText, _statusBack, _statusFore)
-        End Sub
-
-        Private Shared Sub DrawPill(g As Graphics, rect As Rectangle, text As String, back As Color, fore As Color)
-            Using path As New GraphicsPath()
-                Dim d As Integer = 10
-                path.AddArc(rect.X, rect.Y, d, d, 180, 90)
-                path.AddArc(rect.Right - d, rect.Y, d, d, 270, 90)
-                path.AddArc(rect.Right - d, rect.Bottom - d, d, d, 0, 90)
-                path.AddArc(rect.X, rect.Bottom - d, d, d, 90, 90)
-                path.CloseFigure()
-                Using bgBrush As New SolidBrush(back)
-                    g.FillPath(bgBrush, path)
+                Using borderPen As New Pen(Theme.WarnaGaris, 1.5F)
+                    g.DrawEllipse(borderPen, circleRect)
                 End Using
-            End Using
-            Using sfCenter As New StringFormat() With {.Alignment = StringAlignment.Center, .LineAlignment = StringAlignment.Center}
-                Using fgBrush As New SolidBrush(fore)
-                    g.DrawString(text, Theme.FontKecil, fgBrush, rect, sfCenter)
+            Else
+                Using avatarBrush As New SolidBrush(Theme.WarnaUtama)
+                    g.FillEllipse(avatarBrush, circleRect)
                 End Using
-            End Using
+                Using sfCenter As New StringFormat() With {.Alignment = StringAlignment.Center, .LineAlignment = StringAlignment.Center}
+                    Using initBrush As New SolidBrush(Color.White)
+                        g.DrawString(_inisial, Theme.FontSubJudul, initBrush, circleRect, sfCenter)
+                    End Using
+                End Using
+            End If
         End Sub
 
         Private Shared Function ExtractInitials(fullName As String) As String

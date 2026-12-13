@@ -12,8 +12,8 @@ Namespace Data
                 "CREATE INDEX IF NOT EXISTS idx_antrean_tgl ON tb_antrean(tgl_antrean, poli_tujuan);" &
                 "CREATE INDEX IF NOT EXISTS idx_kunjungan_tgl ON tb_kunjungan(tgl_kunjungan);" &
                 "CREATE INDEX IF NOT EXISTS idx_pasien_nama ON tb_pasien(nama_pasien);" &
-                "CREATE TABLE IF NOT EXISTS tb_dokter (id_dokter INTEGER PRIMARY KEY AUTOINCREMENT, nama_dokter TEXT NOT NULL, poli TEXT NOT NULL, jadwal_hari TEXT, jam_mulai TEXT, jam_selesai TEXT, aktif INTEGER NOT NULL DEFAULT 1);" &
-                "CREATE TABLE IF NOT EXISTS tb_obat (id_obat INTEGER PRIMARY KEY AUTOINCREMENT, kode_obat TEXT NOT NULL UNIQUE, nama_obat TEXT NOT NULL, satuan TEXT NOT NULL, stok INTEGER NOT NULL DEFAULT 0 CHECK (stok >= 0), harga REAL NOT NULL DEFAULT 0 CHECK (harga >= 0), stok_minimum INTEGER NOT NULL DEFAULT 0, tgl_kedaluwarsa TEXT);" &
+                "CREATE TABLE IF NOT EXISTS tb_dokter (id_dokter INTEGER PRIMARY KEY AUTOINCREMENT, nama_dokter TEXT NOT NULL, poli TEXT NOT NULL, jadwal_hari TEXT, jam_mulai TEXT, jam_selesai TEXT, aktif INTEGER NOT NULL DEFAULT 1, foto_path TEXT);" &
+                "CREATE TABLE IF NOT EXISTS tb_obat (id_obat INTEGER PRIMARY KEY AUTOINCREMENT, kode_obat TEXT NOT NULL UNIQUE, nama_obat TEXT NOT NULL, satuan TEXT NOT NULL, stok INTEGER NOT NULL DEFAULT 0 CHECK (stok >= 0), harga REAL NOT NULL DEFAULT 0 CHECK (harga >= 0), stok_minimum INTEGER NOT NULL DEFAULT 0, tgl_kedaluwarsa TEXT, foto_path TEXT);" &
                 "CREATE TABLE IF NOT EXISTS tb_resep (id_resep INTEGER PRIMARY KEY AUTOINCREMENT, id_kunjungan INTEGER NOT NULL UNIQUE REFERENCES tb_kunjungan(id_kunjungan) ON DELETE RESTRICT, tgl_resep TEXT NOT NULL, status_resep TEXT NOT NULL DEFAULT 'Menunggu' CHECK (status_resep IN ('Menunggu','Disiapkan','Selesai','Batal')), total_harga REAL NOT NULL DEFAULT 0 CHECK (total_harga >= 0));" &
                 "CREATE TABLE IF NOT EXISTS tb_resep_detail (id_detail INTEGER PRIMARY KEY AUTOINCREMENT, id_resep INTEGER NOT NULL REFERENCES tb_resep(id_resep) ON DELETE CASCADE, id_obat INTEGER NOT NULL REFERENCES tb_obat(id_obat) ON DELETE RESTRICT, jumlah INTEGER NOT NULL CHECK (jumlah > 0), harga_satuan REAL NOT NULL CHECK (harga_satuan >= 0), subtotal REAL NOT NULL CHECK (subtotal >= 0), UNIQUE (id_resep, id_obat));" &
                 "CREATE TABLE IF NOT EXISTS tb_stok_log (id_log INTEGER PRIMARY KEY AUTOINCREMENT, id_obat INTEGER NOT NULL REFERENCES tb_obat(id_obat) ON DELETE RESTRICT, perubahan INTEGER NOT NULL, stok_akhir INTEGER NOT NULL, keterangan TEXT, tanggal TEXT NOT NULL);" &
@@ -36,6 +36,8 @@ Namespace Data
                 EnsurePetugasColumns(connection)
                 EnsurePembayaranLabColumn(connection)
                 EnsurePembayaranInapColumn(connection)
+                EnsureDokterFotoColumn(connection)
+                EnsureObatFotoColumn(connection)
                 EnsureUniqueIndexSafe(connection, "CREATE UNIQUE INDEX IF NOT EXISTS ux_resep_detail_resep_obat ON tb_resep_detail(id_resep, id_obat);", "DbInit.ux_resep_detail_resep_obat")
                 EnsureUniqueIndexSafe(connection, "CREATE UNIQUE INDEX IF NOT EXISTS ux_pasien_nik ON tb_pasien(nik);", "DbInit.ux_pasien_nik")
             End Using
@@ -150,6 +152,52 @@ Namespace Data
             If Not hasBiayaInap Then
                 Using alterCommand As SqliteCommand = connection.CreateCommand()
                     alterCommand.CommandText = "ALTER TABLE tb_pembayaran ADD COLUMN biaya_inap REAL NOT NULL DEFAULT 0;"
+                    alterCommand.ExecuteNonQuery()
+                End Using
+            End If
+        End Sub
+
+        Private Sub EnsureDokterFotoColumn(connection As SqliteConnection)
+            Dim hasFotoPath As Boolean = False
+            Using command As SqliteCommand = connection.CreateCommand()
+                command.CommandText = "PRAGMA table_info(tb_dokter);"
+                Using reader As SqliteDataReader = command.ExecuteReader()
+                    Dim nameIndex As Integer = reader.GetOrdinal("name")
+                    While reader.Read()
+                        If String.Equals(reader.GetString(nameIndex), "foto_path", StringComparison.OrdinalIgnoreCase) Then
+                            hasFotoPath = True
+                            Exit While
+                        End If
+                    End While
+                End Using
+            End Using
+
+            If Not hasFotoPath Then
+                Using alterCommand As SqliteCommand = connection.CreateCommand()
+                    alterCommand.CommandText = "ALTER TABLE tb_dokter ADD COLUMN foto_path TEXT;"
+                    alterCommand.ExecuteNonQuery()
+                End Using
+            End If
+        End Sub
+
+        Private Sub EnsureObatFotoColumn(connection As SqliteConnection)
+            Dim hasFotoPath As Boolean = False
+            Using command As SqliteCommand = connection.CreateCommand()
+                command.CommandText = "PRAGMA table_info(tb_obat);"
+                Using reader As SqliteDataReader = command.ExecuteReader()
+                    Dim nameIndex As Integer = reader.GetOrdinal("name")
+                    While reader.Read()
+                        If String.Equals(reader.GetString(nameIndex), "foto_path", StringComparison.OrdinalIgnoreCase) Then
+                            hasFotoPath = True
+                            Exit While
+                        End If
+                    End While
+                End Using
+            End Using
+
+            If Not hasFotoPath Then
+                Using alterCommand As SqliteCommand = connection.CreateCommand()
+                    alterCommand.CommandText = "ALTER TABLE tb_obat ADD COLUMN foto_path TEXT;"
                     alterCommand.ExecuteNonQuery()
                 End Using
             End If

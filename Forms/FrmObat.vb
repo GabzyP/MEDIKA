@@ -8,6 +8,9 @@ Namespace Forms
     Partial Public Class FrmObat
         Private _selectedId As Integer?
         Private _selectedStok As Integer
+        Private _currentFotoPath As String = String.Empty
+        Private _pendingFotoSourcePath As String = String.Empty
+        Private _fotoRemoved As Boolean
         Private ReadOnly _idCulture As CultureInfo = CultureInfo.GetCultureInfo("id-ID")
 
         Public Sub New()
@@ -53,10 +56,20 @@ Namespace Forms
             lblKosong.Font = Theme.FontBiasa
             lblKosong.ForeColor = Theme.WarnaTeksRedup
 
-            For Each lbl As Label In New Label() {lblKodeObat, lblNamaObat, lblSatuan, lblStok, lblStokMin, lblHarga, lblKedaluwarsa, lblCari, lblFilterStatus}
+            picFotoObat.BackColor = Theme.WarnaPanelLembut
+
+            For Each lbl As Label In New Label() {lblFotoObat, lblKodeObat, lblNamaObat, lblSatuan, lblStok, lblStokMin, lblHarga, lblKedaluwarsa, lblCari, lblFilterStatus}
                 lbl.Font = Theme.FontBiasaBold
                 lbl.ForeColor = Theme.WarnaTeks
             Next
+
+            Theme.StyleSecondaryButton(btnPilihFoto)
+            btnPilihFoto.Height = 34
+            btnPilihFoto.Font = Theme.FontKecilBold
+
+            Theme.StyleDangerButton(btnHapusFoto)
+            btnHapusFoto.Height = 34
+            btnHapusFoto.Font = Theme.FontKecilBold
 
             Theme.StylePrimaryButton(btnSimpan)
             btnSimpan.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Tambah, Color.White, 16)
@@ -87,6 +100,43 @@ Namespace Forms
             RefreshData()
         End Sub
 
+        Private Sub FrmObat_FormClosed(sender As Object, e As FormClosedEventArgs) Handles MyBase.FormClosed
+            ClearPreviewImage()
+        End Sub
+
+        Private Sub ClearPreviewImage()
+            Dim oldImage As Image = picFotoObat.Image
+            picFotoObat.Image = Nothing
+            If oldImage IsNot Nothing Then oldImage.Dispose()
+        End Sub
+
+        Private Sub SetPreviewPhoto(img As Image)
+            ClearPreviewImage()
+            If img IsNot Nothing Then
+                picFotoObat.SizeMode = PictureBoxSizeMode.Zoom
+                picFotoObat.Image = img
+            Else
+                picFotoObat.SizeMode = PictureBoxSizeMode.CenterImage
+                picFotoObat.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Obat, Theme.WarnaTeksRedup, 34)
+            End If
+            UpdatePhotoButtons()
+        End Sub
+
+        Private Sub UpdatePhotoButtons()
+            Dim hasPhoto As Boolean = Not String.IsNullOrEmpty(_pendingFotoSourcePath) OrElse (Not String.IsNullOrEmpty(_currentFotoPath) AndAlso Not _fotoRemoved)
+            btnHapusFoto.Enabled = hasPhoto
+        End Sub
+
+        Private Function ComputeObatCardWidth() As Integer
+            Dim availableWidth As Integer = flpObat.ClientSize.Width - flpObat.Padding.Horizontal - SystemInformation.VerticalScrollBarWidth - 6
+            Return Math.Max(150, (availableWidth - (4 * 10)) \ 4)
+        End Function
+
+        Private Function ComputeObatCardHeight() As Integer
+            Dim dpiScale As Single = Math.Max(1.0F, CSng(flpObat.DeviceDpi) / 96.0F)
+            Return Math.Max(210, CInt(Math.Round(210.0F * dpiScale)))
+        End Function
+
         Private Sub RefreshSummary()
             Dim todayIso As String = Date.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
             lblTotalSku.Text = Convert.ToString(Db.ExecuteScalar("SELECT COUNT(*) FROM tb_obat;"))
@@ -101,7 +151,7 @@ Namespace Forms
 
                 Dim todayIso As String = Date.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
                 Dim limitIso As String = Date.Today.AddDays(30).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
-                Dim sql As String = "SELECT id_obat, kode_obat, nama_obat, satuan, stok, stok_minimum, harga, COALESCE(tgl_kedaluwarsa, '') AS tgl_kedaluwarsa FROM tb_obat WHERE (nama_obat LIKE @cari OR kode_obat LIKE @cari)"
+                Dim sql As String = "SELECT id_obat, kode_obat, nama_obat, satuan, stok, stok_minimum, harga, COALESCE(tgl_kedaluwarsa, '') AS tgl_kedaluwarsa, COALESCE(foto_path, '') AS foto_path FROM tb_obat WHERE (nama_obat LIKE @cari OR kode_obat LIKE @cari)"
                 Dim parameters As New Dictionary(Of String, Object) From {{"@cari", "%" & txtCari.Text.Trim() & "%"}}
 
                 Select Case cmbFilterStatus.SelectedIndex
@@ -128,6 +178,9 @@ Namespace Forms
         End Sub
 
         Private Sub RenderObatCards(table As DataTable)
+            Dim cardWidth As Integer = ComputeObatCardWidth()
+            Dim cardHeight As Integer = ComputeObatCardHeight()
+
             flpObat.SuspendLayout()
             Try
                 While flpObat.Controls.Count > 0
@@ -143,8 +196,9 @@ Namespace Forms
                     Dim stokMin As Integer = Convert.ToInt32(row("stok_minimum"))
                     Dim harga As Decimal = Convert.ToDecimal(row("harga"), CultureInfo.InvariantCulture)
                     Dim expIso As String = Convert.ToString(row("tgl_kedaluwarsa"))
+                    Dim fotoPath As String = Convert.ToString(row("foto_path"))
 
-                    Dim card As New ObatCard(id, kode, nama, satuan, stok, stokMin, harga, expIso)
+                    Dim card As New ObatCard(id, kode, nama, satuan, stok, stokMin, harga, expIso, fotoPath, cardWidth, cardHeight)
                     card.IsSelected = _selectedId.HasValue AndAlso _selectedId.Value = id
                     AddHandler card.CardClicked, AddressOf ObatCard_Clicked
                     flpObat.Controls.Add(card)
@@ -152,6 +206,23 @@ Namespace Forms
 
                 lblKosong.Visible = table.Rows.Count = 0
                 flpObat.Visible = table.Rows.Count > 0
+            Finally
+                flpObat.ResumeLayout()
+            End Try
+        End Sub
+
+        Private Sub flpObat_SizeChanged(sender As Object, e As EventArgs) Handles flpObat.SizeChanged
+            If flpObat.Controls.Count = 0 Then Return
+            Dim cardWidth As Integer = ComputeObatCardWidth()
+            Dim cardHeight As Integer = ComputeObatCardHeight()
+            flpObat.SuspendLayout()
+            Try
+                For Each ctrl As Control In flpObat.Controls
+                    Dim card As ObatCard = TryCast(ctrl, ObatCard)
+                    If card IsNot Nothing AndAlso (card.Width <> cardWidth OrElse card.Height <> cardHeight) Then
+                        card.Size = New Size(cardWidth, cardHeight)
+                    End If
+                Next
             Finally
                 flpObat.ResumeLayout()
             End Try
@@ -165,22 +236,30 @@ Namespace Forms
 
         Private Sub LoadObatIntoEditor(id As Integer)
             Try
-                Dim result As DataTable = Db.GetTable("SELECT * FROM tb_obat WHERE id_obat=@id;", New Dictionary(Of String, Object) From {{"@id", id}})
+                Dim result As DataTable = Db.GetTable("SELECT id_obat, kode_obat, nama_obat, satuan, stok, stok_minimum, harga, COALESCE(tgl_kedaluwarsa, '') AS tgl_kedaluwarsa, COALESCE(foto_path, '') AS foto_path FROM tb_obat WHERE id_obat=@id;",
+                    New Dictionary(Of String, Object) From {{"@id", id}})
                 If result.Rows.Count = 0 Then Return
                 Dim row As DataRow = result.Rows(0)
                 _selectedId = id
                 _selectedStok = Convert.ToInt32(row("stok"))
+                _currentFotoPath = Convert.ToString(row("foto_path"))
+                _pendingFotoSourcePath = String.Empty
+                _fotoRemoved = False
+
                 txtKodeObat.Text = Convert.ToString(row("kode_obat"))
                 txtNamaObat.Text = Convert.ToString(row("nama_obat"))
                 cmbSatuan.SelectedItem = Convert.ToString(row("satuan"))
                 txtStok.Text = _selectedStok.ToString(CultureInfo.InvariantCulture)
                 txtStokMin.Text = Convert.ToString(row("stok_minimum"))
                 txtHarga.Text = Convert.ToDecimal(row("harga"), CultureInfo.InvariantCulture).ToString("N0", _idCulture)
-                Dim expStr As String = If(row.IsNull("tgl_kedaluwarsa"), String.Empty, Convert.ToString(row("tgl_kedaluwarsa")))
+                Dim expStr As String = Convert.ToString(row("tgl_kedaluwarsa"))
                 Dim expDate As Date
                 If Date.TryParseExact(expStr, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, expDate) Then
                     dtpKedaluwarsa.Value = expDate
                 End If
+
+                SetPreviewPhoto(PhotoHelper.LoadPhoto(_currentFotoPath))
+
                 btnSimpan.Enabled = False
                 btnUbah.Enabled = True
                 btnHapus.Enabled = True
@@ -199,6 +278,27 @@ Namespace Forms
                     card.IsSelected = _selectedId.HasValue AndAlso card.ObatId = _selectedId.Value
                 End If
             Next
+        End Sub
+
+        Private Sub btnPilihFoto_Click(sender As Object, e As EventArgs) Handles btnPilihFoto.Click
+            dlgPilihFoto.Filter = PhotoHelper.ImageFileFilter
+            If dlgPilihFoto.ShowDialog(Me) <> DialogResult.OK Then Return
+
+            Dim previewImg As Image = PhotoHelper.LoadPhotoFromFile(dlgPilihFoto.FileName)
+            If previewImg Is Nothing Then
+                MessageBox.Show("File gambar tidak dapat dibaca. Pilih file JPG, PNG, atau BMP yang valid.", "Validasi", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                Return
+            End If
+
+            _pendingFotoSourcePath = dlgPilihFoto.FileName
+            _fotoRemoved = False
+            SetPreviewPhoto(previewImg)
+        End Sub
+
+        Private Sub btnHapusFoto_Click(sender As Object, e As EventArgs) Handles btnHapusFoto.Click
+            _pendingFotoSourcePath = String.Empty
+            _fotoRemoved = True
+            SetPreviewPhoto(Nothing)
         End Sub
 
         Private Function ValidateInput() As Boolean
@@ -238,7 +338,7 @@ Namespace Forms
             Return False
         End Function
 
-        Private Function ObatParameters() As Dictionary(Of String, Object)
+        Private Function ObatParameters(fotoPath As String) As Dictionary(Of String, Object)
             Dim harga As Decimal
             If Not Decimal.TryParse(txtHarga.Text.Trim(), NumberStyles.Number Or NumberStyles.AllowCurrencySymbol, _idCulture, harga) Then
                 Decimal.TryParse(txtHarga.Text.Trim(), NumberStyles.Number, CultureInfo.InvariantCulture, harga)
@@ -249,18 +349,24 @@ Namespace Forms
                 {"@satuan", Convert.ToString(cmbSatuan.SelectedItem)},
                 {"@min", Convert.ToInt32(txtStokMin.Text.Trim())},
                 {"@harga", harga},
-                {"@exp", dtpKedaluwarsa.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}
+                {"@exp", dtpKedaluwarsa.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)},
+                {"@foto", If(String.IsNullOrWhiteSpace(fotoPath), CObj(DBNull.Value), fotoPath)}
             }
         End Function
 
         Private Sub btnSimpan_Click(sender As Object, e As EventArgs) Handles btnSimpan.Click
             If Not ValidateInput() Then Return
+            Dim savedFotoPath As String = String.Empty
             Try
-                Db.ExecuteNonQuery("INSERT INTO tb_obat (kode_obat, nama_obat, satuan, stok, stok_minimum, harga, tgl_kedaluwarsa) VALUES (@kode, @nama, @satuan, 0, @min, @harga, @exp);", ObatParameters())
+                If Not String.IsNullOrEmpty(_pendingFotoSourcePath) Then
+                    savedFotoPath = PhotoHelper.SavePhoto(_pendingFotoSourcePath, "obat")
+                End If
+                Db.ExecuteNonQuery("INSERT INTO tb_obat (kode_obat, nama_obat, satuan, stok, stok_minimum, harga, tgl_kedaluwarsa, foto_path) VALUES (@kode, @nama, @satuan, 0, @min, @harga, @exp, @foto);", ObatParameters(savedFotoPath))
                 SetNewMode()
                 RefreshData()
                 AppEvents.RaiseDataChanged()
             Catch ex As Exception
+                If Not String.IsNullOrEmpty(savedFotoPath) Then PhotoHelper.DeletePhotoIfExists(savedFotoPath)
                 AppLogger.LogError("FrmObat.btnSimpan_Click", ex)
                 MessageBox.Show("Data obat tidak dapat disimpan.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
@@ -268,14 +374,30 @@ Namespace Forms
 
         Private Sub btnUbah_Click(sender As Object, e As EventArgs) Handles btnUbah.Click
             If Not _selectedId.HasValue OrElse Not ValidateInput() Then Return
+            Dim oldFotoPath As String = _currentFotoPath
+            Dim newFotoPath As String = _currentFotoPath
+            Dim newlySavedPath As String = String.Empty
             Try
-                Dim parameters As Dictionary(Of String, Object) = ObatParameters()
+                If Not String.IsNullOrEmpty(_pendingFotoSourcePath) Then
+                    newlySavedPath = PhotoHelper.SavePhoto(_pendingFotoSourcePath, "obat")
+                    newFotoPath = newlySavedPath
+                ElseIf _fotoRemoved Then
+                    newFotoPath = String.Empty
+                End If
+
+                Dim parameters As Dictionary(Of String, Object) = ObatParameters(newFotoPath)
                 parameters.Add("@id", _selectedId.Value)
-                Db.ExecuteNonQuery("UPDATE tb_obat SET kode_obat=@kode, nama_obat=@nama, satuan=@satuan, stok_minimum=@min, harga=@harga, tgl_kedaluwarsa=@exp WHERE id_obat=@id;", parameters)
+                Db.ExecuteNonQuery("UPDATE tb_obat SET kode_obat=@kode, nama_obat=@nama, satuan=@satuan, stok_minimum=@min, harga=@harga, tgl_kedaluwarsa=@exp, foto_path=@foto WHERE id_obat=@id;", parameters)
+
+                If Not String.IsNullOrEmpty(oldFotoPath) AndAlso Not String.Equals(oldFotoPath, newFotoPath, StringComparison.OrdinalIgnoreCase) Then
+                    PhotoHelper.DeletePhotoIfExists(oldFotoPath)
+                End If
+
                 SetNewMode()
                 RefreshData()
                 AppEvents.RaiseDataChanged()
             Catch ex As Exception
+                If Not String.IsNullOrEmpty(newlySavedPath) Then PhotoHelper.DeletePhotoIfExists(newlySavedPath)
                 AppLogger.LogError("FrmObat.btnUbah_Click", ex)
                 MessageBox.Show("Data obat tidak dapat diperbarui.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
@@ -290,8 +412,10 @@ Namespace Forms
                 Return
             End If
             If MessageBox.Show("Hapus data obat yang dipilih?", "Konfirmasi", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) <> DialogResult.Yes Then Return
+            Dim oldFotoPath As String = _currentFotoPath
             Try
                 Db.ExecuteNonQuery("DELETE FROM tb_obat WHERE id_obat=@id;", New Dictionary(Of String, Object) From {{"@id", _selectedId.Value}})
+                If Not String.IsNullOrEmpty(oldFotoPath) Then PhotoHelper.DeletePhotoIfExists(oldFotoPath)
                 SetNewMode()
                 RefreshData()
                 AppEvents.RaiseDataChanged()
@@ -334,6 +458,9 @@ Namespace Forms
         Private Sub SetNewMode()
             _selectedId = Nothing
             _selectedStok = 0
+            _currentFotoPath = String.Empty
+            _pendingFotoSourcePath = String.Empty
+            _fotoRemoved = False
             txtKodeObat.Clear()
             txtNamaObat.Clear()
             If cmbSatuan.Items.Count > 0 Then cmbSatuan.SelectedIndex = 0
@@ -342,6 +469,7 @@ Namespace Forms
             txtHarga.Text = "0"
             dtpKedaluwarsa.Value = Date.Today.AddYears(1)
             errObat.Clear()
+            SetPreviewPhoto(Nothing)
             btnSimpan.Enabled = True
             btnUbah.Enabled = False
             btnHapus.Enabled = False

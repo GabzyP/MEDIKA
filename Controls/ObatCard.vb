@@ -1,6 +1,5 @@
 Imports System.ComponentModel
 Imports System.Drawing
-Imports System.Drawing.Drawing2D
 Imports System.Globalization
 Imports System.Windows.Forms
 Imports KlinikRawatJalan.Helpers
@@ -14,63 +13,125 @@ Namespace Controls
         Private Shared ReadOnly IdCulture As CultureInfo = CultureInfo.GetCultureInfo("id-ID")
 
         Private ReadOnly _idObat As Integer
-        Private ReadOnly _kodeObat As String
-        Private ReadOnly _namaObat As String
-        Private ReadOnly _satuan As String
-        Private ReadOnly _stok As Integer
-        Private ReadOnly _stokMin As Integer
-        Private ReadOnly _hargaText As String
-        Private ReadOnly _expText As String
-        Private ReadOnly _statusText As String
-        Private ReadOnly _statusBack As Color
-        Private ReadOnly _statusFore As Color
-        Private ReadOnly _iconBitmap As Bitmap
+        Private ReadOnly _picFoto As PictureBox
+        Private ReadOnly _cardImage As Image
         Private _isSelected As Boolean
         Private _isHovered As Boolean
 
-        Public Sub New(idObat As Integer, kodeObat As String, namaObat As String, satuan As String, stok As Integer, stokMin As Integer, harga As Decimal, tglKedaluwarsaIso As String)
+        Public Sub New(idObat As Integer, kodeObat As String, namaObat As String, satuan As String, stok As Integer, stokMin As Integer, harga As Decimal, tglKedaluwarsaIso As String, Optional fotoPath As String = "", Optional cardWidth As Integer = 178, Optional cardHeight As Integer = 210)
             MyBase.New()
             _idObat = idObat
-            _kodeObat = kodeObat
-            _namaObat = namaObat
-            _satuan = satuan
-            _stok = stok
-            _stokMin = stokMin
-            _hargaText = harga.ToString("C0", IdCulture)
 
-            Dim expDate As Date
-            Dim hasExp As Boolean = Date.TryParseExact(If(tglKedaluwarsaIso, String.Empty), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, expDate)
-            _expText = If(hasExp, $"Exp {expDate.ToString("dd/MM/yyyy", IdCulture)}", "Exp -")
-
-            If hasExp AndAlso expDate.Date < Date.Today Then
-                _statusText = "Kedaluwarsa"
-                _statusBack = Theme.WarnaStatusAbuLatar
-                _statusFore = Theme.WarnaTeksRedup
-            ElseIf stok <= 0 Then
-                _statusText = "Habis"
-                _statusBack = Theme.WarnaStatusBatalLatar
-                _statusFore = Theme.WarnaBahaya
-            ElseIf stok <= stokMin Then
-                _statusText = "Menipis"
-                _statusBack = Theme.WarnaStatusMenungguLatar
-                _statusFore = Theme.WarnaPeringatan
+            Dim hargaText As String = harga.ToString("C0", IdCulture)
+            Dim stokColor As Color
+            If stok <= 9 Then
+                stokColor = Theme.WarnaBahaya
+            ElseIf stok <= 24 Then
+                stokColor = Theme.WarnaPeringatan
             Else
-                _statusText = "Aman"
-                _statusBack = Theme.WarnaStatusSelesaiLatar
-                _statusFore = Theme.WarnaHijauAksi
+                stokColor = Theme.WarnaHijauAksi
             End If
 
-            _iconBitmap = IconHelper.GetSatuanIconBitmap(satuan, _statusFore, 18)
+            Dim loadedPhoto As Image = PhotoHelper.LoadPhoto(fotoPath)
+            Dim hasPhoto As Boolean = loadedPhoto IsNot Nothing
+            _cardImage = If(hasPhoto, loadedPhoto, IconHelper.GetSatuanIconBitmap(satuan, Theme.WarnaUtama, 44))
 
-            Size = New Size(248, 158)
-            Margin = New Padding(0, 0, 12, 12)
+            Size = New Size(Math.Max(150, cardWidth), Math.Max(205, cardHeight))
+            Margin = New Padding(0, 0, 10, 10)
+            Padding = New Padding(0)
             Cursor = Cursors.Hand
             Theme.StyleCard(Me)
+
+            Dim rootLayout As New TableLayoutPanel() With {
+                .ColumnCount = 1,
+                .RowCount = 3,
+                .Dock = DockStyle.Fill,
+                .BackColor = Color.Transparent,
+                .Margin = New Padding(0),
+                .Padding = New Padding(10, 10, 10, 10),
+                .Cursor = Cursors.Hand
+            }
+            rootLayout.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100.0F))
+            rootLayout.RowStyles.Add(New RowStyle(SizeType.Percent, 50.0F))
+            rootLayout.RowStyles.Add(New RowStyle(SizeType.Percent, 30.0F))
+            rootLayout.RowStyles.Add(New RowStyle(SizeType.Percent, 20.0F))
+
+            _picFoto = New PictureBox() With {
+                .Dock = DockStyle.Fill,
+                .BackColor = Theme.WarnaPanelLembut,
+                .Image = _cardImage,
+                .SizeMode = If(hasPhoto, PictureBoxSizeMode.Zoom, PictureBoxSizeMode.CenterImage),
+                .Margin = New Padding(0, 0, 0, 8),
+                .Cursor = Cursors.Hand
+            }
+
+            Dim lblNama As New Label() With {
+                .AutoSize = False,
+                .AutoEllipsis = True,
+                .BackColor = Color.Transparent,
+                .Dock = DockStyle.Fill,
+                .Font = Theme.FontBiasaBold,
+                .ForeColor = Theme.WarnaTeks,
+                .Margin = New Padding(0, 0, 0, 4),
+                .Text = namaObat,
+                .TextAlign = ContentAlignment.TopLeft,
+                .Cursor = Cursors.Hand
+            }
+
+            Dim footerLayout As New TableLayoutPanel() With {
+                .ColumnCount = 2,
+                .RowCount = 1,
+                .Dock = DockStyle.Fill,
+                .BackColor = Color.Transparent,
+                .Margin = New Padding(0),
+                .Padding = New Padding(0),
+                .Cursor = Cursors.Hand
+            }
+            footerLayout.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 56.0F))
+            footerLayout.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 44.0F))
+            footerLayout.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F))
+
+            Dim lblHarga As New Label() With {
+                .AutoSize = False,
+                .AutoEllipsis = True,
+                .BackColor = Color.Transparent,
+                .Dock = DockStyle.Fill,
+                .Font = Theme.FontKecilBold,
+                .ForeColor = Theme.WarnaUtama,
+                .Margin = New Padding(0),
+                .Text = hargaText,
+                .TextAlign = ContentAlignment.MiddleLeft,
+                .Cursor = Cursors.Hand
+            }
+
+            Dim lblStok As New Label() With {
+                .AutoSize = False,
+                .AutoEllipsis = True,
+                .BackColor = Color.Transparent,
+                .Dock = DockStyle.Fill,
+                .Font = Theme.FontKecilBold,
+                .ForeColor = stokColor,
+                .Margin = New Padding(0),
+                .Text = $"Stok {stok.ToString(CultureInfo.InvariantCulture)}",
+                .TextAlign = ContentAlignment.MiddleRight,
+                .Cursor = Cursors.Hand
+            }
+
+            footerLayout.Controls.Add(lblHarga, 0, 0)
+            footerLayout.Controls.Add(lblStok, 1, 0)
+
+            rootLayout.Controls.Add(_picFoto, 0, 0)
+            rootLayout.Controls.Add(lblNama, 0, 1)
+            rootLayout.Controls.Add(footerLayout, 0, 2)
+            Controls.Add(rootLayout)
+
+            WireInteractionRecursive(Me)
         End Sub
 
         Protected Overrides Sub Dispose(disposing As Boolean)
-            If disposing AndAlso _iconBitmap IsNot Nothing Then
-                _iconBitmap.Dispose()
+            If disposing Then
+                If _picFoto IsNot Nothing Then _picFoto.Image = Nothing
+                If _cardImage IsNot Nothing Then _cardImage.Dispose()
             End If
             MyBase.Dispose(disposing)
         End Sub
@@ -95,6 +156,33 @@ Namespace Controls
             End Set
         End Property
 
+        Private Sub WireInteractionRecursive(ctrl As Control)
+            AddHandler ctrl.Click, AddressOf Child_Click
+            AddHandler ctrl.MouseEnter, AddressOf Child_MouseEnter
+            AddHandler ctrl.MouseLeave, AddressOf Child_MouseLeave
+            For Each child As Control In ctrl.Controls
+                WireInteractionRecursive(child)
+            Next
+        End Sub
+
+        Private Sub Child_Click(sender As Object, e As EventArgs)
+            RaiseEvent CardClicked(Me, EventArgs.Empty)
+        End Sub
+
+        Private Sub Child_MouseEnter(sender As Object, e As EventArgs)
+            If Not _isHovered Then
+                _isHovered = True
+                UpdateCardChrome()
+            End If
+        End Sub
+
+        Private Sub Child_MouseLeave(sender As Object, e As EventArgs)
+            If _isHovered AndAlso Not ClientRectangle.Contains(PointToClient(Cursor.Position)) Then
+                _isHovered = False
+                UpdateCardChrome()
+            End If
+        End Sub
+
         Private Sub UpdateCardChrome()
             If _isSelected Then
                 BorderColor = Theme.WarnaAksenBiru
@@ -114,101 +202,5 @@ Namespace Controls
             End If
             Invalidate()
         End Sub
-
-        Protected Overrides Sub OnMouseEnter(e As EventArgs)
-            MyBase.OnMouseEnter(e)
-            _isHovered = True
-            UpdateCardChrome()
-        End Sub
-
-        Protected Overrides Sub OnMouseLeave(e As EventArgs)
-            MyBase.OnMouseLeave(e)
-            _isHovered = False
-            UpdateCardChrome()
-        End Sub
-
-        Protected Overrides Sub OnClick(e As EventArgs)
-            MyBase.OnClick(e)
-            RaiseEvent CardClicked(Me, EventArgs.Empty)
-        End Sub
-
-        Protected Overrides Sub OnPaint(e As PaintEventArgs)
-            MyBase.OnPaint(e)
-            Dim g As Graphics = e.Graphics
-            g.SmoothingMode = SmoothingMode.AntiAlias
-            g.TextRenderingHint = Drawing.Text.TextRenderingHint.ClearTypeGridFit
-
-            ' Tile ikon kategori
-            Dim iconTileRect As New Rectangle(16, 14, 38, 38)
-            Using path As GraphicsPath = CreatePillPath(iconTileRect, 10)
-                Using tileBrush As New SolidBrush(_statusBack)
-                    g.FillPath(tileBrush, path)
-                End Using
-            End Using
-            If _iconBitmap IsNot Nothing Then
-                g.DrawImage(_iconBitmap, iconTileRect.X + (iconTileRect.Width - _iconBitmap.Width) \ 2, iconTileRect.Y + (iconTileRect.Height - _iconBitmap.Height) \ 2)
-            End If
-
-            ' Nama obat & kode
-            Using sfEllipsis As New StringFormat() With {.Trimming = StringTrimming.EllipsisCharacter, .FormatFlags = StringFormatFlags.NoWrap}
-                Dim nameRect As New RectangleF(62, 13, Width - 74, 22)
-                Using nameBrush As New SolidBrush(Theme.WarnaTeks)
-                    g.DrawString(_namaObat, Theme.FontBiasaBold, nameBrush, nameRect, sfEllipsis)
-                End Using
-
-                Dim subRect As New RectangleF(62, 34, Width - 74, 18)
-                Using subBrush As New SolidBrush(Theme.WarnaTeksRedup)
-                    g.DrawString($"{_kodeObat} · {_satuan}", Theme.FontKecil, subBrush, subRect, sfEllipsis)
-                End Using
-            End Using
-
-            ' Stok besar + info min & exp
-            Dim stokText As String = _stok.ToString(CultureInfo.InvariantCulture)
-            Dim stokSize As SizeF = g.MeasureString(stokText, Theme.FontAngkaKpi)
-            Using stokBrush As New SolidBrush(_statusFore)
-                g.DrawString(stokText, Theme.FontAngkaKpi, stokBrush, 14.0F, 60.0F)
-            End Using
-
-            Dim metaX As Single = Math.Min(132.0F, 18.0F + stokSize.Width + 4.0F)
-            Using metaBrush As New SolidBrush(Theme.WarnaTeksRedup)
-                g.DrawString($"Min {_stokMin}", Theme.FontKecil, metaBrush, metaX, 68.0F)
-                g.DrawString(_expText, Theme.FontKecil, metaBrush, metaX, 85.0F)
-            End Using
-
-            ' Garis pemisah tipis
-            Using sepPen As New Pen(Theme.WarnaGaris, 1.0F)
-                g.DrawLine(sepPen, 16, 114, Width - 16, 114)
-            End Using
-
-            ' Harga di kiri bawah
-            Using priceBrush As New SolidBrush(Theme.WarnaUtama)
-                g.DrawString(_hargaText, Theme.FontBiasaBold, priceBrush, 16.0F, 124.0F)
-            End Using
-
-            ' Badge status berwarna di kanan bawah
-            Dim badgeSize As SizeF = g.MeasureString(_statusText, Theme.FontKecil)
-            Dim badgeW As Integer = CInt(Math.Ceiling(badgeSize.Width)) + 16
-            Dim badgeRect As New Rectangle(Width - badgeW - 14, 122, badgeW, 22)
-            Using pillPath As GraphicsPath = CreatePillPath(badgeRect, 10)
-                Using bgBrush As New SolidBrush(_statusBack)
-                    g.FillPath(bgBrush, pillPath)
-                End Using
-            End Using
-            Using sfCenter As New StringFormat() With {.Alignment = StringAlignment.Center, .LineAlignment = StringAlignment.Center}
-                Using fgBrush As New SolidBrush(_statusFore)
-                    g.DrawString(_statusText, Theme.FontKecil, fgBrush, badgeRect, sfCenter)
-                End Using
-            End Using
-        End Sub
-
-        Private Shared Function CreatePillPath(rect As Rectangle, diameter As Integer) As GraphicsPath
-            Dim path As New GraphicsPath()
-            path.AddArc(rect.X, rect.Y, diameter, diameter, 180, 90)
-            path.AddArc(rect.Right - diameter, rect.Y, diameter, diameter, 270, 90)
-            path.AddArc(rect.Right - diameter, rect.Bottom - diameter, diameter, diameter, 0, 90)
-            path.AddArc(rect.X, rect.Bottom - diameter, diameter, diameter, 90, 90)
-            path.CloseFigure()
-            Return path
-        End Function
     End Class
 End Namespace
