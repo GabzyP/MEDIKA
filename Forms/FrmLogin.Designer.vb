@@ -76,7 +76,7 @@ Namespace Forms
             lblBrandTagline.Name = "lblBrandTagline"
             lblBrandTagline.Size = New Size(248, 24)
             lblBrandTagline.TabIndex = 2
-            lblBrandTagline.Text = "Rumah Sakit & Apotek"
+            lblBrandTagline.Text = "Rumah Sakit ARGIEM"
             lblBrandTagline.TextAlign = ContentAlignment.MiddleCenter
 
             ' pnlForm

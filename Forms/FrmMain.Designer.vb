@@ -32,6 +32,8 @@ Partial Class FrmMain
         btnApotek = New Guna2Button()
         btnKasir = New Guna2Button()
         btnPetugas = New Guna2Button()
+        btnBackupDb = New Guna2Button()
+        btnRestoreDb = New Guna2Button()
         btnGantiPassword = New Guna2Button()
         btnLogout = New Guna2Button()
         pnlHeader = New Panel()
@@ -85,6 +87,8 @@ Partial Class FrmMain
         colPoli = New DataGridViewTextBoxColumn()
         colStatus = New DataGridViewTextBoxColumn()
         tmrJam = New Timer(components)
+        dlgBackupDb = New SaveFileDialog()
+        dlgRestoreDb = New OpenFileDialog()
         CType(picLogo, ComponentModel.ISupportInitialize).BeginInit()
         CType(picBanner, ComponentModel.ISupportInitialize).BeginInit()
         CType(picKartuPasien, ComponentModel.ISupportInitialize).BeginInit()
@@ -142,6 +146,7 @@ Partial Class FrmMain
         lblAppName.Text = "Medika"
 
         flpMenu.Anchor = AnchorStyles.Top Or AnchorStyles.Bottom Or AnchorStyles.Left
+        flpMenu.AutoScroll = True
         flpMenu.BackColor = Color.Transparent
         flpMenu.Controls.Add(btnDashboard)
         flpMenu.Controls.Add(btnPasien)
@@ -152,6 +157,8 @@ Partial Class FrmMain
         flpMenu.Controls.Add(btnApotek)
         flpMenu.Controls.Add(btnKasir)
         flpMenu.Controls.Add(btnPetugas)
+        flpMenu.Controls.Add(btnBackupDb)
+        flpMenu.Controls.Add(btnRestoreDb)
         flpMenu.FlowDirection = FlowDirection.TopDown
         flpMenu.Location = New Point(12, 82)
         flpMenu.Margin = New Padding(0)
@@ -214,6 +221,18 @@ Partial Class FrmMain
         btnPetugas.Size = New Size(204, 38)
         btnPetugas.TabIndex = 8
         btnPetugas.Text = "Petugas"
+
+        btnBackupDb.Margin = New Padding(0, 0, 0, 6)
+        btnBackupDb.Name = "btnBackupDb"
+        btnBackupDb.Size = New Size(204, 38)
+        btnBackupDb.TabIndex = 9
+        btnBackupDb.Text = "Backup DB"
+
+        btnRestoreDb.Margin = New Padding(0, 0, 0, 6)
+        btnRestoreDb.Name = "btnRestoreDb"
+        btnRestoreDb.Size = New Size(204, 38)
+        btnRestoreDb.TabIndex = 10
+        btnRestoreDb.Text = "Restore DB"
 
         btnGantiPassword.Anchor = AnchorStyles.Left Or AnchorStyles.Bottom
         btnGantiPassword.Location = New Point(12, 610)
@@ -675,6 +694,12 @@ Partial Class FrmMain
         ' tmrJam
         tmrJam.Interval = 1000
 
+        ' Dialogs
+        dlgBackupDb.Filter = "Database SQLite (*.db)|*.db"
+        dlgBackupDb.Title = "Simpan Backup Database MEDIKA"
+        dlgRestoreDb.Filter = "Database SQLite (*.db)|*.db"
+        dlgRestoreDb.Title = "Pilih File Backup Database MEDIKA"
+
         ' FrmMain
         AutoScaleDimensions = New SizeF(7.0F, 17.0F)
         AutoScaleMode = AutoScaleMode.Font
@@ -743,6 +768,8 @@ Partial Class FrmMain
     Friend WithEvents btnApotek As Guna2Button
     Friend WithEvents btnKasir As Guna2Button
     Friend WithEvents btnPetugas As Guna2Button
+    Friend WithEvents btnBackupDb As Guna2Button
+    Friend WithEvents btnRestoreDb As Guna2Button
     Friend WithEvents btnGantiPassword As Guna2Button
     Friend WithEvents btnLogout As Guna2Button
     Friend WithEvents pnlHeader As Panel
@@ -796,5 +823,7 @@ Partial Class FrmMain
     Friend WithEvents colPoli As DataGridViewTextBoxColumn
     Friend WithEvents colStatus As DataGridViewTextBoxColumn
     Friend WithEvents tmrJam As Timer
+    Friend WithEvents dlgBackupDb As SaveFileDialog
+    Friend WithEvents dlgRestoreDb As OpenFileDialog
 End Class
 End Namespace

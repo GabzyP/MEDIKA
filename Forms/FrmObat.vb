@@ -75,6 +75,10 @@ Namespace Forms
             Theme.StyleSuccessButton(btnObatMasuk)
             btnObatMasuk.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Tambah, Color.White, 16)
             btnObatMasuk.ImageOffset = New Point(-4, 0)
+
+            Theme.StyleSecondaryButton(btnRiwayatStok)
+            btnRiwayatStok.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Riwayat, Theme.WarnaUtama, 15)
+            btnRiwayatStok.ImageOffset = New Point(-4, 0)
         End Sub
 
         Private Sub FrmObat_Load(sender As Object, e As EventArgs) Handles MyBase.Load
@@ -306,6 +310,12 @@ Namespace Forms
                     _selectedStok = Convert.ToInt32(newStock)
                     txtStok.Text = _selectedStok.ToString(CultureInfo.InvariantCulture)
                 End If
+            End Using
+        End Sub
+
+        Private Sub btnRiwayatStok_Click(sender As Object, e As EventArgs) Handles btnRiwayatStok.Click
+            Using dlg As New FrmRiwayatStok(_selectedId)
+                dlg.ShowDialog(Me)
             End Using
         End Sub
 

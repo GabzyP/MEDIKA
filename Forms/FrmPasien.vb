@@ -63,6 +63,10 @@ Namespace Forms
             Theme.StyleSecondaryButton(btnBersihkan)
             Theme.StyleSecondaryButton(btnGenerateRm)
             btnGenerateRm.Height = 30
+
+            Theme.StyleAccentButton(btnLihatRiwayat)
+            btnLihatRiwayat.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.RekamMedis, Color.White, 15)
+            btnLihatRiwayat.ImageOffset = New Point(-4, 0)
         End Sub
 
         Private Sub FrmPasien_Load(sender As Object, e As EventArgs) Handles MyBase.Load
@@ -228,6 +232,7 @@ Namespace Forms
                 btnSimpan.Enabled = False
                 btnUbah.Enabled = True
                 btnHapus.Enabled = True
+                btnLihatRiwayat.Enabled = True
                 UpdatePatientSummary(id, nama, noRm, tglLahir, jk)
             Catch ex As Exception
                 AppLogger.LogError("FrmPasien.dgvPasien_CellClick", ex)
@@ -241,6 +246,13 @@ Namespace Forms
 
         Private Sub cmbFilterJk_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cmbFilterJk.SelectedIndexChanged
             If IsHandleCreated Then RefreshData()
+        End Sub
+
+        Private Sub btnLihatRiwayat_Click(sender As Object, e As EventArgs) Handles btnLihatRiwayat.Click
+            If Not _selectedId.HasValue Then Return
+            Using dlg As New FrmRiwayatPasien(_selectedId.Value)
+                dlg.ShowDialog(Me)
+            End Using
         End Sub
 
         Private Sub btnBersihkan_Click(sender As Object, e As EventArgs) Handles btnBersihkan.Click
@@ -261,6 +273,7 @@ Namespace Forms
             btnSimpan.Enabled = True
             btnUbah.Enabled = False
             btnHapus.Enabled = False
+            btnLihatRiwayat.Enabled = False
             ResetPatientSummary()
         End Sub
     End Class

@@ -55,6 +55,11 @@ Namespace Forms
             btnKasir.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Kasir, Color.White, 18)
             btnPetugas.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Petugas, Color.White, 18)
 
+            Theme.StyleSidebarButton(btnBackupDb, False)
+            btnBackupDb.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Backup, Color.White, 17)
+            Theme.StyleSidebarButton(btnRestoreDb, False)
+            btnRestoreDb.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Restore, Color.White, 17)
+
             Theme.StyleSidebarButton(btnGantiPassword, False)
             btnGantiPassword.FillColor = Theme.WarnaUtamaHover
             btnGantiPassword.HoverState.FillColor = Theme.WarnaAksenBiru
@@ -160,6 +165,8 @@ Namespace Forms
             btnKasir.Visible = SessionInfo.BolehAkses("Kasir")
             btnPetugas.Visible = SessionInfo.BolehAkses("Petugas")
             btnPetugas.Enabled = btnPetugas.Visible
+            btnBackupDb.Visible = SessionInfo.BolehAkses("BackupDb")
+            btnRestoreDb.Visible = SessionInfo.BolehAkses("RestoreDb")
             btnGantiPassword.Visible = SessionInfo.BolehAkses("GantiPassword")
             btnLayarAntrean.Visible = SessionInfo.BolehAkses("DisplayAntrean")
             lblPetugas.Text = $"Petugas: {SessionInfo.NamaPetugas} ({SessionInfo.Role})"
@@ -265,6 +272,36 @@ Namespace Forms
         Private Sub btnLayarAntrean_Click(sender As Object, e As EventArgs) Handles btnLayarAntrean.Click
             If Not SessionInfo.BolehAkses("DisplayAntrean") Then Return
             FrmDisplayAntrean.ShowDisplay()
+        End Sub
+
+        Private Sub btnBackupDb_Click(sender As Object, e As EventArgs) Handles btnBackupDb.Click
+            If Not SessionInfo.BolehAkses("BackupDb") Then Return
+            dlgBackupDb.FileName = $"medika_backup_{DateTime.Now.ToString("yyyyMMdd_HHmm", Globalization.CultureInfo.InvariantCulture)}.db"
+            If dlgBackupDb.ShowDialog(Me) <> DialogResult.OK Then Return
+
+            Try
+                Db.BackupDatabase(dlgBackupDb.FileName)
+                MessageBox.Show($"Backup database berhasil disimpan ke:{Environment.NewLine}{dlgBackupDb.FileName}", "Backup Database", MessageBoxButtons.OK, MessageBoxIcon.Information)
+            Catch ex As Exception
+                AppLogger.LogError("FrmMain.btnBackupDb_Click", ex)
+                MessageBox.Show("Backup database gagal: " & ex.Message, "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            End Try
+        End Sub
+
+        Private Sub btnRestoreDb_Click(sender As Object, e As EventArgs) Handles btnRestoreDb.Click
+            If Not SessionInfo.BolehAkses("RestoreDb") Then Return
+            If MessageBox.Show("Restore database akan menimpa seluruh data yang ada saat ini dengan file backup yang dipilih. Lanjutkan?", "Konfirmasi Restore Database", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) <> DialogResult.Yes Then Return
+            If dlgRestoreDb.ShowDialog(Me) <> DialogResult.OK Then Return
+
+            Try
+                Db.RestoreDatabase(dlgRestoreDb.FileName)
+                AppEvents.RaiseDataChanged()
+                ShowDashboard()
+                MessageBox.Show("Restore database berhasil. Seluruh data telah dimuat ulang.", "Restore Database", MessageBoxButtons.OK, MessageBoxIcon.Information)
+            Catch ex As Exception
+                AppLogger.LogError("FrmMain.btnRestoreDb_Click", ex)
+                MessageBox.Show("Restore database gagal: " & ex.Message, "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            End Try
         End Sub
 
         Private Sub OpenChild(child As Form, title As String)

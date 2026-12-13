@@ -44,6 +44,7 @@ Partial Class FrmPasien
         lblRingkasanInfo = New Label()
         lblRingkasanKunjungan = New Label()
         lblRingkasanDiagnosa = New Label()
+        btnLihatRiwayat = New Guna2Button()
         pnlEditor = New RoundedPanel()
         lblNoRm = New Label()
         txtNoRm = New TextBox()
@@ -222,13 +223,14 @@ Partial Class FrmPasien
         tlpKanan.Margin = New Padding(0)
         tlpKanan.Name = "tlpKanan"
         tlpKanan.RowCount = 2
-        tlpKanan.RowStyles.Add(New RowStyle(SizeType.Absolute, 146.0F))
+        tlpKanan.RowStyles.Add(New RowStyle(SizeType.Absolute, 188.0F))
         tlpKanan.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F))
         tlpKanan.Size = New Size(376, 640)
         tlpKanan.TabIndex = 1
 
         ' pnlRingkasanPasien
         pnlRingkasanPasien.AccentWidth = 4
+        pnlRingkasanPasien.Controls.Add(btnLihatRiwayat)
         pnlRingkasanPasien.Controls.Add(lblRingkasanDiagnosa)
         pnlRingkasanPasien.Controls.Add(lblRingkasanKunjungan)
         pnlRingkasanPasien.Controls.Add(lblRingkasanInfo)
@@ -237,7 +239,7 @@ Partial Class FrmPasien
         pnlRingkasanPasien.Dock = DockStyle.Fill
         pnlRingkasanPasien.Margin = New Padding(0, 0, 0, 12)
         pnlRingkasanPasien.Name = "pnlRingkasanPasien"
-        pnlRingkasanPasien.Size = New Size(376, 134)
+        pnlRingkasanPasien.Size = New Size(376, 176)
         pnlRingkasanPasien.TabIndex = 0
 
         lblRingkasanJudul.AutoSize = True
@@ -279,6 +281,14 @@ Partial Class FrmPasien
         lblRingkasanDiagnosa.Size = New Size(136, 17)
         lblRingkasanDiagnosa.TabIndex = 4
         lblRingkasanDiagnosa.Text = "Diagnosa terakhir: -"
+
+        btnLihatRiwayat.Anchor = AnchorStyles.Top Or AnchorStyles.Left Or AnchorStyles.Right
+        btnLihatRiwayat.Enabled = False
+        btnLihatRiwayat.Location = New Point(16, 128)
+        btnLihatRiwayat.Name = "btnLihatRiwayat"
+        btnLihatRiwayat.Size = New Size(344, 36)
+        btnLihatRiwayat.TabIndex = 5
+        btnLihatRiwayat.Text = "Lihat Riwayat"
 
         ' pnlEditor
         pnlEditor.AutoScroll = True
@@ -503,6 +513,7 @@ Partial Class FrmPasien
     Friend WithEvents lblRingkasanInfo As Label
     Friend WithEvents lblRingkasanKunjungan As Label
     Friend WithEvents lblRingkasanDiagnosa As Label
+    Friend WithEvents btnLihatRiwayat As Guna2Button
     Friend WithEvents pnlEditor As RoundedPanel
     Friend WithEvents lblNoRm As Label
     Friend WithEvents txtNoRm As TextBox

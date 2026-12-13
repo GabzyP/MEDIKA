@@ -97,5 +97,69 @@ Namespace Data
                 command.Parameters.AddWithValue(item.Key, If(item.Value, DBNull.Value))
             Next
         End Sub
+
+        Public Sub BackupDatabase(destinationPath As String)
+            If String.IsNullOrWhiteSpace(destinationPath) Then
+                Throw New ArgumentException("Lokasi file backup tidak valid.", NameOf(destinationPath))
+            End If
+
+            EnsureDatabaseLocation()
+            Dim fullDest As String = Path.GetFullPath(destinationPath)
+            Dim fullSource As String = Path.GetFullPath(_dbPath)
+            If String.Equals(fullDest, fullSource, StringComparison.OrdinalIgnoreCase) Then
+                Throw New InvalidOperationException("Lokasi backup tidak boleh sama dengan file database aktif.")
+            End If
+
+            Dim destDir As String = Path.GetDirectoryName(fullDest)
+            If Not String.IsNullOrEmpty(destDir) Then
+                Directory.CreateDirectory(destDir)
+            End If
+
+            If File.Exists(fullDest) Then File.Delete(fullDest)
+            If File.Exists(fullDest & "-wal") Then File.Delete(fullDest & "-wal")
+            If File.Exists(fullDest & "-shm") Then File.Delete(fullDest & "-shm")
+
+            Using sourceConn As SqliteConnection = GetConnection()
+                Using destConn As New SqliteConnection($"Data Source={fullDest};Pooling=False;")
+                    destConn.Open()
+                    sourceConn.BackupDatabase(destConn)
+                End Using
+            End Using
+        End Sub
+
+        Public Sub RestoreDatabase(sourcePath As String)
+            If String.IsNullOrWhiteSpace(sourcePath) OrElse Not File.Exists(sourcePath) Then
+                Throw New FileNotFoundException("File database backup tidak ditemukan.", sourcePath)
+            End If
+
+            EnsureDatabaseLocation()
+            Dim fullSource As String = Path.GetFullPath(sourcePath)
+            Dim fullTarget As String = Path.GetFullPath(_dbPath)
+            If String.Equals(fullSource, fullTarget, StringComparison.OrdinalIgnoreCase) Then
+                Throw New InvalidOperationException("File sumber tidak boleh sama dengan file database aktif.")
+            End If
+
+            ' Validasi file sumber adalah SQLite valid yang memiliki tabel tb_petugas dan tb_pasien
+            Using testConn As New SqliteConnection($"Data Source={fullSource};Mode=ReadOnly;Pooling=False;")
+                testConn.Open()
+                Using cmd As SqliteCommand = testConn.CreateCommand()
+                    cmd.CommandText = "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name IN ('tb_petugas', 'tb_pasien');"
+                    Dim foundTables As Integer = Convert.ToInt32(cmd.ExecuteScalar())
+                    If foundTables < 2 Then
+                        Throw New InvalidOperationException("File yang dipilih bukan backup database MEDIKA yang valid (tabel tb_petugas atau tb_pasien tidak ditemukan).")
+                    End If
+                End Using
+            End Using
+
+            SqliteConnection.ClearAllPools()
+
+            Dim walPath As String = _dbPath & "-wal"
+            Dim shmPath As String = _dbPath & "-shm"
+            If File.Exists(walPath) Then File.Delete(walPath)
+            If File.Exists(shmPath) Then File.Delete(shmPath)
+
+            File.Copy(fullSource, _dbPath, True)
+            DbInit.InitializeDatabase()
+        End Sub
     End Module
 End Namespace

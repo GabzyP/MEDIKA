@@ -37,6 +37,7 @@ Partial Class FrmObat
         txtCari = New TextBox()
         lblFilterStatus = New Label()
         cmbFilterStatus = New ComboBox()
+        btnRiwayatStok = New Guna2Button()
         pnlDaftarObat = New RoundedPanel()
         lblKosong = New Label()
         flpObat = New FlowLayoutPanel()
@@ -100,7 +101,7 @@ Partial Class FrmObat
         tlpKiri.Name = "tlpKiri"
         tlpKiri.RowCount = 3
         tlpKiri.RowStyles.Add(New RowStyle(SizeType.Absolute, 92.0F))
-        tlpKiri.RowStyles.Add(New RowStyle(SizeType.Absolute, 64.0F))
+        tlpKiri.RowStyles.Add(New RowStyle(SizeType.Absolute, 68.0F))
         tlpKiri.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F))
         tlpKiri.Size = New Size(784, 640)
         tlpKiri.TabIndex = 0
@@ -209,15 +210,17 @@ Partial Class FrmObat
         pnlGridAtas.TabIndex = 1
 
         ' tlpFilter
-        tlpFilter.ColumnCount = 4
+        tlpFilter.ColumnCount = 5
         tlpFilter.ColumnStyles.Add(New ColumnStyle(SizeType.AutoSize))
         tlpFilter.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100.0F))
         tlpFilter.ColumnStyles.Add(New ColumnStyle(SizeType.AutoSize))
-        tlpFilter.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, 210.0F))
+        tlpFilter.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, 190.0F))
+        tlpFilter.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, 152.0F))
         tlpFilter.Controls.Add(lblCari, 0, 0)
         tlpFilter.Controls.Add(txtCari, 1, 0)
         tlpFilter.Controls.Add(lblFilterStatus, 2, 0)
         tlpFilter.Controls.Add(cmbFilterStatus, 3, 0)
+        tlpFilter.Controls.Add(btnRiwayatStok, 4, 0)
         tlpFilter.Dock = DockStyle.Fill
         tlpFilter.Name = "tlpFilter"
         tlpFilter.RowCount = 1
@@ -253,10 +256,17 @@ Partial Class FrmObat
         cmbFilterStatus.Anchor = AnchorStyles.Left Or AnchorStyles.Right
         cmbFilterStatus.DropDownStyle = ComboBoxStyle.DropDownList
         cmbFilterStatus.Items.AddRange(New Object() {"Semua", "Stok Menipis", "Habis", "Mendekati Kedaluwarsa", "Kedaluwarsa"})
-        cmbFilterStatus.Margin = New Padding(0, 4, 0, 4)
+        cmbFilterStatus.Margin = New Padding(0, 4, 10, 4)
         cmbFilterStatus.Name = "cmbFilterStatus"
-        cmbFilterStatus.Size = New Size(204, 25)
+        cmbFilterStatus.Size = New Size(180, 25)
         cmbFilterStatus.TabIndex = 3
+
+        btnRiwayatStok.Anchor = AnchorStyles.Left Or AnchorStyles.Right
+        btnRiwayatStok.Margin = New Padding(0, 1, 0, 1)
+        btnRiwayatStok.Name = "btnRiwayatStok"
+        btnRiwayatStok.Size = New Size(146, 32)
+        btnRiwayatStok.TabIndex = 4
+        btnRiwayatStok.Text = "Riwayat Stok"
 
         ' pnlDaftarObat
         pnlDaftarObat.Controls.Add(lblKosong)
@@ -505,6 +515,7 @@ Partial Class FrmObat
     Friend WithEvents txtCari As TextBox
     Friend WithEvents lblFilterStatus As Label
     Friend WithEvents cmbFilterStatus As ComboBox
+    Friend WithEvents btnRiwayatStok As Guna2Button
     Friend WithEvents pnlDaftarObat As RoundedPanel
     Friend WithEvents flpObat As FlowLayoutPanel
     Friend WithEvents lblKosong As Label

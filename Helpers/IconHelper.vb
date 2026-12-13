@@ -28,6 +28,10 @@ Namespace Helpers
             LayarAntrean
             GantiPassword
             Fullscreen
+            Riwayat
+            RekamMedis
+            Backup
+            Restore
         End Enum
 
         Public Function GetIconChar(icon As AppIcon) As IconChar
@@ -76,6 +80,14 @@ Namespace Helpers
                     Return IconChar.Key
                 Case AppIcon.Fullscreen
                     Return IconChar.Expand
+                Case AppIcon.Riwayat
+                    Return IconChar.ClockRotateLeft
+                Case AppIcon.RekamMedis
+                    Return IconChar.FileMedical
+                Case AppIcon.Backup
+                    Return IconChar.Database
+                Case AppIcon.Restore
+                    Return IconChar.RotateLeft
                 Case Else
                     Return IconChar.CircleInfo
             End Select
