@@ -65,6 +65,10 @@ Namespace Forms
             Theme.StyleSecondaryButton(btnCetakStruk)
             btnCetakStruk.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Cetak, Theme.WarnaUtama, 16)
             btnCetakStruk.ImageOffset = New Point(-4, 0)
+
+            Theme.StyleAccentButton(btnLayarAntrean)
+            btnLayarAntrean.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.LayarAntrean, Color.White, 16)
+            btnLayarAntrean.ImageOffset = New Point(-4, 0)
         End Sub
 
         Private Sub FrmAntrean_Load(sender As Object, e As EventArgs) Handles MyBase.Load
@@ -380,6 +384,10 @@ Namespace Forms
                 AppLogger.LogError("FrmAntrean.btnCetakStruk_Click", ex)
                 MessageBox.Show("Struk antrean tidak dapat dibuat.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
+        End Sub
+
+        Private Sub btnLayarAntrean_Click(sender As Object, e As EventArgs) Handles btnLayarAntrean.Click
+            FrmDisplayAntrean.ShowDisplay()
         End Sub
 
         Private Sub dgvAntrean_CellClick(sender As Object, e As DataGridViewCellEventArgs) Handles dgvAntrean.CellClick

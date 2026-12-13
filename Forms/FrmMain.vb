@@ -11,6 +11,8 @@ Namespace Forms
         Private _frmDokter As FrmDokter
         Private _frmObat As FrmObat
         Private _frmApotek As FrmApotek
+        Private _frmKasir As FrmKasir
+        Private _frmPetugas As FrmPetugas
 
         Public Sub New()
             InitializeComponent()
@@ -50,6 +52,13 @@ Namespace Forms
             btnDokter.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Dokter, Color.White, 18)
             btnObat.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Obat, Color.White, 18)
             btnApotek.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Apotek, Color.White, 18)
+            btnKasir.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Kasir, Color.White, 18)
+            btnPetugas.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Petugas, Color.White, 18)
+
+            Theme.StyleSidebarButton(btnGantiPassword, False)
+            btnGantiPassword.FillColor = Theme.WarnaUtamaHover
+            btnGantiPassword.HoverState.FillColor = Theme.WarnaAksenBiru
+            btnGantiPassword.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.GantiPassword, Color.White, 16)
 
             Theme.StyleDangerButton(btnLogout)
             btnLogout.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Logout, Color.White, 18)
@@ -62,6 +71,9 @@ Namespace Forms
             pnlHeader.BackColor = Theme.WarnaPermukaan
             lblJudulHalaman.Font = Theme.FontJudul
             lblJudulHalaman.ForeColor = Theme.WarnaUtama
+            Theme.StyleSecondaryButton(btnLayarAntrean)
+            btnLayarAntrean.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.LayarAntrean, Theme.WarnaUtama, 16)
+            btnLayarAntrean.ImageOffset = New Point(-4, 0)
             lblPetugas.Font = Theme.FontBiasaBold
             lblPetugas.ForeColor = Theme.WarnaTeks
             lblTanggal.Font = Theme.FontKecil
@@ -131,10 +143,17 @@ Namespace Forms
         End Sub
 
         Private Sub SetActiveMenu(activeBtn As Guna2Button)
-            Dim menuButtons As Guna2Button() = {btnDashboard, btnPasien, btnAntrean, btnKunjungan, btnDokter, btnObat, btnApotek}
+            Dim menuButtons As Guna2Button() = {btnDashboard, btnPasien, btnAntrean, btnKunjungan, btnDokter, btnObat, btnApotek, btnKasir, btnPetugas}
             For Each btn As Guna2Button In menuButtons
                 Theme.StyleSidebarButton(btn, btn Is activeBtn)
             Next
+        End Sub
+
+        Private Sub ApplyRoleVisibility()
+            Dim isAdmin As Boolean = String.Equals(SessionInfo.Role, "Admin", StringComparison.OrdinalIgnoreCase)
+            btnPetugas.Visible = isAdmin
+            btnPetugas.Enabled = isAdmin
+            lblPetugas.Text = $"Petugas: {SessionInfo.NamaPetugas} ({SessionInfo.Role})"
         End Sub
 
         Private Sub pnlHeader_Paint(sender As Object, e As PaintEventArgs) Handles pnlHeader.Paint
@@ -145,7 +164,7 @@ Namespace Forms
 
         Private Sub FrmMain_Load(sender As Object, e As EventArgs) Handles MyBase.Load
             AddHandler AppEvents.DataChanged, AddressOf AppEvents_DataChanged
-            lblPetugas.Text = $"Petugas: {SessionInfo.NamaPetugas}"
+            ApplyRoleVisibility()
             tmrJam.Start()
             RefreshDashboard()
         End Sub
@@ -204,6 +223,31 @@ Namespace Forms
             _frmApotek.RefreshData()
         End Sub
 
+        Private Sub btnKasir_Click(sender As Object, e As EventArgs) Handles btnKasir.Click
+            If _frmKasir Is Nothing OrElse _frmKasir.IsDisposed Then _frmKasir = New FrmKasir()
+            SetActiveMenu(btnKasir)
+            OpenChild(_frmKasir, "Kasir")
+            _frmKasir.RefreshData()
+        End Sub
+
+        Private Sub btnPetugas_Click(sender As Object, e As EventArgs) Handles btnPetugas.Click
+            If Not String.Equals(SessionInfo.Role, "Admin", StringComparison.OrdinalIgnoreCase) Then Return
+            If _frmPetugas Is Nothing OrElse _frmPetugas.IsDisposed Then _frmPetugas = New FrmPetugas()
+            SetActiveMenu(btnPetugas)
+            OpenChild(_frmPetugas, "Manajemen Petugas")
+            _frmPetugas.RefreshData()
+        End Sub
+
+        Private Sub btnGantiPassword_Click(sender As Object, e As EventArgs) Handles btnGantiPassword.Click
+            Using dlg As New FrmGantiPassword()
+                dlg.ShowDialog(Me)
+            End Using
+        End Sub
+
+        Private Sub btnLayarAntrean_Click(sender As Object, e As EventArgs) Handles btnLayarAntrean.Click
+            FrmDisplayAntrean.ShowDisplay()
+        End Sub
+
         Private Sub OpenChild(child As Form, title As String)
             pnlDashboard.Visible = False
             For Each control As Control In pnlContent.Controls
@@ -246,11 +290,10 @@ Namespace Forms
                 lblStokMenipis.Text = Convert.ToString(Db.ExecuteScalar("SELECT COUNT(*) FROM tb_obat WHERE stok <= stok_minimum;"))
 
                 Dim idCulture As Globalization.CultureInfo = Globalization.CultureInfo.GetCultureInfo("id-ID")
-                Dim biayaJasa As Decimal = Convert.ToDecimal(Db.ExecuteScalar("SELECT COALESCE(SUM(biaya), 0) FROM tb_kunjungan WHERE tgl_kunjungan = @tanggal;",
+                Dim pendapatanLunas As Decimal = Convert.ToDecimal(Db.ExecuteScalar(
+                    "SELECT COALESCE(SUM(total_bayar), 0) FROM tb_pembayaran WHERE tgl_bayar = @tanggal AND status_bayar = 'Lunas';",
                     New Dictionary(Of String, Object) From {{"@tanggal", today}}), Globalization.CultureInfo.InvariantCulture)
-                Dim biayaObat As Decimal = Convert.ToDecimal(Db.ExecuteScalar("SELECT COALESCE(SUM(total_harga), 0) FROM tb_resep WHERE tgl_resep = @tanggal AND status_resep = 'Selesai';",
-                    New Dictionary(Of String, Object) From {{"@tanggal", today}}), Globalization.CultureInfo.InvariantCulture)
-                lblPendapatanHariIni.Text = (biayaJasa + biayaObat).ToString("C0", idCulture)
+                lblPendapatanHariIni.Text = pendapatanLunas.ToString("C0", idCulture)
 
                 Dim startDate As Date = Date.Today.AddDays(-6)
                 Dim chartRows As DataTable = Db.GetTable("SELECT tgl_kunjungan, COUNT(*) AS jumlah FROM tb_kunjungan WHERE tgl_kunjungan BETWEEN @dari AND @sampai GROUP BY tgl_kunjungan;",
@@ -283,6 +326,7 @@ Namespace Forms
         End Sub
 
         Private Sub AppEvents_DataChanged()
+            ApplyRoleVisibility()
             If pnlDashboard.Visible Then RefreshDashboard()
         End Sub
 
@@ -295,7 +339,7 @@ Namespace Forms
             Hide()
             Using login As New FrmLogin()
                 If login.ShowDialog() = DialogResult.OK Then
-                    lblPetugas.Text = $"Petugas: {SessionInfo.NamaPetugas}"
+                    ApplyRoleVisibility()
                     ShowDashboard()
                     Show()
                 Else

@@ -67,10 +67,20 @@ Namespace Forms
             End If
 
             Try
-                Dim staff As DataTable = Db.GetTable("SELECT password_hash, nama_lengkap FROM tb_petugas WHERE username = @username LIMIT 1;",
+                Dim staff As DataTable = Db.GetTable(
+                    "SELECT id_petugas, username, password_hash, nama_lengkap, role, aktif FROM tb_petugas WHERE username = @username LIMIT 1;",
                     New Dictionary(Of String, Object) From {{"@username", txtUsername.Text.Trim()}})
                 If staff.Rows.Count = 1 AndAlso Security.VerifyPassword(txtPassword.Text, Convert.ToString(staff.Rows(0)("password_hash"))) Then
-                    SessionInfo.NamaPetugas = Convert.ToString(staff.Rows(0)("nama_lengkap"))
+                    Dim row As DataRow = staff.Rows(0)
+                    If Convert.ToInt32(row("aktif")) = 0 Then
+                        MessageBox.Show("Akun petugas ini sedang nonaktif. Hubungi administrator.", "Akun Nonaktif", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                        Return
+                    End If
+
+                    SessionInfo.IdPetugas = Convert.ToInt32(row("id_petugas"))
+                    SessionInfo.Username = Convert.ToString(row("username"))
+                    SessionInfo.NamaPetugas = Convert.ToString(row("nama_lengkap"))
+                    SessionInfo.Role = Convert.ToString(row("role"))
                     DialogResult = DialogResult.OK
                     Close()
                     Return

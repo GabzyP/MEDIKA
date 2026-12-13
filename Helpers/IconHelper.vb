@@ -23,6 +23,11 @@ Namespace Helpers
             Hospital
             User
             Lock
+            Petugas
+            Kasir
+            LayarAntrean
+            GantiPassword
+            Fullscreen
         End Enum
 
         Public Function GetIconChar(icon As AppIcon) As IconChar
@@ -61,6 +66,16 @@ Namespace Helpers
                     Return IconChar.User
                 Case AppIcon.Lock
                     Return IconChar.Lock
+                Case AppIcon.Petugas
+                    Return IconChar.UsersGear
+                Case AppIcon.Kasir
+                    Return IconChar.CashRegister
+                Case AppIcon.LayarAntrean
+                    Return IconChar.Tv
+                Case AppIcon.GantiPassword
+                    Return IconChar.Key
+                Case AppIcon.Fullscreen
+                    Return IconChar.Expand
                 Case Else
                     Return IconChar.CircleInfo
             End Select

@@ -29,9 +29,13 @@ Partial Class FrmMain
         btnDokter = New Guna2Button()
         btnObat = New Guna2Button()
         btnApotek = New Guna2Button()
+        btnKasir = New Guna2Button()
+        btnPetugas = New Guna2Button()
+        btnGantiPassword = New Guna2Button()
         btnLogout = New Guna2Button()
         pnlHeader = New Panel()
         lblJudulHalaman = New Label()
+        btnLayarAntrean = New Guna2Button()
         lblPetugas = New Label()
         lblTanggal = New Label()
         pnlContent = New Panel()
@@ -111,6 +115,9 @@ Partial Class FrmMain
 
         ' pnlSidebar
         pnlSidebar.Controls.Add(btnLogout)
+        pnlSidebar.Controls.Add(btnGantiPassword)
+        pnlSidebar.Controls.Add(btnPetugas)
+        pnlSidebar.Controls.Add(btnKasir)
         pnlSidebar.Controls.Add(btnApotek)
         pnlSidebar.Controls.Add(btnObat)
         pnlSidebar.Controls.Add(btnDokter)
@@ -140,58 +147,78 @@ Partial Class FrmMain
         lblAppName.TabIndex = 1
         lblAppName.Text = "Medika"
 
-        btnDashboard.Location = New Point(12, 92)
+        btnDashboard.Location = New Point(12, 82)
         btnDashboard.Name = "btnDashboard"
-        btnDashboard.Size = New Size(204, 42)
+        btnDashboard.Size = New Size(204, 38)
         btnDashboard.TabIndex = 2
         btnDashboard.Text = "Dashboard"
 
-        btnPasien.Location = New Point(12, 142)
+        btnPasien.Location = New Point(12, 126)
         btnPasien.Name = "btnPasien"
-        btnPasien.Size = New Size(204, 42)
+        btnPasien.Size = New Size(204, 38)
         btnPasien.TabIndex = 3
         btnPasien.Text = "Data Pasien"
 
-        btnAntrean.Location = New Point(12, 192)
+        btnAntrean.Location = New Point(12, 170)
         btnAntrean.Name = "btnAntrean"
-        btnAntrean.Size = New Size(204, 42)
+        btnAntrean.Size = New Size(204, 38)
         btnAntrean.TabIndex = 4
         btnAntrean.Text = "Antrean"
 
-        btnKunjungan.Location = New Point(12, 242)
+        btnKunjungan.Location = New Point(12, 214)
         btnKunjungan.Name = "btnKunjungan"
-        btnKunjungan.Size = New Size(204, 42)
+        btnKunjungan.Size = New Size(204, 38)
         btnKunjungan.TabIndex = 5
         btnKunjungan.Text = "Kunjungan"
 
-        btnDokter.Location = New Point(12, 292)
+        btnDokter.Location = New Point(12, 258)
         btnDokter.Name = "btnDokter"
-        btnDokter.Size = New Size(204, 42)
+        btnDokter.Size = New Size(204, 38)
         btnDokter.TabIndex = 6
         btnDokter.Text = "Data Dokter"
 
-        btnObat.Location = New Point(12, 342)
+        btnObat.Location = New Point(12, 302)
         btnObat.Name = "btnObat"
-        btnObat.Size = New Size(204, 42)
+        btnObat.Size = New Size(204, 38)
         btnObat.TabIndex = 7
         btnObat.Text = "Data Obat"
 
-        btnApotek.Location = New Point(12, 392)
+        btnApotek.Location = New Point(12, 346)
         btnApotek.Name = "btnApotek"
-        btnApotek.Size = New Size(204, 42)
+        btnApotek.Size = New Size(204, 38)
         btnApotek.TabIndex = 8
         btnApotek.Text = "Apotek"
 
+        btnKasir.Location = New Point(12, 390)
+        btnKasir.Name = "btnKasir"
+        btnKasir.Size = New Size(204, 38)
+        btnKasir.TabIndex = 9
+        btnKasir.Text = "Kasir"
+
+        btnPetugas.Location = New Point(12, 434)
+        btnPetugas.Name = "btnPetugas"
+        btnPetugas.Size = New Size(204, 38)
+        btnPetugas.TabIndex = 10
+        btnPetugas.Text = "Petugas"
+
+        btnGantiPassword.Anchor = AnchorStyles.Left Or AnchorStyles.Bottom
+        btnGantiPassword.Location = New Point(12, 610)
+        btnGantiPassword.Name = "btnGantiPassword"
+        btnGantiPassword.Size = New Size(204, 38)
+        btnGantiPassword.TabIndex = 11
+        btnGantiPassword.Text = "Ganti Password"
+
         btnLogout.Anchor = AnchorStyles.Left Or AnchorStyles.Bottom
-        btnLogout.Location = New Point(12, 658)
+        btnLogout.Location = New Point(12, 656)
         btnLogout.Name = "btnLogout"
-        btnLogout.Size = New Size(204, 42)
-        btnLogout.TabIndex = 9
+        btnLogout.Size = New Size(204, 40)
+        btnLogout.TabIndex = 12
         btnLogout.Text = "Keluar"
 
         ' pnlHeader
         pnlHeader.Controls.Add(lblTanggal)
         pnlHeader.Controls.Add(lblPetugas)
+        pnlHeader.Controls.Add(btnLayarAntrean)
         pnlHeader.Controls.Add(lblJudulHalaman)
         pnlHeader.Dock = DockStyle.Top
         pnlHeader.Name = "pnlHeader"
@@ -204,21 +231,30 @@ Partial Class FrmMain
         lblJudulHalaman.TabIndex = 0
         lblJudulHalaman.Text = "Dashboard"
 
+        btnLayarAntrean.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+        btnLayarAntrean.Location = New Point(496, 16)
+        btnLayarAntrean.Name = "btnLayarAntrean"
+        btnLayarAntrean.Size = New Size(168, 36)
+        btnLayarAntrean.TabIndex = 1
+        btnLayarAntrean.Text = "Layar Antrean"
+
         lblPetugas.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-        lblPetugas.AutoSize = True
-        lblPetugas.Location = New Point(730, 14)
+        lblPetugas.AutoSize = False
+        lblPetugas.Location = New Point(676, 12)
         lblPetugas.Name = "lblPetugas"
-        lblPetugas.Size = New Size(85, 19)
-        lblPetugas.TabIndex = 1
+        lblPetugas.Size = New Size(272, 22)
+        lblPetugas.TabIndex = 2
         lblPetugas.Text = "Petugas: -"
+        lblPetugas.TextAlign = ContentAlignment.MiddleRight
 
         lblTanggal.Anchor = AnchorStyles.Top Or AnchorStyles.Right
-        lblTanggal.AutoSize = True
-        lblTanggal.Location = New Point(730, 38)
+        lblTanggal.AutoSize = False
+        lblTanggal.Location = New Point(676, 36)
         lblTanggal.Name = "lblTanggal"
-        lblTanggal.Size = New Size(70, 19)
-        lblTanggal.TabIndex = 2
+        lblTanggal.Size = New Size(272, 20)
+        lblTanggal.TabIndex = 3
         lblTanggal.Text = "Tanggal: -"
+        lblTanggal.TextAlign = ContentAlignment.MiddleRight
 
         ' pnlContent
         pnlContent.Controls.Add(pnlDashboard)
@@ -689,9 +725,13 @@ Partial Class FrmMain
     Friend WithEvents btnDokter As Guna2Button
     Friend WithEvents btnObat As Guna2Button
     Friend WithEvents btnApotek As Guna2Button
+    Friend WithEvents btnKasir As Guna2Button
+    Friend WithEvents btnPetugas As Guna2Button
+    Friend WithEvents btnGantiPassword As Guna2Button
     Friend WithEvents btnLogout As Guna2Button
     Friend WithEvents pnlHeader As Panel
     Friend WithEvents lblJudulHalaman As Label
+    Friend WithEvents btnLayarAntrean As Guna2Button
     Friend WithEvents lblPetugas As Label
     Friend WithEvents lblTanggal As Label
     Friend WithEvents pnlContent As Panel

@@ -8,7 +8,7 @@ Namespace Data
                 "CREATE TABLE IF NOT EXISTS tb_pasien (id_pasien INTEGER PRIMARY KEY AUTOINCREMENT, no_rm TEXT NOT NULL UNIQUE, nik TEXT NOT NULL, nama_pasien TEXT NOT NULL, tgl_lahir TEXT NOT NULL, jenis_kelamin TEXT NOT NULL CHECK (jenis_kelamin IN ('Laki-laki','Perempuan')), alamat TEXT, no_hp TEXT);" &
                 "CREATE TABLE IF NOT EXISTS tb_antrean (id_antrean INTEGER PRIMARY KEY AUTOINCREMENT, id_pasien INTEGER NOT NULL REFERENCES tb_pasien(id_pasien) ON DELETE RESTRICT, no_antrean TEXT NOT NULL, tgl_antrean TEXT NOT NULL, poli_tujuan TEXT NOT NULL, status_antrean TEXT NOT NULL DEFAULT 'Menunggu' CHECK (status_antrean IN ('Menunggu','Diperiksa','Selesai','Batal')), UNIQUE (tgl_antrean, poli_tujuan, no_antrean));" &
                 "CREATE TABLE IF NOT EXISTS tb_kunjungan (id_kunjungan INTEGER PRIMARY KEY AUTOINCREMENT, id_antrean INTEGER NOT NULL UNIQUE REFERENCES tb_antrean(id_antrean) ON DELETE RESTRICT, id_pasien INTEGER NOT NULL REFERENCES tb_pasien(id_pasien) ON DELETE RESTRICT, tgl_kunjungan TEXT NOT NULL, keluhan TEXT NOT NULL, diagnosa TEXT NOT NULL, tindakan TEXT, biaya REAL NOT NULL DEFAULT 0 CHECK (biaya >= 0));" &
-                "CREATE TABLE IF NOT EXISTS tb_petugas (id_petugas INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL, nama_lengkap TEXT NOT NULL);" &
+                "CREATE TABLE IF NOT EXISTS tb_petugas (id_petugas INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL, nama_lengkap TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'Admin', aktif INTEGER NOT NULL DEFAULT 1);" &
                 "CREATE INDEX IF NOT EXISTS idx_antrean_tgl ON tb_antrean(tgl_antrean, poli_tujuan);" &
                 "CREATE INDEX IF NOT EXISTS idx_kunjungan_tgl ON tb_kunjungan(tgl_kunjungan);" &
                 "CREATE INDEX IF NOT EXISTS idx_pasien_nama ON tb_pasien(nama_pasien);" &
@@ -18,23 +18,23 @@ Namespace Data
                 "CREATE TABLE IF NOT EXISTS tb_resep_detail (id_detail INTEGER PRIMARY KEY AUTOINCREMENT, id_resep INTEGER NOT NULL REFERENCES tb_resep(id_resep) ON DELETE CASCADE, id_obat INTEGER NOT NULL REFERENCES tb_obat(id_obat) ON DELETE RESTRICT, jumlah INTEGER NOT NULL CHECK (jumlah > 0), harga_satuan REAL NOT NULL CHECK (harga_satuan >= 0), subtotal REAL NOT NULL CHECK (subtotal >= 0), UNIQUE (id_resep, id_obat));" &
                 "CREATE TABLE IF NOT EXISTS tb_stok_log (id_log INTEGER PRIMARY KEY AUTOINCREMENT, id_obat INTEGER NOT NULL REFERENCES tb_obat(id_obat) ON DELETE RESTRICT, perubahan INTEGER NOT NULL, stok_akhir INTEGER NOT NULL, keterangan TEXT, tanggal TEXT NOT NULL);" &
                 "CREATE INDEX IF NOT EXISTS idx_resep_status ON tb_resep(status_resep, tgl_resep);" &
-                "CREATE INDEX IF NOT EXISTS idx_detail_resep ON tb_resep_detail(id_resep);"
+                "CREATE INDEX IF NOT EXISTS idx_detail_resep ON tb_resep_detail(id_resep);" &
+                "CREATE TABLE IF NOT EXISTS tb_pembayaran (id_pembayaran INTEGER PRIMARY KEY AUTOINCREMENT, id_kunjungan INTEGER NOT NULL UNIQUE REFERENCES tb_kunjungan(id_kunjungan) ON DELETE RESTRICT, id_resep INTEGER REFERENCES tb_resep(id_resep) ON DELETE RESTRICT, biaya_jasa REAL NOT NULL DEFAULT 0 CHECK (biaya_jasa >= 0), biaya_obat REAL NOT NULL DEFAULT 0 CHECK (biaya_obat >= 0), total_bayar REAL NOT NULL DEFAULT 0 CHECK (total_bayar >= 0), jumlah_dibayar REAL NOT NULL DEFAULT 0 CHECK (jumlah_dibayar >= 0), kembalian REAL NOT NULL DEFAULT 0 CHECK (kembalian >= 0), metode_bayar TEXT NOT NULL DEFAULT 'Tunai' CHECK (metode_bayar IN ('Tunai','QRIS','Transfer','Debit')), status_bayar TEXT NOT NULL DEFAULT 'Lunas' CHECK (status_bayar IN ('Lunas','Batal')), tgl_bayar TEXT NOT NULL, nama_petugas TEXT);" &
+                "CREATE INDEX IF NOT EXISTS idx_pembayaran_tgl ON tb_pembayaran(tgl_bayar, status_bayar);"
 
             Using connection As SqliteConnection = Db.GetConnection(), command As SqliteCommand = connection.CreateCommand()
                 command.CommandText = schema
                 command.ExecuteNonQuery()
                 EnsureAntreanDokterColumn(connection)
+                EnsurePetugasColumns(connection)
                 EnsureUniqueIndexSafe(connection, "CREATE UNIQUE INDEX IF NOT EXISTS ux_resep_detail_resep_obat ON tb_resep_detail(id_resep, id_obat);", "DbInit.ux_resep_detail_resep_obat")
                 EnsureUniqueIndexSafe(connection, "CREATE UNIQUE INDEX IF NOT EXISTS ux_pasien_nik ON tb_pasien(nik);", "DbInit.ux_pasien_nik")
             End Using
 
-            ' TODO: Tambahkan modul ubah password / manajemen petugas untuk mengganti akun bawaan admin/admin123.
             SeedPetugas()
-#If DEBUG Then
             SeedPasien()
             SeedDokter()
             SeedObat()
-#End If
         End Sub
 
         Private Sub EnsureAntreanDokterColumn(connection As SqliteConnection)
@@ -60,6 +60,39 @@ Namespace Data
             End If
         End Sub
 
+        Private Sub EnsurePetugasColumns(connection As SqliteConnection)
+            Dim hasRole As Boolean = False
+            Dim hasAktif As Boolean = False
+            Using command As SqliteCommand = connection.CreateCommand()
+                command.CommandText = "PRAGMA table_info(tb_petugas);"
+                Using reader As SqliteDataReader = command.ExecuteReader()
+                    Dim nameIndex As Integer = reader.GetOrdinal("name")
+                    While reader.Read()
+                        Dim colName As String = reader.GetString(nameIndex)
+                        If String.Equals(colName, "role", StringComparison.OrdinalIgnoreCase) Then
+                            hasRole = True
+                        ElseIf String.Equals(colName, "aktif", StringComparison.OrdinalIgnoreCase) Then
+                            hasAktif = True
+                        End If
+                    End While
+                End Using
+            End Using
+
+            If Not hasRole Then
+                Using alterCommand As SqliteCommand = connection.CreateCommand()
+                    alterCommand.CommandText = "ALTER TABLE tb_petugas ADD COLUMN role TEXT NOT NULL DEFAULT 'Admin';"
+                    alterCommand.ExecuteNonQuery()
+                End Using
+            End If
+
+            If Not hasAktif Then
+                Using alterCommand As SqliteCommand = connection.CreateCommand()
+                    alterCommand.CommandText = "ALTER TABLE tb_petugas ADD COLUMN aktif INTEGER NOT NULL DEFAULT 1;"
+                    alterCommand.ExecuteNonQuery()
+                End Using
+            End If
+        End Sub
+
         Private Sub EnsureUniqueIndexSafe(connection As SqliteConnection, sql As String, logContext As String)
             Try
                 Using indexCommand As SqliteCommand = connection.CreateCommand()
@@ -75,15 +108,16 @@ Namespace Data
             Dim staffCount As Integer = Convert.ToInt32(Db.ExecuteScalar("SELECT COUNT(*) FROM tb_petugas;"))
             If staffCount > 0 Then Return
 
-            Db.ExecuteNonQuery("INSERT INTO tb_petugas (username, password_hash, nama_lengkap) VALUES (@username, @hash, @nama);",
+            Db.ExecuteNonQuery("INSERT INTO tb_petugas (username, password_hash, nama_lengkap, role, aktif) VALUES (@username, @hash, @nama, @role, @aktif);",
                 New Dictionary(Of String, Object) From {
                     {"@username", "admin"},
                     {"@hash", Helpers.Security.HashPassword("admin123")},
-                    {"@nama", "Administrator Klinik"}
+                    {"@nama", "Administrator Klinik"},
+                    {"@role", "Admin"},
+                    {"@aktif", 1}
                 })
         End Sub
 
-#If DEBUG Then
         Private Sub SeedPasien()
             Dim patientCount As Integer = Convert.ToInt32(Db.ExecuteScalar("SELECT COUNT(*) FROM tb_pasien;"))
             If patientCount > 0 Then Return
@@ -152,6 +186,5 @@ Namespace Data
                     })
             Next
         End Sub
-#End If
     End Module
 End Namespace

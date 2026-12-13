@@ -21,6 +21,7 @@ Namespace Forms
             tlpMain = New TableLayoutPanel()
             pnlEditor = New RoundedPanel()
             btnCetakStruk = New Guna2Button()
+            btnLayarAntrean = New Guna2Button()
             btnHapus = New Guna2Button()
             btnUbah = New Guna2Button()
             btnBatalAntrean = New Guna2Button()
@@ -92,6 +93,7 @@ Namespace Forms
 
             ' pnlEditor
             pnlEditor.AutoScroll = True
+            pnlEditor.Controls.Add(btnLayarAntrean)
             pnlEditor.Controls.Add(btnCetakStruk)
             pnlEditor.Controls.Add(btnHapus)
             pnlEditor.Controls.Add(btnUbah)
@@ -261,6 +263,12 @@ Namespace Forms
             btnCetakStruk.Size = New Size(147, 36)
             btnCetakStruk.TabIndex = 20
             btnCetakStruk.Text = "Cetak Struk"
+
+            btnLayarAntrean.Location = New Point(16, 590)
+            btnLayarAntrean.Name = "btnLayarAntrean"
+            btnLayarAntrean.Size = New Size(306, 36)
+            btnLayarAntrean.TabIndex = 21
+            btnLayarAntrean.Text = "Layar Antrean"
 
             ' tlpKanan
             tlpKanan.ColumnCount = 1
@@ -490,6 +498,7 @@ Namespace Forms
         Friend WithEvents btnUbah As Guna2Button
         Friend WithEvents btnHapus As Guna2Button
         Friend WithEvents btnCetakStruk As Guna2Button
+        Friend WithEvents btnLayarAntrean As Guna2Button
         Friend WithEvents tlpKanan As TableLayoutPanel
         Friend WithEvents pnlSedangDilayani As RoundedPanel
         Friend WithEvents lblJudulSedangDilayani As Label

@@ -46,6 +46,11 @@ Namespace Helpers
         Public ReadOnly FontKecil As New Font("Segoe UI", 9.0F, FontStyle.Regular)
         Public ReadOnly FontAngkaKpi As New Font("Segoe UI", 24.0F, FontStyle.Bold)
         Public ReadOnly FontAngkaKpiSedang As New Font("Segoe UI", 18.0F, FontStyle.Bold)
+        Public ReadOnly FontDisplayJudul As New Font("Segoe UI", 20.0F, FontStyle.Bold)
+        Public ReadOnly FontDisplaySub As New Font("Segoe UI", 14.0F, FontStyle.Bold)
+        Public ReadOnly FontDisplayJam As New Font("Segoe UI", 13.0F, FontStyle.Bold)
+        Public ReadOnly FontDisplayNomorBesar As New Font("Segoe UI", 48.0F, FontStyle.Bold)
+        Public ReadOnly FontDisplayNomorKartu As New Font("Segoe UI", 28.0F, FontStyle.Bold)
 
         Public Sub StylePrimaryButton(btn As Button)
             If btn Is Nothing Then Return
@@ -194,9 +199,9 @@ Namespace Helpers
                     Return WarnaStatusMenungguLatar
                 Case "diperiksa", "disiapkan"
                     Return WarnaStatusBiruLatar
-                Case "selesai"
+                Case "selesai", "lunas", "aktif"
                     Return WarnaStatusSelesaiLatar
-                Case "batal"
+                Case "batal", "nonaktif"
                     Return WarnaStatusBatalLatar
                 Case Else
                     Return WarnaPermukaan
@@ -209,9 +214,9 @@ Namespace Helpers
                     Return WarnaPeringatan
                 Case "diperiksa", "disiapkan"
                     Return WarnaAksenBiru
-                Case "selesai"
+                Case "selesai", "lunas", "aktif"
                     Return WarnaHijauAksi
-                Case "batal"
+                Case "batal", "nonaktif"
                     Return WarnaBahaya
                 Case Else
                     Return WarnaTeks

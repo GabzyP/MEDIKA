@@ -426,6 +426,10 @@ Namespace Forms
 
         Private Sub btnHapus_Click(sender As Object, e As EventArgs) Handles btnHapus.Click
             If Not _selectedId.HasValue Then Return
+            If Convert.ToInt32(Db.ExecuteScalar("SELECT COUNT(*) FROM tb_pembayaran WHERE id_kunjungan=@id;", New Dictionary(Of String, Object) From {{"@id", _selectedId.Value}})) > 0 Then
+                MessageBox.Show("Kunjungan tidak dapat dihapus karena sudah tercatat pada data pembayaran kasir.", "Informasi", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                Return
+            End If
             If Convert.ToInt32(Db.ExecuteScalar("SELECT COUNT(*) FROM tb_resep WHERE id_kunjungan=@id;", New Dictionary(Of String, Object) From {{"@id", _selectedId.Value}})) > 0 Then
                 MessageBox.Show("Kunjungan tidak dapat dihapus karena sudah memiliki resep.", "Informasi", MessageBoxButtons.OK, MessageBoxIcon.Information)
                 Return
