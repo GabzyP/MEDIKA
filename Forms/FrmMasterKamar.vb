@@ -133,6 +133,11 @@ Namespace Forms
                 Dim terisi As Integer = Convert.ToInt32(Db.ExecuteScalar(
                     "SELECT COUNT(*) FROM tb_rawat_inap WHERE id_kamar = @id AND status_inap = 'Dirawat';",
                     New Dictionary(Of String, Object) From {{"@id", _selectedId.Value}}))
+                If Not chkAktif.Checked AndAlso terisi > 0 Then
+                    MessageBox.Show($"Kamar tidak dapat dinonaktifkan selama masih ada {terisi} pasien yang sedang dirawat.", "Validasi", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                    chkAktif.Checked = True
+                    Return
+                End If
                 If Convert.ToInt32(nudKapasitas.Value) < terisi Then
                     MessageBox.Show($"Kapasitas bed tidak boleh lebih kecil dari jumlah pasien yang sedang dirawat saat ini ({terisi}).", "Validasi", MessageBoxButtons.OK, MessageBoxIcon.Warning)
                     Return

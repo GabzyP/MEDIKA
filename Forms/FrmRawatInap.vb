@@ -144,7 +144,7 @@ Namespace Forms
                     "FROM tb_kunjungan k " &
                     "INNER JOIN tb_antrean a ON a.id_antrean = k.id_antrean " &
                     "INNER JOIN tb_pasien p ON p.id_pasien = k.id_pasien " &
-                    "WHERE NOT EXISTS (SELECT 1 FROM tb_rawat_inap ri WHERE ri.id_kunjungan = k.id_kunjungan) " &
+                    "WHERE NOT EXISTS (SELECT 1 FROM tb_rawat_inap ri WHERE ri.id_kunjungan = k.id_kunjungan AND ri.status_inap <> 'Batal') " &
                     "AND NOT EXISTS (SELECT 1 FROM tb_pembayaran b WHERE b.id_kunjungan = k.id_kunjungan AND b.status_bayar = 'Lunas') " &
                     "ORDER BY k.tgl_kunjungan DESC, k.id_kunjungan DESC;")
 
@@ -250,7 +250,7 @@ Namespace Forms
             Try
                 Using connection As SqliteConnection = Db.GetConnection(), transaction As SqliteTransaction = connection.BeginTransaction()
                     Dim alreadyAdmitted As Integer = Convert.ToInt32(Db.ExecuteScalar(
-                        "SELECT COUNT(*) FROM tb_rawat_inap WHERE id_kunjungan = @kunjungan;",
+                        "SELECT COUNT(*) FROM tb_rawat_inap WHERE id_kunjungan = @kunjungan AND status_inap <> 'Batal';",
                         New Dictionary(Of String, Object) From {{"@kunjungan", idKunjungan}}, transaction))
                     If alreadyAdmitted > 0 Then
                         transaction.Rollback()
@@ -305,6 +305,11 @@ Namespace Forms
                     Dim idPasien As Integer = Convert.ToInt32(Db.ExecuteScalar(
                         "SELECT id_pasien FROM tb_kunjungan WHERE id_kunjungan = @kunjungan;",
                         New Dictionary(Of String, Object) From {{"@kunjungan", idKunjungan}}, transaction))
+
+                    ' Bersihkan entri admisi berstatus Batal sebelumnya (jika ada) agar tidak melanggar UNIQUE(id_kunjungan)
+                    Db.ExecuteNonQuery(
+                        "DELETE FROM tb_rawat_inap WHERE id_kunjungan = @kunjungan AND status_inap = 'Batal';",
+                        New Dictionary(Of String, Object) From {{"@kunjungan", idKunjungan}}, transaction)
 
                     Db.ExecuteNonQuery(
                         "INSERT INTO tb_rawat_inap (id_kunjungan, id_pasien, id_kamar, tgl_masuk, status_inap, diagnosa_masuk, tarif_harian, total_biaya_inap, catatan) " &

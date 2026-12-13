@@ -475,11 +475,12 @@ Namespace Forms
                 txtBiaya.Text = Convert.ToDecimal(row("biaya"), CultureInfo.InvariantCulture).ToString("N0", _idCulture)
                 RefreshAvailableMedicines()
                 LoadResepForVisit(_selectedId.Value)
+                Dim isPaid As Boolean = IsVisitPaid(_selectedId.Value)
                 btnSimpan.Enabled = False
                 btnUbah.Enabled = True
                 btnHapus.Enabled = True
-                btnOrderLab.Enabled = True
-                UpdateOrderLabButtonLabel(_selectedId.Value)
+                btnOrderLab.Enabled = Not isPaid
+                UpdateOrderLabButtonLabel(_selectedId.Value, isPaid)
             Catch ex As Exception
                 AppLogger.LogError("FrmKunjungan.dgvKunjungan_CellClick", ex)
                 MessageBox.Show("Data kunjungan yang dipilih tidak dapat dibuka.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
@@ -541,12 +542,22 @@ Namespace Forms
             Return result
         End Function
 
-        Private Sub UpdateOrderLabButtonLabel(idKunjungan As Integer)
+        Private Function IsVisitPaid(idKunjungan As Integer) As Boolean
+            Return Convert.ToInt32(Db.ExecuteScalar(
+                "SELECT COUNT(*) FROM tb_pembayaran WHERE id_kunjungan = @id AND status_bayar = 'Lunas';",
+                New Dictionary(Of String, Object) From {{"@id", idKunjungan}})) > 0
+        End Function
+
+        Private Sub UpdateOrderLabButtonLabel(idKunjungan As Integer, Optional isPaid As Boolean = False)
             Try
                 Dim labCount As Integer = Convert.ToInt32(Db.ExecuteScalar(
                     "SELECT COUNT(*) FROM tb_order_lab WHERE id_kunjungan = @id AND status_lab <> 'Batal';",
                     New Dictionary(Of String, Object) From {{"@id", idKunjungan}}))
-                btnOrderLab.Text = If(labCount > 0, $"Order Lab ({labCount})", "Order Lab")
+                If isPaid Then
+                    btnOrderLab.Text = If(labCount > 0, $"Order Lab ({labCount} · Lunas)", "Order Lab (Lunas)")
+                Else
+                    btnOrderLab.Text = If(labCount > 0, $"Order Lab ({labCount})", "Order Lab")
+                End If
             Catch ex As Exception
                 AppLogger.LogError("FrmKunjungan.UpdateOrderLabButtonLabel", ex)
                 btnOrderLab.Text = "Order Lab"
@@ -555,10 +566,23 @@ Namespace Forms
 
         Private Sub btnOrderLab_Click(sender As Object, e As EventArgs) Handles btnOrderLab.Click
             If Not _selectedId.HasValue Then Return
-            Using dlg As New FrmOrderLab(_selectedId.Value, txtPasienInfo.Text, dtpTglKunjungan.Value)
-                dlg.ShowDialog(Me)
-            End Using
-            UpdateOrderLabButtonLabel(_selectedId.Value)
+            Try
+                If IsVisitPaid(_selectedId.Value) Then
+                    btnOrderLab.Enabled = False
+                    UpdateOrderLabButtonLabel(_selectedId.Value, True)
+                    MessageBox.Show("Kunjungan ini sudah dibayar lunas sehingga order laboratorium tidak dapat ditambahkan.", "Kunjungan Sudah Lunas", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                    Return
+                End If
+                Using dlg As New FrmOrderLab(_selectedId.Value, txtPasienInfo.Text, dtpTglKunjungan.Value)
+                    dlg.ShowDialog(Me)
+                End Using
+                Dim paidAfter As Boolean = IsVisitPaid(_selectedId.Value)
+                btnOrderLab.Enabled = Not paidAfter
+                UpdateOrderLabButtonLabel(_selectedId.Value, paidAfter)
+            Catch ex As Exception
+                AppLogger.LogError("FrmKunjungan.btnOrderLab_Click", ex)
+                MessageBox.Show("Form order laboratorium tidak dapat dibuka.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            End Try
         End Sub
 
         Private Sub btnBersihkan_Click(sender As Object, e As EventArgs) Handles btnBersihkan.Click

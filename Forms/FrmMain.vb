@@ -412,8 +412,34 @@ Namespace Forms
             Theme.FormatStatusCell(dgvAntreanAktif, colStatus.Name, e)
         End Sub
 
+        Private Sub ResetChildForms()
+            FrmDisplayAntrean.CloseDisplay()
+            Dim childForms As Form() = {_frmPasien, _frmAntrean, _frmKunjungan, _frmDokter, _frmLab, _frmRawatInap, _frmObat, _frmApotek, _frmKasir, _frmPetugas}
+            For Each frm As Form In childForms
+                If frm IsNot Nothing Then
+                    If pnlContent.Controls.Contains(frm) Then
+                        pnlContent.Controls.Remove(frm)
+                    End If
+                    If Not frm.IsDisposed Then
+                        frm.Dispose()
+                    End If
+                End If
+            Next
+            _frmPasien = Nothing
+            _frmAntrean = Nothing
+            _frmKunjungan = Nothing
+            _frmDokter = Nothing
+            _frmLab = Nothing
+            _frmRawatInap = Nothing
+            _frmObat = Nothing
+            _frmApotek = Nothing
+            _frmKasir = Nothing
+            _frmPetugas = Nothing
+        End Sub
+
         Private Sub btnLogout_Click(sender As Object, e As EventArgs) Handles btnLogout.Click
             If MessageBox.Show("Keluar dari sesi saat ini?", "Konfirmasi", MessageBoxButtons.YesNo, MessageBoxIcon.Question) <> DialogResult.Yes Then Return
+            ResetChildForms()
             Hide()
             Using login As New FrmLogin()
                 If login.ShowDialog() = DialogResult.OK Then

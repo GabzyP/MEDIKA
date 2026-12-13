@@ -153,13 +153,37 @@ Namespace Data
 
             SqliteConnection.ClearAllPools()
 
+            Dim tempBackupPath As String = _dbPath & ".bak_temp"
+            Dim hasTempBackup As Boolean = False
+            If File.Exists(_dbPath) Then
+                File.Copy(_dbPath, tempBackupPath, True)
+                hasTempBackup = True
+            End If
+
             Dim walPath As String = _dbPath & "-wal"
             Dim shmPath As String = _dbPath & "-shm"
-            If File.Exists(walPath) Then File.Delete(walPath)
-            If File.Exists(shmPath) Then File.Delete(shmPath)
 
-            File.Copy(fullSource, _dbPath, True)
-            DbInit.InitializeDatabase()
+            Try
+                If File.Exists(walPath) Then File.Delete(walPath)
+                If File.Exists(shmPath) Then File.Delete(shmPath)
+
+                File.Copy(fullSource, _dbPath, True)
+                DbInit.InitializeDatabase()
+
+                If hasTempBackup AndAlso File.Exists(tempBackupPath) Then
+                    File.Delete(tempBackupPath)
+                End If
+            Catch ex As Exception
+                Helpers.AppLogger.LogError("Db.RestoreDatabase", ex)
+                SqliteConnection.ClearAllPools()
+                If File.Exists(walPath) Then File.Delete(walPath)
+                If File.Exists(shmPath) Then File.Delete(shmPath)
+                If hasTempBackup AndAlso File.Exists(tempBackupPath) Then
+                    File.Copy(tempBackupPath, _dbPath, True)
+                    File.Delete(tempBackupPath)
+                End If
+                Throw
+            End Try
         End Sub
     End Module
 End Namespace

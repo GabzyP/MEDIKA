@@ -28,6 +28,13 @@ Namespace Forms
             End If
         End Sub
 
+        Public Shared Sub CloseDisplay()
+            If _instance IsNot Nothing AndAlso Not _instance.IsDisposed Then
+                _instance.Close()
+            End If
+            _instance = Nothing
+        End Sub
+
         Public Sub New()
             InitializeComponent()
             ApplyTheme()

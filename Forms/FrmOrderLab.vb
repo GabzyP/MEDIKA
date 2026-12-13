@@ -143,6 +143,16 @@ Namespace Forms
             Try
                 Dim tglOrderIso As String = Date.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
                 Using connection As SqliteConnection = Db.GetConnection(), transaction As SqliteTransaction = connection.BeginTransaction()
+                    Dim sudahLunas As Integer = Convert.ToInt32(Db.ExecuteScalar(
+                        "SELECT COUNT(*) FROM tb_pembayaran WHERE id_kunjungan = @kunjungan AND status_bayar = 'Lunas';",
+                        New Dictionary(Of String, Object) From {{"@kunjungan", _idKunjungan}},
+                        transaction))
+                    If sudahLunas > 0 Then
+                        transaction.Rollback()
+                        MessageBox.Show("Kunjungan ini sudah dibayar lunas sehingga order laboratorium tidak dapat ditambahkan.", "Kunjungan Sudah Lunas", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                        Return
+                    End If
+
                     For Each item In selectedTests
                         Db.ExecuteNonQuery(
                             "INSERT INTO tb_order_lab (id_kunjungan, id_jenis_lab, tgl_order, status_lab, tarif_saat_order, nama_petugas) " &

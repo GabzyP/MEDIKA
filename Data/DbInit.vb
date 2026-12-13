@@ -170,14 +170,20 @@ Namespace Data
             Dim staffCount As Integer = Convert.ToInt32(Db.ExecuteScalar("SELECT COUNT(*) FROM tb_petugas;"))
             If staffCount > 0 Then Return
 
-            Db.ExecuteNonQuery("INSERT INTO tb_petugas (username, password_hash, nama_lengkap, role, aktif) VALUES (@username, @hash, @nama, @role, @aktif);",
-                New Dictionary(Of String, Object) From {
-                    {"@username", "admin"},
-                    {"@hash", Helpers.Security.HashPassword("admin123")},
-                    {"@nama", "Administrator Klinik"},
-                    {"@role", "Admin"},
-                    {"@aktif", 1}
-                })
+            Dim accounts As Object(,) = {
+                {"admin", "admin123", "Administrator Medika", "Admin"},
+                {"perawat", "perawat123", "Perawat Medika", "Perawat"},
+                {"apoteker", "apoteker123", "Apoteker Medika", "Apoteker"}
+            }
+            For index As Integer = 0 To accounts.GetLength(0) - 1
+                Db.ExecuteNonQuery("INSERT INTO tb_petugas (username, password_hash, nama_lengkap, role, aktif) VALUES (@username, @hash, @nama, @role, 1);",
+                    New Dictionary(Of String, Object) From {
+                        {"@username", accounts(index, 0)},
+                        {"@hash", Helpers.Security.HashPassword(Convert.ToString(accounts(index, 1)))},
+                        {"@nama", accounts(index, 2)},
+                        {"@role", accounts(index, 3)}
+                    })
+            Next
         End Sub
 
         Private Sub SeedPasien()

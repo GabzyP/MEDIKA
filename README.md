@@ -9,7 +9,10 @@ Aplikasi desktop **VB.NET WinForms (.NET 10)** dengan penyimpanan **SQLite** lok
      - **`Admin`**: Akses penuh ke seluruh modul termasuk **Manajemen Petugas**, **Backup & Restore DB**, **Master Jenis Lab**, dan **Master Kamar**.
      - **`Perawat`**: `Dashboard`, `Data Pasien`, `Antrean`, `Kunjungan`, `Data Dokter`, `Laboratorium`, `Rawat Inap`, `Layar Antrean`, dan `Ganti Password`.
      - **`Apoteker`**: `Dashboard`, `Data Obat`, `Apotek`, `Kasir`, dan `Ganti Password`.
-   - Akun bawaan: `admin` / `admin123` (peran `Admin`).
+   - Akun bawaan demo (instalasi baru):
+     - `admin` / `admin123` — Administrator Medika (`Admin`)
+     - `perawat` / `perawat123` — Perawat Medika (`Perawat`)
+     - `apoteker` / `apoteker123` — Apoteker Medika (`Apoteker`)
    - Setiap petugas yang login dapat mengganti password sendiri melalui dialog **Ganti Password**.
 2. **Dashboard Operasional & Backup/Restore DB (`FrmMain`)**
    - Banner sambutan, 6 kartu KPI real-time (Total Pasien, Antrean Aktif Hari Ini, Antrean Selesai Hari Ini, Resep Menunggu Hari Ini, Obat Stok Menipis, Pendapatan Hari Ini dari pembayaran kasir lunas).
@@ -46,7 +49,7 @@ Aplikasi desktop **VB.NET WinForms (.NET 10)** dengan penyimpanan **SQLite** lok
 13. **Manajemen Petugas (`FrmPetugas`)**
     - Khusus peran `Admin`: CRUD akun petugas (`Admin`/`Perawat`/`Apoteker`, status `Aktif`/`Nonaktif`, reset password) dengan proteksi anti-hapus/nonaktif akun sendiri dan satu-satunya Admin aktif.
 
-## Struktur Database (13 Tabel)
+## Struktur Database (14 Tabel)
 
 - **Inti & Pasien:** `tb_pasien`, `tb_antrean` (dengan `id_dokter`), `tb_kunjungan`, `tb_dokter`, `tb_petugas` (dengan `role`, `aktif`)
 - **Farmasi & Apotek:** `tb_obat`, `tb_resep`, `tb_resep_detail`, `tb_stok_log`
