@@ -37,6 +37,8 @@ Namespace Forms
             colTagObat = New DataGridViewTextBoxColumn()
             colTagLab = New DataGridViewTextBoxColumn()
             colTagLabPending = New DataGridViewTextBoxColumn()
+            colTagInap = New DataGridViewTextBoxColumn()
+            colTagStatusInap = New DataGridViewTextBoxColumn()
             colTagTotal = New DataGridViewTextBoxColumn()
             colTagStatusResep = New DataGridViewTextBoxColumn()
             pnlRiwayat = New RoundedPanel()
@@ -68,6 +70,7 @@ Namespace Forms
             colRiwJasa = New DataGridViewTextBoxColumn()
             colRiwObat = New DataGridViewTextBoxColumn()
             colRiwLab = New DataGridViewTextBoxColumn()
+            colRiwInap = New DataGridViewTextBoxColumn()
             colRiwTotal = New DataGridViewTextBoxColumn()
             colRiwDibayar = New DataGridViewTextBoxColumn()
             colRiwKembalian = New DataGridViewTextBoxColumn()
@@ -87,6 +90,8 @@ Namespace Forms
             lblValBiayaObat = New Label()
             lblCaptionLab = New Label()
             lblValBiayaLab = New Label()
+            lblCaptionInap = New Label()
+            lblValBiayaInap = New Label()
             lblCaptionTotal = New Label()
             lblValTotalTagihan = New Label()
             lblMetodeBayar = New Label()
@@ -186,7 +191,7 @@ Namespace Forms
             dgvTagihan.AllowUserToAddRows = False
             dgvTagihan.AllowUserToDeleteRows = False
             dgvTagihan.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
-            dgvTagihan.Columns.AddRange(New DataGridViewColumn() {colTagIdKunjungan, colTagIdResep, colTagTanggal, colTagNoAntrean, colTagNoRm, colTagPasien, colTagPoli, colTagJasa, colTagObat, colTagLab, colTagLabPending, colTagTotal, colTagStatusResep})
+            dgvTagihan.Columns.AddRange(New DataGridViewColumn() {colTagIdKunjungan, colTagIdResep, colTagTanggal, colTagNoAntrean, colTagNoRm, colTagPasien, colTagPoli, colTagJasa, colTagObat, colTagLab, colTagLabPending, colTagInap, colTagStatusInap, colTagTotal, colTagStatusResep})
             dgvTagihan.Dock = DockStyle.Fill
             dgvTagihan.Name = "dgvTagihan"
             dgvTagihan.ReadOnly = True
@@ -227,6 +232,12 @@ Namespace Forms
             colTagLabPending.DataPropertyName = "lab_pending"
             colTagLabPending.Name = "colTagLabPending"
             colTagLabPending.Visible = False
+            colTagInap.DataPropertyName = "biaya_inap"
+            colTagInap.HeaderText = "Inap"
+            colTagInap.Name = "colTagInap"
+            colTagStatusInap.DataPropertyName = "status_inap"
+            colTagStatusInap.Name = "colTagStatusInap"
+            colTagStatusInap.Visible = False
             colTagTotal.DataPropertyName = "total_tagihan"
             colTagTotal.HeaderText = "Total"
             colTagTotal.Name = "colTagTotal"
@@ -361,7 +372,7 @@ Namespace Forms
             dgvRiwayat.AllowUserToAddRows = False
             dgvRiwayat.AllowUserToDeleteRows = False
             dgvRiwayat.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
-            dgvRiwayat.Columns.AddRange(New DataGridViewColumn() {colRiwIdPembayaran, colRiwIdKunjungan, colRiwIdResep, colRiwTanggal, colRiwTglIso, colRiwNoRm, colRiwPasien, colRiwPoli, colRiwJasa, colRiwObat, colRiwLab, colRiwTotal, colRiwDibayar, colRiwKembalian, colRiwMetode, colRiwStatus, colRiwPetugas})
+            dgvRiwayat.Columns.AddRange(New DataGridViewColumn() {colRiwIdPembayaran, colRiwIdKunjungan, colRiwIdResep, colRiwTanggal, colRiwTglIso, colRiwNoRm, colRiwPasien, colRiwPoli, colRiwJasa, colRiwObat, colRiwLab, colRiwInap, colRiwTotal, colRiwDibayar, colRiwKembalian, colRiwMetode, colRiwStatus, colRiwPetugas})
             dgvRiwayat.Dock = DockStyle.Fill
             dgvRiwayat.Name = "dgvRiwayat"
             dgvRiwayat.ReadOnly = True
@@ -402,6 +413,9 @@ Namespace Forms
             colRiwLab.DataPropertyName = "biaya_lab"
             colRiwLab.HeaderText = "Lab"
             colRiwLab.Name = "colRiwLab"
+            colRiwInap.DataPropertyName = "biaya_inap"
+            colRiwInap.HeaderText = "Inap"
+            colRiwInap.Name = "colRiwInap"
             colRiwTotal.DataPropertyName = "total_bayar"
             colRiwTotal.HeaderText = "Total"
             colRiwTotal.Name = "colRiwTotal"
@@ -480,6 +494,8 @@ Namespace Forms
             ' pnlRincian
             pnlRincian.Controls.Add(lblValTotalTagihan)
             pnlRincian.Controls.Add(lblCaptionTotal)
+            pnlRincian.Controls.Add(lblValBiayaInap)
+            pnlRincian.Controls.Add(lblCaptionInap)
             pnlRincian.Controls.Add(lblValBiayaLab)
             pnlRincian.Controls.Add(lblCaptionLab)
             pnlRincian.Controls.Add(lblValBiayaObat)
@@ -488,7 +504,7 @@ Namespace Forms
             pnlRincian.Controls.Add(lblCaptionJasa)
             pnlRincian.Location = New Point(18, 152)
             pnlRincian.Name = "pnlRincian"
-            pnlRincian.Size = New Size(320, 156)
+            pnlRincian.Size = New Size(320, 184)
 
             lblCaptionJasa.AutoSize = True
             lblCaptionJasa.BackColor = Color.Transparent
@@ -532,15 +548,29 @@ Namespace Forms
             lblValBiayaLab.Text = "Rp0"
             lblValBiayaLab.TextAlign = ContentAlignment.MiddleRight
 
+            lblCaptionInap.AutoSize = True
+            lblCaptionInap.BackColor = Color.Transparent
+            lblCaptionInap.Location = New Point(14, 98)
+            lblCaptionInap.Name = "lblCaptionInap"
+            lblCaptionInap.Text = "Biaya Rawat Inap"
+
+            lblValBiayaInap.AutoSize = False
+            lblValBiayaInap.BackColor = Color.Transparent
+            lblValBiayaInap.Location = New Point(140, 98)
+            lblValBiayaInap.Name = "lblValBiayaInap"
+            lblValBiayaInap.Size = New Size(166, 20)
+            lblValBiayaInap.Text = "Rp0"
+            lblValBiayaInap.TextAlign = ContentAlignment.MiddleRight
+
             lblCaptionTotal.AutoSize = True
             lblCaptionTotal.BackColor = Color.Transparent
-            lblCaptionTotal.Location = New Point(14, 106)
+            lblCaptionTotal.Location = New Point(14, 134)
             lblCaptionTotal.Name = "lblCaptionTotal"
             lblCaptionTotal.Text = "Total Tagihan"
 
             lblValTotalTagihan.AutoSize = False
             lblValTotalTagihan.BackColor = Color.Transparent
-            lblValTotalTagihan.Location = New Point(120, 100)
+            lblValTotalTagihan.Location = New Point(120, 128)
             lblValTotalTagihan.Name = "lblValTotalTagihan"
             lblValTotalTagihan.Size = New Size(186, 36)
             lblValTotalTagihan.Text = "Rp0"
@@ -548,24 +578,24 @@ Namespace Forms
 
             lblMetodeBayar.AutoSize = True
             lblMetodeBayar.BackColor = Color.Transparent
-            lblMetodeBayar.Location = New Point(18, 322)
+            lblMetodeBayar.Location = New Point(18, 350)
             lblMetodeBayar.Name = "lblMetodeBayar"
             lblMetodeBayar.Text = "Metode Pembayaran"
 
             cmbMetodeBayar.DropDownStyle = ComboBoxStyle.DropDownList
             cmbMetodeBayar.Items.AddRange(New Object() {"Tunai", "QRIS", "Transfer", "Debit"})
-            cmbMetodeBayar.Location = New Point(18, 344)
+            cmbMetodeBayar.Location = New Point(18, 372)
             cmbMetodeBayar.Name = "cmbMetodeBayar"
             cmbMetodeBayar.Size = New Size(320, 25)
             cmbMetodeBayar.TabIndex = 0
 
             lblJumlahDibayar.AutoSize = True
             lblJumlahDibayar.BackColor = Color.Transparent
-            lblJumlahDibayar.Location = New Point(18, 382)
+            lblJumlahDibayar.Location = New Point(18, 410)
             lblJumlahDibayar.Name = "lblJumlahDibayar"
             lblJumlahDibayar.Text = "Jumlah Dibayar (Rp)"
 
-            txtJumlahDibayar.Location = New Point(18, 404)
+            txtJumlahDibayar.Location = New Point(18, 432)
             txtJumlahDibayar.Name = "txtJumlahDibayar"
             txtJumlahDibayar.Size = New Size(320, 25)
             txtJumlahDibayar.TabIndex = 1
@@ -573,25 +603,25 @@ Namespace Forms
 
             lblCaptionKembalian.AutoSize = True
             lblCaptionKembalian.BackColor = Color.Transparent
-            lblCaptionKembalian.Location = New Point(18, 444)
+            lblCaptionKembalian.Location = New Point(18, 472)
             lblCaptionKembalian.Name = "lblCaptionKembalian"
             lblCaptionKembalian.Text = "Kembalian"
 
             lblValKembalian.AutoSize = False
             lblValKembalian.BackColor = Color.Transparent
-            lblValKembalian.Location = New Point(18, 466)
+            lblValKembalian.Location = New Point(18, 494)
             lblValKembalian.Name = "lblValKembalian"
             lblValKembalian.Size = New Size(320, 32)
             lblValKembalian.Text = "Rp0"
 
             btnBayarLunas.Enabled = False
-            btnBayarLunas.Location = New Point(18, 514)
+            btnBayarLunas.Location = New Point(18, 542)
             btnBayarLunas.Name = "btnBayarLunas"
             btnBayarLunas.Size = New Size(320, 40)
             btnBayarLunas.TabIndex = 2
             btnBayarLunas.Text = "Bayar & Lunas"
 
-            btnBatalPilih.Location = New Point(18, 564)
+            btnBatalPilih.Location = New Point(18, 592)
             btnBatalPilih.Name = "btnBatalPilih"
             btnBatalPilih.Size = New Size(320, 36)
             btnBatalPilih.TabIndex = 3
@@ -649,6 +679,8 @@ Namespace Forms
         Friend WithEvents colTagObat As DataGridViewTextBoxColumn
         Friend WithEvents colTagLab As DataGridViewTextBoxColumn
         Friend WithEvents colTagLabPending As DataGridViewTextBoxColumn
+        Friend WithEvents colTagInap As DataGridViewTextBoxColumn
+        Friend WithEvents colTagStatusInap As DataGridViewTextBoxColumn
         Friend WithEvents colTagTotal As DataGridViewTextBoxColumn
         Friend WithEvents colTagStatusResep As DataGridViewTextBoxColumn
         Friend WithEvents pnlRiwayat As RoundedPanel
@@ -680,6 +712,7 @@ Namespace Forms
         Friend WithEvents colRiwJasa As DataGridViewTextBoxColumn
         Friend WithEvents colRiwObat As DataGridViewTextBoxColumn
         Friend WithEvents colRiwLab As DataGridViewTextBoxColumn
+        Friend WithEvents colRiwInap As DataGridViewTextBoxColumn
         Friend WithEvents colRiwTotal As DataGridViewTextBoxColumn
         Friend WithEvents colRiwDibayar As DataGridViewTextBoxColumn
         Friend WithEvents colRiwKembalian As DataGridViewTextBoxColumn
@@ -699,6 +732,8 @@ Namespace Forms
         Friend WithEvents lblValBiayaObat As Label
         Friend WithEvents lblCaptionLab As Label
         Friend WithEvents lblValBiayaLab As Label
+        Friend WithEvents lblCaptionInap As Label
+        Friend WithEvents lblValBiayaInap As Label
         Friend WithEvents lblCaptionTotal As Label
         Friend WithEvents lblValTotalTagihan As Label
         Friend WithEvents lblMetodeBayar As Label

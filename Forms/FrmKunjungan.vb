@@ -438,6 +438,10 @@ Namespace Forms
                 MessageBox.Show("Kunjungan tidak dapat dihapus karena sudah memiliki order laboratorium.", "Informasi", MessageBoxButtons.OK, MessageBoxIcon.Information)
                 Return
             End If
+            If Convert.ToInt32(Db.ExecuteScalar("SELECT COUNT(*) FROM tb_rawat_inap WHERE id_kunjungan=@id;", New Dictionary(Of String, Object) From {{"@id", _selectedId.Value}})) > 0 Then
+                MessageBox.Show("Kunjungan tidak dapat dihapus karena sudah tercatat pada data rawat inap.", "Informasi", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                Return
+            End If
             If Convert.ToInt32(Db.ExecuteScalar("SELECT COUNT(*) FROM tb_resep WHERE id_kunjungan=@id;", New Dictionary(Of String, Object) From {{"@id", _selectedId.Value}})) > 0 Then
                 MessageBox.Show("Kunjungan tidak dapat dihapus karena sudah memiliki resep.", "Informasi", MessageBoxButtons.OK, MessageBoxIcon.Information)
                 Return

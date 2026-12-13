@@ -28,6 +28,7 @@ Namespace Forms
             Theme.StyleGrid(dgvKunjungan)
             Theme.StyleGrid(dgvResep)
             Theme.StyleGrid(dgvLab)
+            Theme.StyleGrid(dgvRawatInap)
 
             tpKunjungan.BackColor = Theme.WarnaPermukaan
             tpResep.BackColor = Theme.WarnaPermukaan
@@ -41,9 +42,6 @@ Namespace Forms
                 lbl.ForeColor = Theme.WarnaTeks
             Next
 
-            lblRawatInapPlaceholder.Font = Theme.FontBiasa
-            lblRawatInapPlaceholder.ForeColor = Theme.WarnaTeksRedup
-
             lblRingkasan.Font = Theme.FontBiasaBold
             lblRingkasan.ForeColor = Theme.WarnaUtama
             Theme.StyleSecondaryButton(btnTutup)
@@ -56,6 +54,8 @@ Namespace Forms
             dgvResep.Columns(colResTotal.Name).DefaultCellStyle.FormatProvider = _idCulture
             dgvLab.Columns(colLabTarif.Name).DefaultCellStyle.Format = "C0"
             dgvLab.Columns(colLabTarif.Name).DefaultCellStyle.FormatProvider = _idCulture
+            dgvRawatInap.Columns(colInapTotal.Name).DefaultCellStyle.Format = "C0"
+            dgvRawatInap.Columns(colInapTotal.Name).DefaultCellStyle.FormatProvider = _idCulture
 
             LoadPatientHeader()
             LoadMedicalHistory()
@@ -139,7 +139,22 @@ Namespace Forms
                     New Dictionary(Of String, Object) From {{"@id", _idPasien}})
                 dgvLab.DataSource = labTable
 
-                lblRingkasan.Text = $"Kunjungan: {kunjunganTable.Rows.Count}  ·  Resep Obat: {resepTable.Rows.Count}  ·  Lab: {labTable.Rows.Count}"
+                Dim inapTable As DataTable = Db.GetTable(
+                    "SELECT strftime('%d/%m/%Y', ri.tgl_masuk) AS tgl_masuk_tampil, " &
+                    "COALESCE(strftime('%d/%m/%Y', ri.tgl_keluar), '-') AS tgl_keluar_tampil, " &
+                    "km.kode_kamar || ' - ' || km.nama_kamar AS nama_kamar, km.kelas, " &
+                    "CASE WHEN ri.tgl_keluar IS NOT NULL THEN MAX(1, CAST(julianday(ri.tgl_keluar) - julianday(ri.tgl_masuk) AS INTEGER)) " &
+                    "     WHEN ri.status_inap = 'Dirawat' THEN MAX(1, CAST(julianday('now','localtime') - julianday(ri.tgl_masuk) AS INTEGER)) " &
+                    "     ELSE 0 END AS lama_inap, " &
+                    "ri.diagnosa_masuk, ri.status_inap, ri.total_biaya_inap " &
+                    "FROM tb_rawat_inap ri " &
+                    "INNER JOIN tb_kamar km ON km.id_kamar = ri.id_kamar " &
+                    "WHERE ri.id_pasien = @id " &
+                    "ORDER BY ri.tgl_masuk DESC, ri.id_rawat_inap DESC;",
+                    New Dictionary(Of String, Object) From {{"@id", _idPasien}})
+                dgvRawatInap.DataSource = inapTable
+
+                lblRingkasan.Text = $"Kunjungan: {kunjunganTable.Rows.Count}  ·  Resep Obat: {resepTable.Rows.Count}  ·  Lab: {labTable.Rows.Count}  ·  Rawat Inap: {inapTable.Rows.Count}"
             Catch ex As Exception
                 AppLogger.LogError("FrmRiwayatPasien.LoadMedicalHistory", ex)
                 MessageBox.Show("Riwayat rekam medis pasien tidak dapat dimuat.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
@@ -152,6 +167,10 @@ Namespace Forms
 
         Private Sub dgvLab_CellFormatting(sender As Object, e As DataGridViewCellFormattingEventArgs) Handles dgvLab.CellFormatting
             Theme.FormatStatusCell(dgvLab, colLabStatus.Name, e)
+        End Sub
+
+        Private Sub dgvRawatInap_CellFormatting(sender As Object, e As DataGridViewCellFormattingEventArgs) Handles dgvRawatInap.CellFormatting
+            Theme.FormatStatusCell(dgvRawatInap, colInapStatus.Name, e)
         End Sub
 
         Private Sub btnTutup_Click(sender As Object, e As EventArgs) Handles btnTutup.Click

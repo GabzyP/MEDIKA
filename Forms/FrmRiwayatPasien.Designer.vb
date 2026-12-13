@@ -57,7 +57,15 @@ Namespace Forms
             colLabKeterangan = New DataGridViewTextBoxColumn()
             colLabTarif = New DataGridViewTextBoxColumn()
             tpRawatInap = New TabPage()
-            lblRawatInapPlaceholder = New Label()
+            dgvRawatInap = New DataGridView()
+            colInapMasuk = New DataGridViewTextBoxColumn()
+            colInapKeluar = New DataGridViewTextBoxColumn()
+            colInapKamar = New DataGridViewTextBoxColumn()
+            colInapKelas = New DataGridViewTextBoxColumn()
+            colInapLama = New DataGridViewTextBoxColumn()
+            colInapDiagnosa = New DataGridViewTextBoxColumn()
+            colInapStatus = New DataGridViewTextBoxColumn()
+            colInapTotal = New DataGridViewTextBoxColumn()
             tlpFooter = New TableLayoutPanel()
             lblRingkasan = New Label()
             btnTutup = New Guna2Button()
@@ -74,6 +82,7 @@ Namespace Forms
             tpLab.SuspendLayout()
             CType(dgvLab, ComponentModel.ISupportInitialize).BeginInit()
             tpRawatInap.SuspendLayout()
+            CType(dgvRawatInap, ComponentModel.ISupportInitialize).BeginInit()
             tlpFooter.SuspendLayout()
             SuspendLayout()
 
@@ -341,16 +350,62 @@ Namespace Forms
             colLabTarif.Name = "colLabTarif"
 
             ' tpRawatInap
-            tpRawatInap.Controls.Add(lblRawatInapPlaceholder)
+            tpRawatInap.Controls.Add(dgvRawatInap)
             tpRawatInap.Name = "tpRawatInap"
-            tpRawatInap.Padding = New Padding(12)
+            tpRawatInap.Padding = New Padding(6)
             tpRawatInap.TabIndex = 3
             tpRawatInap.Text = "Rawat Inap"
 
-            lblRawatInapPlaceholder.Dock = DockStyle.Fill
-            lblRawatInapPlaceholder.Name = "lblRawatInapPlaceholder"
-            lblRawatInapPlaceholder.Text = "Riwayat rawat inap pasien akan tampil di sini setelah Modul Rawat Inap (Tahap 2C) tersedia."
-            lblRawatInapPlaceholder.TextAlign = ContentAlignment.MiddleCenter
+            dgvRawatInap.AllowUserToAddRows = False
+            dgvRawatInap.AllowUserToDeleteRows = False
+            dgvRawatInap.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
+            dgvRawatInap.Columns.AddRange(New DataGridViewColumn() {colInapMasuk, colInapKeluar, colInapKamar, colInapKelas, colInapLama, colInapDiagnosa, colInapStatus, colInapTotal})
+            dgvRawatInap.Dock = DockStyle.Fill
+            dgvRawatInap.Name = "dgvRawatInap"
+            dgvRawatInap.ReadOnly = True
+            dgvRawatInap.RowHeadersVisible = False
+            dgvRawatInap.SelectionMode = DataGridViewSelectionMode.FullRowSelect
+            dgvRawatInap.TabIndex = 0
+
+            colInapMasuk.DataPropertyName = "tgl_masuk_tampil"
+            colInapMasuk.FillWeight = 78.0F
+            colInapMasuk.HeaderText = "Masuk"
+            colInapMasuk.Name = "colInapMasuk"
+
+            colInapKeluar.DataPropertyName = "tgl_keluar_tampil"
+            colInapKeluar.FillWeight = 78.0F
+            colInapKeluar.HeaderText = "Keluar"
+            colInapKeluar.Name = "colInapKeluar"
+
+            colInapKamar.DataPropertyName = "nama_kamar"
+            colInapKamar.FillWeight = 100.0F
+            colInapKamar.HeaderText = "Kamar"
+            colInapKamar.Name = "colInapKamar"
+
+            colInapKelas.DataPropertyName = "kelas"
+            colInapKelas.FillWeight = 72.0F
+            colInapKelas.HeaderText = "Kelas"
+            colInapKelas.Name = "colInapKelas"
+
+            colInapLama.DataPropertyName = "lama_inap"
+            colInapLama.FillWeight = 55.0F
+            colInapLama.HeaderText = "Hari"
+            colInapLama.Name = "colInapLama"
+
+            colInapDiagnosa.DataPropertyName = "diagnosa_masuk"
+            colInapDiagnosa.FillWeight = 130.0F
+            colInapDiagnosa.HeaderText = "Diagnosa"
+            colInapDiagnosa.Name = "colInapDiagnosa"
+
+            colInapStatus.DataPropertyName = "status_inap"
+            colInapStatus.FillWeight = 72.0F
+            colInapStatus.HeaderText = "Status"
+            colInapStatus.Name = "colInapStatus"
+
+            colInapTotal.DataPropertyName = "total_biaya_inap"
+            colInapTotal.FillWeight = 90.0F
+            colInapTotal.HeaderText = "Total Biaya"
+            colInapTotal.Name = "colInapTotal"
 
             ' tlpFooter
             tlpFooter.ColumnCount = 2
@@ -388,6 +443,7 @@ Namespace Forms
             StartPosition = FormStartPosition.CenterParent
             Text = "Medika — Riwayat Rekam Medis Pasien"
 
+            CType(dgvRawatInap, ComponentModel.ISupportInitialize).EndInit()
             CType(dgvLab, ComponentModel.ISupportInitialize).EndInit()
             CType(dgvResep, ComponentModel.ISupportInitialize).EndInit()
             CType(dgvKunjungan, ComponentModel.ISupportInitialize).EndInit()
@@ -444,7 +500,15 @@ Namespace Forms
         Friend WithEvents colLabKeterangan As DataGridViewTextBoxColumn
         Friend WithEvents colLabTarif As DataGridViewTextBoxColumn
         Friend WithEvents tpRawatInap As TabPage
-        Friend WithEvents lblRawatInapPlaceholder As Label
+        Friend WithEvents dgvRawatInap As DataGridView
+        Friend WithEvents colInapMasuk As DataGridViewTextBoxColumn
+        Friend WithEvents colInapKeluar As DataGridViewTextBoxColumn
+        Friend WithEvents colInapKamar As DataGridViewTextBoxColumn
+        Friend WithEvents colInapKelas As DataGridViewTextBoxColumn
+        Friend WithEvents colInapLama As DataGridViewTextBoxColumn
+        Friend WithEvents colInapDiagnosa As DataGridViewTextBoxColumn
+        Friend WithEvents colInapStatus As DataGridViewTextBoxColumn
+        Friend WithEvents colInapTotal As DataGridViewTextBoxColumn
         Friend WithEvents tlpFooter As TableLayoutPanel
         Friend WithEvents lblRingkasan As Label
         Friend WithEvents btnTutup As Guna2Button

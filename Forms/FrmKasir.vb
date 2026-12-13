@@ -16,6 +16,8 @@ Namespace Forms
         Private _selectedBiayaObat As Decimal
         Private _selectedBiayaLab As Decimal
         Private _selectedLabPending As Integer
+        Private _selectedBiayaInap As Decimal
+        Private _selectedStatusInap As String = String.Empty
         Private _selectedTotalTagihan As Decimal
         Private _selectedHistoryPaymentId As Integer?
         Private _riwayatTable As DataTable
@@ -64,7 +66,7 @@ Namespace Forms
 
             lblInfoPasien.Font = Theme.FontBiasaBold
             lblInfoPasien.ForeColor = Theme.WarnaTeks
-            For Each lbl As Label In New Label() {lblInfoNoRm, lblInfoPoli, lblInfoStatusResep, lblCaptionJasa, lblCaptionObat, lblCaptionLab}
+            For Each lbl As Label In New Label() {lblInfoNoRm, lblInfoPoli, lblInfoStatusResep, lblCaptionJasa, lblCaptionObat, lblCaptionLab, lblCaptionInap}
                 lbl.Font = Theme.FontKecil
                 lbl.ForeColor = Theme.WarnaTeksRedup
             Next
@@ -74,6 +76,8 @@ Namespace Forms
             lblValBiayaObat.ForeColor = Theme.WarnaTeks
             lblValBiayaLab.Font = Theme.FontBiasaBold
             lblValBiayaLab.ForeColor = Theme.WarnaTeks
+            lblValBiayaInap.Font = Theme.FontBiasaBold
+            lblValBiayaInap.ForeColor = Theme.WarnaTeks
             lblValTotalTagihan.Font = Theme.FontAngkaKpiSedang
             lblValTotalTagihan.ForeColor = Theme.WarnaUtama
             lblValKembalian.Font = Theme.FontSubJudul
@@ -111,10 +115,12 @@ Namespace Forms
             FormatCurrencyColumn(dgvTagihan, colTagJasa.Name)
             FormatCurrencyColumn(dgvTagihan, colTagObat.Name)
             FormatCurrencyColumn(dgvTagihan, colTagLab.Name)
+            FormatCurrencyColumn(dgvTagihan, colTagInap.Name)
             FormatCurrencyColumn(dgvTagihan, colTagTotal.Name)
             FormatCurrencyColumn(dgvRiwayat, colRiwJasa.Name)
             FormatCurrencyColumn(dgvRiwayat, colRiwObat.Name)
             FormatCurrencyColumn(dgvRiwayat, colRiwLab.Name)
+            FormatCurrencyColumn(dgvRiwayat, colRiwInap.Name)
             FormatCurrencyColumn(dgvRiwayat, colRiwTotal.Name)
 
             ClearPaymentSelection()
@@ -142,12 +148,15 @@ Namespace Forms
                     "CASE WHEN r.id_resep IS NOT NULL AND r.status_resep <> 'Batal' THEN r.total_harga ELSE 0 END AS biaya_obat, " &
                     "COALESCE((SELECT SUM(ol.tarif_saat_order) FROM tb_order_lab ol WHERE ol.id_kunjungan = k.id_kunjungan AND ol.status_lab <> 'Batal'), 0) AS biaya_lab, " &
                     "(SELECT COUNT(*) FROM tb_order_lab ol WHERE ol.id_kunjungan = k.id_kunjungan AND ol.status_lab IN ('Menunggu','Diproses')) AS lab_pending, " &
-                    "k.biaya + CASE WHEN r.id_resep IS NOT NULL AND r.status_resep <> 'Batal' THEN r.total_harga ELSE 0 END + COALESCE((SELECT SUM(ol.tarif_saat_order) FROM tb_order_lab ol WHERE ol.id_kunjungan = k.id_kunjungan AND ol.status_lab <> 'Batal'), 0) AS total_tagihan, " &
+                    "CASE WHEN ri.id_rawat_inap IS NOT NULL AND ri.status_inap = 'Pulang' THEN ri.total_biaya_inap ELSE 0 END AS biaya_inap, " &
+                    "COALESCE(ri.status_inap, '') AS status_inap, " &
+                    "k.biaya + CASE WHEN r.id_resep IS NOT NULL AND r.status_resep <> 'Batal' THEN r.total_harga ELSE 0 END + COALESCE((SELECT SUM(ol.tarif_saat_order) FROM tb_order_lab ol WHERE ol.id_kunjungan = k.id_kunjungan AND ol.status_lab <> 'Batal'), 0) + CASE WHEN ri.id_rawat_inap IS NOT NULL AND ri.status_inap = 'Pulang' THEN ri.total_biaya_inap ELSE 0 END AS total_tagihan, " &
                     "COALESCE(r.status_resep, 'Tidak ada resep') AS status_resep " &
                     "FROM tb_kunjungan k " &
                     "INNER JOIN tb_antrean a ON a.id_antrean = k.id_antrean " &
                     "INNER JOIN tb_pasien p ON p.id_pasien = k.id_pasien " &
                     "LEFT JOIN tb_resep r ON r.id_kunjungan = k.id_kunjungan " &
+                    "LEFT JOIN tb_rawat_inap ri ON ri.id_kunjungan = k.id_kunjungan " &
                     "WHERE NOT EXISTS (SELECT 1 FROM tb_pembayaran b WHERE b.id_kunjungan = k.id_kunjungan AND b.status_bayar = 'Lunas') " &
                     "AND (p.nama_pasien LIKE @cari OR p.no_rm LIKE @cari OR a.no_antrean LIKE @cari) " &
                     "ORDER BY k.tgl_kunjungan DESC, k.id_kunjungan DESC;"
@@ -176,7 +185,7 @@ Namespace Forms
                     "SELECT b.id_pembayaran, b.id_kunjungan, COALESCE(b.id_resep, 0) AS id_resep, " &
                     "strftime('%d/%m/%Y', b.tgl_bayar) AS tgl_tampil, b.tgl_bayar, " &
                     "p.no_rm, p.nama_pasien, a.poli_tujuan, " &
-                    "b.biaya_jasa, b.biaya_obat, b.biaya_lab, b.total_bayar, b.jumlah_dibayar, b.kembalian, " &
+                    "b.biaya_jasa, b.biaya_obat, b.biaya_lab, b.biaya_inap, b.total_bayar, b.jumlah_dibayar, b.kembalian, " &
                     "b.metode_bayar, b.status_bayar, COALESCE(b.nama_petugas, '-') AS nama_petugas " &
                     "FROM tb_pembayaran b " &
                     "INNER JOIN tb_kunjungan k ON k.id_kunjungan = b.id_kunjungan " &
@@ -233,15 +242,18 @@ Namespace Forms
                 _selectedBiayaObat = Convert.ToDecimal(row.Cells(colTagObat.Name).Value, CultureInfo.InvariantCulture)
                 _selectedBiayaLab = Convert.ToDecimal(row.Cells(colTagLab.Name).Value, CultureInfo.InvariantCulture)
                 _selectedLabPending = Convert.ToInt32(row.Cells(colTagLabPending.Name).Value)
+                _selectedBiayaInap = Convert.ToDecimal(row.Cells(colTagInap.Name).Value, CultureInfo.InvariantCulture)
+                _selectedStatusInap = Convert.ToString(row.Cells(colTagStatusInap.Name).Value)
                 _selectedTotalTagihan = Convert.ToDecimal(row.Cells(colTagTotal.Name).Value, CultureInfo.InvariantCulture)
 
                 lblInfoPasien.Text = $"Pasien: {Convert.ToString(row.Cells(colTagPasien.Name).Value)}"
                 lblInfoNoRm.Text = $"No. RM: {Convert.ToString(row.Cells(colTagNoRm.Name).Value)}"
                 lblInfoPoli.Text = $"Poli: {Convert.ToString(row.Cells(colTagPoli.Name).Value)}"
-                lblInfoStatusResep.Text = $"Status Resep: {_selectedStatusResep}"
+                lblInfoStatusResep.Text = If(String.IsNullOrEmpty(_selectedStatusInap), $"Status Resep: {_selectedStatusResep}", $"Resep: {_selectedStatusResep} · Inap: {_selectedStatusInap}")
                 lblValBiayaJasa.Text = _selectedBiayaJasa.ToString("C0", _idCulture)
                 lblValBiayaObat.Text = _selectedBiayaObat.ToString("C0", _idCulture)
                 lblValBiayaLab.Text = _selectedBiayaLab.ToString("C0", _idCulture)
+                lblValBiayaInap.Text = _selectedBiayaInap.ToString("C0", _idCulture)
                 lblValTotalTagihan.Text = _selectedTotalTagihan.ToString("C0", _idCulture)
 
                 ApplyPaymentMethodBehavior()
@@ -332,6 +344,16 @@ Namespace Forms
         Private Sub btnBayarLunas_Click(sender As Object, e As EventArgs) Handles btnBayarLunas.Click
             If Not _selectedKunjunganId.HasValue Then Return
 
+            ' Peringatan jika pasien masih berstatus Dirawat
+            If String.Equals(_selectedStatusInap, "Dirawat", StringComparison.OrdinalIgnoreCase) Then
+                MessageBox.Show(
+                    "Pasien ini masih berstatus 'Dirawat' pada Rawat Inap. Pulangkan pasien terlebih dahulu di modul Rawat Inap sebelum melakukan pelunasan.",
+                    "Pasien Masih Dirawat",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning)
+                Return
+            End If
+
             ' Peringatan jika resep belum selesai diserahkan
             If _selectedStatusResep = "Menunggu" OrElse _selectedStatusResep = "Disiapkan" Then
                 Dim confirmResep As DialogResult = MessageBox.Show(
@@ -392,14 +414,15 @@ Namespace Forms
                         CObj(_selectedResepId.Value), DBNull.Value)
 
                     Db.ExecuteNonQuery(
-                        "INSERT INTO tb_pembayaran (id_kunjungan, id_resep, biaya_jasa, biaya_obat, biaya_lab, total_bayar, jumlah_dibayar, kembalian, metode_bayar, status_bayar, tgl_bayar, nama_petugas) " &
-                        "VALUES (@kunjungan, @resep, @jasa, @obat, @lab, @total, @dibayar, @kembalian, @metode, 'Lunas', @tgl, @petugas);",
+                        "INSERT INTO tb_pembayaran (id_kunjungan, id_resep, biaya_jasa, biaya_obat, biaya_lab, biaya_inap, total_bayar, jumlah_dibayar, kembalian, metode_bayar, status_bayar, tgl_bayar, nama_petugas) " &
+                        "VALUES (@kunjungan, @resep, @jasa, @obat, @lab, @inap, @total, @dibayar, @kembalian, @metode, 'Lunas', @tgl, @petugas);",
                         New Dictionary(Of String, Object) From {
                             {"@kunjungan", _selectedKunjunganId.Value},
                             {"@resep", resepParam},
                             {"@jasa", _selectedBiayaJasa},
                             {"@obat", _selectedBiayaObat},
                             {"@lab", _selectedBiayaLab},
+                            {"@inap", _selectedBiayaInap},
                             {"@total", _selectedTotalTagihan},
                             {"@dibayar", jumlahDibayar},
                             {"@kembalian", kembalian},
@@ -428,7 +451,7 @@ Namespace Forms
         Private Sub PrintReceiptPdf(idPembayaran As Integer)
             Try
                 Dim headerTable As DataTable = Db.GetTable(
-                    "SELECT b.id_pembayaran, b.id_kunjungan, b.id_resep, b.biaya_jasa, b.biaya_obat, b.biaya_lab, b.total_bayar, b.jumlah_dibayar, b.kembalian, b.metode_bayar, b.tgl_bayar, COALESCE(b.nama_petugas, '-') AS nama_petugas, " &
+                    "SELECT b.id_pembayaran, b.id_kunjungan, b.id_resep, b.biaya_jasa, b.biaya_obat, b.biaya_lab, b.biaya_inap, b.total_bayar, b.jumlah_dibayar, b.kembalian, b.metode_bayar, b.tgl_bayar, COALESCE(b.nama_petugas, '-') AS nama_petugas, " &
                     "p.nama_pasien, p.no_rm, a.poli_tujuan " &
                     "FROM tb_pembayaran b " &
                     "INNER JOIN tb_kunjungan k ON k.id_kunjungan = b.id_kunjungan " &
@@ -457,6 +480,17 @@ Namespace Forms
                     "WHERE o.id_kunjungan = @kunjungan AND o.status_lab <> 'Batal' ORDER BY o.id_order_lab;",
                     New Dictionary(Of String, Object) From {{"@kunjungan", idKunjungan}})
 
+                Dim infoInap As String = String.Empty
+                Dim inapRows As DataTable = Db.GetTable(
+                    "SELECT km.nama_kamar, km.kelas, MAX(1, CAST(julianday(ri.tgl_keluar) - julianday(ri.tgl_masuk) AS INTEGER)) AS lama_inap " &
+                    "FROM tb_rawat_inap ri INNER JOIN tb_kamar km ON km.id_kamar = ri.id_kamar " &
+                    "WHERE ri.id_kunjungan = @kunjungan AND ri.status_inap = 'Pulang' LIMIT 1;",
+                    New Dictionary(Of String, Object) From {{"@kunjungan", idKunjungan}})
+                If inapRows.Rows.Count > 0 Then
+                    Dim rInap As DataRow = inapRows.Rows(0)
+                    infoInap = $"{Convert.ToString(rInap("nama_kamar"))} · {Convert.ToString(rInap("kelas"))} · {Convert.ToInt32(rInap("lama_inap"))} hari"
+                End If
+
                 dlgSimpanKwitansi.FileName = $"kwitansi_{idPembayaran}.pdf"
                 If dlgSimpanKwitansi.ShowDialog() <> DialogResult.OK Then Return
 
@@ -479,7 +513,9 @@ Namespace Forms
                     Convert.ToString(row("nama_petugas")),
                     detailObat,
                     Convert.ToDecimal(row("biaya_lab"), CultureInfo.InvariantCulture),
-                    detailLab)
+                    detailLab,
+                    Convert.ToDecimal(row("biaya_inap"), CultureInfo.InvariantCulture),
+                    infoInap)
 
                 If MessageBox.Show("Kwitansi PDF berhasil disimpan. Buka sekarang?", "Kwitansi", MessageBoxButtons.YesNo, MessageBoxIcon.Question) = DialogResult.Yes Then
                     Process.Start(New ProcessStartInfo(dlgSimpanKwitansi.FileName) With {.UseShellExecute = True})
@@ -545,6 +581,8 @@ Namespace Forms
             _selectedBiayaObat = 0D
             _selectedBiayaLab = 0D
             _selectedLabPending = 0
+            _selectedBiayaInap = 0D
+            _selectedStatusInap = String.Empty
             _selectedTotalTagihan = 0D
 
             lblInfoPasien.Text = "Pasien: Pilih tagihan di daftar"
@@ -554,6 +592,7 @@ Namespace Forms
             lblValBiayaJasa.Text = "Rp0"
             lblValBiayaObat.Text = "Rp0"
             lblValBiayaLab.Text = "Rp0"
+            lblValBiayaInap.Text = "Rp0"
             lblValTotalTagihan.Text = "Rp0"
             If cmbMetodeBayar.Items.Count > 0 Then cmbMetodeBayar.SelectedIndex = 0
             txtJumlahDibayar.ReadOnly = False

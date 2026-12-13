@@ -198,7 +198,9 @@ Namespace Helpers
             namaPetugas As String,
             detailObat As DataTable,
             Optional biayaLab As Decimal = 0D,
-            Optional detailLab As DataTable = Nothing)
+            Optional detailLab As DataTable = Nothing,
+            Optional biayaInap As Decimal = 0D,
+            Optional infoInap As String = "")
 
             QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community
             QuestPDF.Fluent.Document.Create(Sub(document)
@@ -287,6 +289,12 @@ Namespace Helpers
                         col.Item().Row(Sub(row)
                             row.RelativeItem().Text("Biaya Laboratorium")
                             row.ConstantItem(110).AlignRight().Text(biayaLab.ToString("C0", IdCulture))
+                        End Sub)
+
+                        col.Item().Row(Sub(row)
+                            Dim labelInap As String = If(String.IsNullOrWhiteSpace(infoInap), "Biaya Rawat Inap", $"Biaya Rawat Inap ({infoInap})")
+                            row.RelativeItem().Text(labelInap)
+                            row.ConstantItem(110).AlignRight().Text(biayaInap.ToString("C0", IdCulture))
                         End Sub)
 
                         col.Item().PaddingVertical(4).LineHorizontal(0.8F)

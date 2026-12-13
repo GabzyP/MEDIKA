@@ -19,12 +19,15 @@ Namespace Data
                 "CREATE TABLE IF NOT EXISTS tb_stok_log (id_log INTEGER PRIMARY KEY AUTOINCREMENT, id_obat INTEGER NOT NULL REFERENCES tb_obat(id_obat) ON DELETE RESTRICT, perubahan INTEGER NOT NULL, stok_akhir INTEGER NOT NULL, keterangan TEXT, tanggal TEXT NOT NULL);" &
                 "CREATE INDEX IF NOT EXISTS idx_resep_status ON tb_resep(status_resep, tgl_resep);" &
                 "CREATE INDEX IF NOT EXISTS idx_detail_resep ON tb_resep_detail(id_resep);" &
-                "CREATE TABLE IF NOT EXISTS tb_pembayaran (id_pembayaran INTEGER PRIMARY KEY AUTOINCREMENT, id_kunjungan INTEGER NOT NULL UNIQUE REFERENCES tb_kunjungan(id_kunjungan) ON DELETE RESTRICT, id_resep INTEGER REFERENCES tb_resep(id_resep) ON DELETE RESTRICT, biaya_jasa REAL NOT NULL DEFAULT 0 CHECK (biaya_jasa >= 0), biaya_obat REAL NOT NULL DEFAULT 0 CHECK (biaya_obat >= 0), biaya_lab REAL NOT NULL DEFAULT 0 CHECK (biaya_lab >= 0), total_bayar REAL NOT NULL DEFAULT 0 CHECK (total_bayar >= 0), jumlah_dibayar REAL NOT NULL DEFAULT 0 CHECK (jumlah_dibayar >= 0), kembalian REAL NOT NULL DEFAULT 0 CHECK (kembalian >= 0), metode_bayar TEXT NOT NULL DEFAULT 'Tunai' CHECK (metode_bayar IN ('Tunai','QRIS','Transfer','Debit')), status_bayar TEXT NOT NULL DEFAULT 'Lunas' CHECK (status_bayar IN ('Lunas','Batal')), tgl_bayar TEXT NOT NULL, nama_petugas TEXT);" &
+                "CREATE TABLE IF NOT EXISTS tb_pembayaran (id_pembayaran INTEGER PRIMARY KEY AUTOINCREMENT, id_kunjungan INTEGER NOT NULL UNIQUE REFERENCES tb_kunjungan(id_kunjungan) ON DELETE RESTRICT, id_resep INTEGER REFERENCES tb_resep(id_resep) ON DELETE RESTRICT, biaya_jasa REAL NOT NULL DEFAULT 0 CHECK (biaya_jasa >= 0), biaya_obat REAL NOT NULL DEFAULT 0 CHECK (biaya_obat >= 0), biaya_lab REAL NOT NULL DEFAULT 0 CHECK (biaya_lab >= 0), biaya_inap REAL NOT NULL DEFAULT 0 CHECK (biaya_inap >= 0), total_bayar REAL NOT NULL DEFAULT 0 CHECK (total_bayar >= 0), jumlah_dibayar REAL NOT NULL DEFAULT 0 CHECK (jumlah_dibayar >= 0), kembalian REAL NOT NULL DEFAULT 0 CHECK (kembalian >= 0), metode_bayar TEXT NOT NULL DEFAULT 'Tunai' CHECK (metode_bayar IN ('Tunai','QRIS','Transfer','Debit')), status_bayar TEXT NOT NULL DEFAULT 'Lunas' CHECK (status_bayar IN ('Lunas','Batal')), tgl_bayar TEXT NOT NULL, nama_petugas TEXT);" &
                 "CREATE INDEX IF NOT EXISTS idx_pembayaran_tgl ON tb_pembayaran(tgl_bayar, status_bayar);" &
                 "CREATE TABLE IF NOT EXISTS tb_jenis_lab (id_jenis_lab INTEGER PRIMARY KEY AUTOINCREMENT, kode_lab TEXT NOT NULL UNIQUE, nama_pemeriksaan TEXT NOT NULL, nilai_rujukan TEXT, satuan TEXT, tarif REAL NOT NULL DEFAULT 0 CHECK (tarif >= 0), aktif INTEGER NOT NULL DEFAULT 1);" &
                 "CREATE TABLE IF NOT EXISTS tb_order_lab (id_order_lab INTEGER PRIMARY KEY AUTOINCREMENT, id_kunjungan INTEGER NOT NULL REFERENCES tb_kunjungan(id_kunjungan) ON DELETE RESTRICT, id_jenis_lab INTEGER NOT NULL REFERENCES tb_jenis_lab(id_jenis_lab) ON DELETE RESTRICT, tgl_order TEXT NOT NULL, status_lab TEXT NOT NULL DEFAULT 'Menunggu' CHECK (status_lab IN ('Menunggu','Diproses','Selesai','Batal')), hasil_nilai TEXT, keterangan_hasil TEXT, tarif_saat_order REAL NOT NULL DEFAULT 0 CHECK (tarif_saat_order >= 0), nama_petugas TEXT);" &
                 "CREATE INDEX IF NOT EXISTS idx_order_lab_status ON tb_order_lab(status_lab, tgl_order);" &
-                "CREATE INDEX IF NOT EXISTS idx_order_lab_kunjungan ON tb_order_lab(id_kunjungan);"
+                "CREATE INDEX IF NOT EXISTS idx_order_lab_kunjungan ON tb_order_lab(id_kunjungan);" &
+                "CREATE TABLE IF NOT EXISTS tb_kamar (id_kamar INTEGER PRIMARY KEY AUTOINCREMENT, kode_kamar TEXT NOT NULL UNIQUE, nama_kamar TEXT NOT NULL, kelas TEXT NOT NULL CHECK (kelas IN ('Kelas III','Kelas II','Kelas I','VIP')), kapasitas_bed INTEGER NOT NULL DEFAULT 1 CHECK (kapasitas_bed > 0), tarif_per_hari REAL NOT NULL DEFAULT 0 CHECK (tarif_per_hari >= 0), aktif INTEGER NOT NULL DEFAULT 1);" &
+                "CREATE TABLE IF NOT EXISTS tb_rawat_inap (id_rawat_inap INTEGER PRIMARY KEY AUTOINCREMENT, id_kunjungan INTEGER NOT NULL UNIQUE REFERENCES tb_kunjungan(id_kunjungan) ON DELETE RESTRICT, id_pasien INTEGER NOT NULL REFERENCES tb_pasien(id_pasien) ON DELETE RESTRICT, id_kamar INTEGER NOT NULL REFERENCES tb_kamar(id_kamar) ON DELETE RESTRICT, tgl_masuk TEXT NOT NULL, tgl_keluar TEXT, status_inap TEXT NOT NULL DEFAULT 'Dirawat' CHECK (status_inap IN ('Dirawat','Pulang','Batal')), diagnosa_masuk TEXT NOT NULL, tarif_harian REAL NOT NULL DEFAULT 0 CHECK (tarif_harian >= 0), total_biaya_inap REAL NOT NULL DEFAULT 0 CHECK (total_biaya_inap >= 0), catatan TEXT);" &
+                "CREATE INDEX IF NOT EXISTS idx_rawat_inap_status ON tb_rawat_inap(status_inap, id_kamar);"
 
             Using connection As SqliteConnection = Db.GetConnection(), command As SqliteCommand = connection.CreateCommand()
                 command.CommandText = schema
@@ -32,6 +35,7 @@ Namespace Data
                 EnsureAntreanDokterColumn(connection)
                 EnsurePetugasColumns(connection)
                 EnsurePembayaranLabColumn(connection)
+                EnsurePembayaranInapColumn(connection)
                 EnsureUniqueIndexSafe(connection, "CREATE UNIQUE INDEX IF NOT EXISTS ux_resep_detail_resep_obat ON tb_resep_detail(id_resep, id_obat);", "DbInit.ux_resep_detail_resep_obat")
                 EnsureUniqueIndexSafe(connection, "CREATE UNIQUE INDEX IF NOT EXISTS ux_pasien_nik ON tb_pasien(nik);", "DbInit.ux_pasien_nik")
             End Using
@@ -41,6 +45,7 @@ Namespace Data
             SeedDokter()
             SeedObat()
             SeedJenisLab()
+            SeedKamar()
         End Sub
 
         Private Sub EnsureAntreanDokterColumn(connection As SqliteConnection)
@@ -122,6 +127,29 @@ Namespace Data
             If Not hasBiayaLab Then
                 Using alterCommand As SqliteCommand = connection.CreateCommand()
                     alterCommand.CommandText = "ALTER TABLE tb_pembayaran ADD COLUMN biaya_lab REAL NOT NULL DEFAULT 0;"
+                    alterCommand.ExecuteNonQuery()
+                End Using
+            End If
+        End Sub
+
+        Private Sub EnsurePembayaranInapColumn(connection As SqliteConnection)
+            Dim hasBiayaInap As Boolean = False
+            Using command As SqliteCommand = connection.CreateCommand()
+                command.CommandText = "PRAGMA table_info(tb_pembayaran);"
+                Using reader As SqliteDataReader = command.ExecuteReader()
+                    Dim nameIndex As Integer = reader.GetOrdinal("name")
+                    While reader.Read()
+                        If String.Equals(reader.GetString(nameIndex), "biaya_inap", StringComparison.OrdinalIgnoreCase) Then
+                            hasBiayaInap = True
+                            Exit While
+                        End If
+                    End While
+                End Using
+            End Using
+
+            If Not hasBiayaInap Then
+                Using alterCommand As SqliteCommand = connection.CreateCommand()
+                    alterCommand.CommandText = "ALTER TABLE tb_pembayaran ADD COLUMN biaya_inap REAL NOT NULL DEFAULT 0;"
                     alterCommand.ExecuteNonQuery()
                 End Using
             End If
@@ -242,6 +270,31 @@ Namespace Data
                         {"@satuan", labs(index, 3)},
                         {"@tarif", labs(index, 4)},
                         {"@aktif", labs(index, 5)}
+                    })
+            Next
+        End Sub
+
+        Private Sub SeedKamar()
+            Dim kamarCount As Integer = Convert.ToInt32(Db.ExecuteScalar("SELECT COUNT(*) FROM tb_kamar;"))
+            If kamarCount > 0 Then Return
+
+            Dim rooms As Object(,) = {
+                {"KMR-301", "Melati 1", "Kelas III", 4, 150000.0R, 1},
+                {"KMR-302", "Melati 2", "Kelas III", 4, 150000.0R, 1},
+                {"KMR-201", "Anggrek 1", "Kelas II", 2, 275000.0R, 1},
+                {"KMR-202", "Anggrek 2", "Kelas II", 2, 275000.0R, 1},
+                {"KMR-101", "Cempaka 1", "Kelas I", 1, 450000.0R, 1},
+                {"KMR-VIP1", "Flamboyan VIP", "VIP", 1, 850000.0R, 1}
+            }
+            For index As Integer = 0 To rooms.GetLength(0) - 1
+                Db.ExecuteNonQuery("INSERT INTO tb_kamar (kode_kamar, nama_kamar, kelas, kapasitas_bed, tarif_per_hari, aktif) VALUES (@kode, @nama, @kelas, @kapasitas, @tarif, @aktif);",
+                    New Dictionary(Of String, Object) From {
+                        {"@kode", rooms(index, 0)},
+                        {"@nama", rooms(index, 1)},
+                        {"@kelas", rooms(index, 2)},
+                        {"@kapasitas", rooms(index, 3)},
+                        {"@tarif", rooms(index, 4)},
+                        {"@aktif", rooms(index, 5)}
                     })
             Next
         End Sub
