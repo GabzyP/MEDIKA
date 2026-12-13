@@ -70,6 +70,9 @@ Namespace Forms
             btnKasir.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Kasir, Color.White, 18)
             btnPetugas.Image = IconHelper.GetIconBitmap(IconHelper.AppIcon.Petugas, Color.White, 18)
 
+            lblMenuMaster.Font = Theme.FontKecil
+            lblMenuMaster.ForeColor = Theme.WarnaTeksSidebarRedup
+
             StyleSidebarIconButton(btnBackupDb, IconHelper.AppIcon.Backup)
             StyleSidebarIconButton(btnRestoreDb, IconHelper.AppIcon.Restore)
             StyleSidebarIconButton(btnGantiPassword, IconHelper.AppIcon.GantiPassword)
@@ -208,18 +211,24 @@ Namespace Forms
 
         Private Sub ApplyRoleAccess()
             btnDashboard.Visible = SessionInfo.BolehAkses("Dashboard")
-            btnPasien.Visible = SessionInfo.BolehAkses("Pasien")
             btnAntrean.Visible = SessionInfo.BolehAkses("Antrean")
             btnKunjungan.Visible = SessionInfo.BolehAkses("Kunjungan")
-            btnDokter.Visible = SessionInfo.BolehAkses("Dokter")
             btnLab.Visible = SessionInfo.BolehAkses("Laboratorium")
             btnRawatInap.Visible = SessionInfo.BolehAkses("RawatInap")
-            btnObat.Visible = SessionInfo.BolehAkses("Obat")
             btnApotek.Visible = SessionInfo.BolehAkses("Apotek")
             btnKasir.Visible = SessionInfo.BolehAkses("Kasir")
+
+            Dim bolehPasien As Boolean = SessionInfo.BolehAkses("Pasien")
+            Dim bolehDokter As Boolean = SessionInfo.BolehAkses("Dokter")
+            Dim bolehObat As Boolean = SessionInfo.BolehAkses("Obat")
             Dim bolehPetugas As Boolean = SessionInfo.BolehAkses("Petugas")
+            btnPasien.Visible = bolehPasien
+            btnDokter.Visible = bolehDokter
+            btnObat.Visible = bolehObat
             btnPetugas.Visible = bolehPetugas
             btnPetugas.Enabled = bolehPetugas
+            lblMenuMaster.Visible = (bolehPasien OrElse bolehDokter OrElse bolehObat OrElse bolehPetugas)
+
             btnBackupDb.Visible = SessionInfo.BolehAkses("BackupDb")
             btnRestoreDb.Visible = SessionInfo.BolehAkses("RestoreDb")
             btnGantiPassword.Visible = SessionInfo.BolehAkses("GantiPassword")

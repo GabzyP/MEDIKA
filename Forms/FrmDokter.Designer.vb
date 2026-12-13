@@ -31,8 +31,11 @@ Partial Class FrmDokter
         lblKosong = New Label()
         flpDokter = New FlowLayoutPanel()
         pnlEditor = New RoundedPanel()
+        tlpEditor = New TableLayoutPanel()
         lblJudulEditor = New Label()
+        tlpFoto = New TableLayoutPanel()
         picFotoDokter = New PictureBox()
+        tlpFotoActions = New TableLayoutPanel()
         lblFotoDokter = New Label()
         btnPilihFoto = New Guna2Button()
         btnHapusFoto = New Guna2Button()
@@ -42,11 +45,13 @@ Partial Class FrmDokter
         cmbPoli = New ComboBox()
         lblJadwalHari = New Label()
         txtJadwalHari = New TextBox()
+        tlpJam = New TableLayoutPanel()
         lblJamMulai = New Label()
         txtJamMulai = New TextBox()
         lblJamSelesai = New Label()
         txtJamSelesai = New TextBox()
         chkAktif = New CheckBox()
+        tlpTombol = New TableLayoutPanel()
         btnSimpan = New Guna2Button()
         btnUbah = New Guna2Button()
         btnHapus = New Guna2Button()
@@ -61,6 +66,11 @@ Partial Class FrmDokter
         tlpFilter.SuspendLayout()
         pnlDaftarDokter.SuspendLayout()
         pnlEditor.SuspendLayout()
+        tlpEditor.SuspendLayout()
+        tlpFoto.SuspendLayout()
+        tlpFotoActions.SuspendLayout()
+        tlpJam.SuspendLayout()
+        tlpTombol.SuspendLayout()
         SuspendLayout()
 
         ' tlpMain
@@ -181,171 +191,258 @@ Partial Class FrmDokter
 
         ' pnlEditor
         pnlEditor.AutoScroll = True
-        pnlEditor.Controls.Add(btnBersihkan)
-        pnlEditor.Controls.Add(btnHapus)
-        pnlEditor.Controls.Add(btnUbah)
-        pnlEditor.Controls.Add(btnSimpan)
-        pnlEditor.Controls.Add(chkAktif)
-        pnlEditor.Controls.Add(txtJamSelesai)
-        pnlEditor.Controls.Add(lblJamSelesai)
-        pnlEditor.Controls.Add(txtJamMulai)
-        pnlEditor.Controls.Add(lblJamMulai)
-        pnlEditor.Controls.Add(txtJadwalHari)
-        pnlEditor.Controls.Add(lblJadwalHari)
-        pnlEditor.Controls.Add(cmbPoli)
-        pnlEditor.Controls.Add(lblPoli)
-        pnlEditor.Controls.Add(txtNamaDokter)
-        pnlEditor.Controls.Add(lblNamaDokter)
-        pnlEditor.Controls.Add(btnHapusFoto)
-        pnlEditor.Controls.Add(btnPilihFoto)
-        pnlEditor.Controls.Add(lblFotoDokter)
-        pnlEditor.Controls.Add(picFotoDokter)
-        pnlEditor.Controls.Add(lblJudulEditor)
+        pnlEditor.Controls.Add(tlpEditor)
         pnlEditor.Dock = DockStyle.Fill
         pnlEditor.Margin = New Padding(0)
         pnlEditor.Name = "pnlEditor"
+        pnlEditor.Padding = New Padding(16, 14, 18, 16)
         pnlEditor.Size = New Size(360, 640)
         pnlEditor.TabIndex = 1
 
+        ' tlpEditor
+        tlpEditor.AutoSize = True
+        tlpEditor.AutoSizeMode = AutoSizeMode.GrowAndShrink
+        tlpEditor.BackColor = Color.Transparent
+        tlpEditor.ColumnCount = 1
+        tlpEditor.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100.0F))
+        tlpEditor.Controls.Add(lblJudulEditor, 0, 0)
+        tlpEditor.Controls.Add(tlpFoto, 0, 1)
+        tlpEditor.Controls.Add(lblNamaDokter, 0, 2)
+        tlpEditor.Controls.Add(txtNamaDokter, 0, 3)
+        tlpEditor.Controls.Add(lblPoli, 0, 4)
+        tlpEditor.Controls.Add(cmbPoli, 0, 5)
+        tlpEditor.Controls.Add(lblJadwalHari, 0, 6)
+        tlpEditor.Controls.Add(txtJadwalHari, 0, 7)
+        tlpEditor.Controls.Add(tlpJam, 0, 8)
+        tlpEditor.Controls.Add(chkAktif, 0, 9)
+        tlpEditor.Controls.Add(tlpTombol, 0, 10)
+        tlpEditor.Dock = DockStyle.Top
+        tlpEditor.Margin = New Padding(0)
+        tlpEditor.Name = "tlpEditor"
+        tlpEditor.RowCount = 11
+        tlpEditor.RowStyles.Add(New RowStyle(SizeType.AutoSize))
+        tlpEditor.RowStyles.Add(New RowStyle(SizeType.AutoSize))
+        tlpEditor.RowStyles.Add(New RowStyle(SizeType.AutoSize))
+        tlpEditor.RowStyles.Add(New RowStyle(SizeType.AutoSize))
+        tlpEditor.RowStyles.Add(New RowStyle(SizeType.AutoSize))
+        tlpEditor.RowStyles.Add(New RowStyle(SizeType.AutoSize))
+        tlpEditor.RowStyles.Add(New RowStyle(SizeType.AutoSize))
+        tlpEditor.RowStyles.Add(New RowStyle(SizeType.AutoSize))
+        tlpEditor.RowStyles.Add(New RowStyle(SizeType.AutoSize))
+        tlpEditor.RowStyles.Add(New RowStyle(SizeType.AutoSize))
+        tlpEditor.RowStyles.Add(New RowStyle(SizeType.AutoSize))
+        tlpEditor.TabIndex = 0
+
         lblJudulEditor.AutoSize = True
         lblJudulEditor.BackColor = Color.Transparent
-        lblJudulEditor.Location = New Point(16, 16)
+        lblJudulEditor.Margin = New Padding(0, 0, 0, 12)
         lblJudulEditor.Name = "lblJudulEditor"
-        lblJudulEditor.Size = New Size(110, 21)
         lblJudulEditor.TabIndex = 0
         lblJudulEditor.Text = "Detail Dokter"
 
+        ' tlpFoto
+        tlpFoto.AutoSize = True
+        tlpFoto.AutoSizeMode = AutoSizeMode.GrowAndShrink
+        tlpFoto.BackColor = Color.Transparent
+        tlpFoto.ColumnCount = 2
+        tlpFoto.ColumnStyles.Add(New ColumnStyle(SizeType.AutoSize))
+        tlpFoto.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100.0F))
+        tlpFoto.Controls.Add(picFotoDokter, 0, 0)
+        tlpFoto.Controls.Add(tlpFotoActions, 1, 0)
+        tlpFoto.Dock = DockStyle.Top
+        tlpFoto.Margin = New Padding(0, 0, 0, 14)
+        tlpFoto.Name = "tlpFoto"
+        tlpFoto.RowCount = 1
+        tlpFoto.RowStyles.Add(New RowStyle(SizeType.AutoSize))
+        tlpFoto.TabIndex = 1
+
+        picFotoDokter.Anchor = AnchorStyles.Top Or AnchorStyles.Left
         picFotoDokter.BorderStyle = BorderStyle.FixedSingle
-        picFotoDokter.Location = New Point(16, 48)
+        picFotoDokter.Margin = New Padding(0, 2, 12, 0)
         picFotoDokter.Name = "picFotoDokter"
-        picFotoDokter.Size = New Size(76, 76)
+        picFotoDokter.Size = New Size(86, 86)
         picFotoDokter.SizeMode = PictureBoxSizeMode.Zoom
-        picFotoDokter.TabIndex = 1
+        picFotoDokter.TabIndex = 0
         picFotoDokter.TabStop = False
+
+        ' tlpFotoActions
+        tlpFotoActions.AutoSize = True
+        tlpFotoActions.AutoSizeMode = AutoSizeMode.GrowAndShrink
+        tlpFotoActions.BackColor = Color.Transparent
+        tlpFotoActions.ColumnCount = 1
+        tlpFotoActions.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100.0F))
+        tlpFotoActions.Controls.Add(lblFotoDokter, 0, 0)
+        tlpFotoActions.Controls.Add(btnPilihFoto, 0, 1)
+        tlpFotoActions.Controls.Add(btnHapusFoto, 0, 2)
+        tlpFotoActions.Dock = DockStyle.Fill
+        tlpFotoActions.Margin = New Padding(0)
+        tlpFotoActions.Name = "tlpFotoActions"
+        tlpFotoActions.RowCount = 3
+        tlpFotoActions.RowStyles.Add(New RowStyle(SizeType.AutoSize))
+        tlpFotoActions.RowStyles.Add(New RowStyle(SizeType.AutoSize))
+        tlpFotoActions.RowStyles.Add(New RowStyle(SizeType.AutoSize))
+        tlpFotoActions.TabIndex = 1
 
         lblFotoDokter.AutoSize = True
         lblFotoDokter.BackColor = Color.Transparent
-        lblFotoDokter.Location = New Point(104, 48)
+        lblFotoDokter.Margin = New Padding(0, 0, 0, 6)
         lblFotoDokter.Name = "lblFotoDokter"
-        lblFotoDokter.Size = New Size(78, 19)
-        lblFotoDokter.TabIndex = 2
+        lblFotoDokter.TabIndex = 0
         lblFotoDokter.Text = "Foto Profil"
 
-        btnPilihFoto.Location = New Point(104, 72)
+        btnPilihFoto.Dock = DockStyle.Top
+        btnPilihFoto.Margin = New Padding(0, 0, 0, 6)
         btnPilihFoto.Name = "btnPilihFoto"
-        btnPilihFoto.Size = New Size(112, 34)
-        btnPilihFoto.TabIndex = 3
+        btnPilihFoto.Size = New Size(220, 32)
+        btnPilihFoto.TabIndex = 1
         btnPilihFoto.Text = "Pilih Foto"
 
-        btnHapusFoto.Location = New Point(224, 72)
+        btnHapusFoto.Dock = DockStyle.Top
+        btnHapusFoto.Margin = New Padding(0)
         btnHapusFoto.Name = "btnHapusFoto"
-        btnHapusFoto.Size = New Size(116, 34)
-        btnHapusFoto.TabIndex = 4
+        btnHapusFoto.Size = New Size(220, 32)
+        btnHapusFoto.TabIndex = 2
         btnHapusFoto.Text = "Hapus Foto"
 
         lblNamaDokter.AutoSize = True
         lblNamaDokter.BackColor = Color.Transparent
-        lblNamaDokter.Location = New Point(16, 138)
+        lblNamaDokter.Margin = New Padding(0, 0, 0, 5)
         lblNamaDokter.Name = "lblNamaDokter"
-        lblNamaDokter.Size = New Size(94, 19)
-        lblNamaDokter.TabIndex = 5
+        lblNamaDokter.TabIndex = 2
         lblNamaDokter.Text = "Nama Dokter"
 
-        txtNamaDokter.Location = New Point(16, 160)
+        txtNamaDokter.Dock = DockStyle.Top
+        txtNamaDokter.Margin = New Padding(0, 0, 0, 12)
         txtNamaDokter.Name = "txtNamaDokter"
-        txtNamaDokter.Size = New Size(324, 25)
-        txtNamaDokter.TabIndex = 6
+        txtNamaDokter.TabIndex = 3
 
         lblPoli.AutoSize = True
         lblPoli.BackColor = Color.Transparent
-        lblPoli.Location = New Point(16, 196)
+        lblPoli.Margin = New Padding(0, 0, 0, 5)
         lblPoli.Name = "lblPoli"
-        lblPoli.Size = New Size(30, 19)
-        lblPoli.TabIndex = 7
+        lblPoli.TabIndex = 4
         lblPoli.Text = "Poli"
 
+        cmbPoli.Dock = DockStyle.Top
         cmbPoli.DropDownStyle = ComboBoxStyle.DropDownList
-        cmbPoli.Location = New Point(16, 218)
+        cmbPoli.Margin = New Padding(0, 0, 0, 12)
         cmbPoli.Name = "cmbPoli"
-        cmbPoli.Size = New Size(324, 25)
-        cmbPoli.TabIndex = 8
+        cmbPoli.TabIndex = 5
 
         lblJadwalHari.AutoSize = True
         lblJadwalHari.BackColor = Color.Transparent
-        lblJadwalHari.Location = New Point(16, 254)
+        lblJadwalHari.Margin = New Padding(0, 0, 0, 5)
         lblJadwalHari.Name = "lblJadwalHari"
-        lblJadwalHari.Size = New Size(82, 19)
-        lblJadwalHari.TabIndex = 9
+        lblJadwalHari.TabIndex = 6
         lblJadwalHari.Text = "Jadwal Hari"
 
-        txtJadwalHari.Location = New Point(16, 276)
+        txtJadwalHari.Dock = DockStyle.Top
+        txtJadwalHari.Margin = New Padding(0, 0, 0, 12)
         txtJadwalHari.Name = "txtJadwalHari"
         txtJadwalHari.PlaceholderText = "Senin-Jumat"
-        txtJadwalHari.Size = New Size(324, 25)
-        txtJadwalHari.TabIndex = 10
+        txtJadwalHari.TabIndex = 7
+
+        ' tlpJam
+        tlpJam.AutoSize = True
+        tlpJam.AutoSizeMode = AutoSizeMode.GrowAndShrink
+        tlpJam.BackColor = Color.Transparent
+        tlpJam.ColumnCount = 2
+        tlpJam.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50.0F))
+        tlpJam.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50.0F))
+        tlpJam.Controls.Add(lblJamMulai, 0, 0)
+        tlpJam.Controls.Add(lblJamSelesai, 1, 0)
+        tlpJam.Controls.Add(txtJamMulai, 0, 1)
+        tlpJam.Controls.Add(txtJamSelesai, 1, 1)
+        tlpJam.Dock = DockStyle.Top
+        tlpJam.Margin = New Padding(0, 0, 0, 12)
+        tlpJam.Name = "tlpJam"
+        tlpJam.RowCount = 2
+        tlpJam.RowStyles.Add(New RowStyle(SizeType.AutoSize))
+        tlpJam.RowStyles.Add(New RowStyle(SizeType.AutoSize))
+        tlpJam.TabIndex = 8
 
         lblJamMulai.AutoSize = True
         lblJamMulai.BackColor = Color.Transparent
-        lblJamMulai.Location = New Point(16, 312)
+        lblJamMulai.Margin = New Padding(0, 0, 6, 5)
         lblJamMulai.Name = "lblJamMulai"
-        lblJamMulai.Size = New Size(72, 19)
-        lblJamMulai.TabIndex = 11
+        lblJamMulai.TabIndex = 0
         lblJamMulai.Text = "Jam Mulai"
-
-        txtJamMulai.Location = New Point(16, 334)
-        txtJamMulai.Name = "txtJamMulai"
-        txtJamMulai.PlaceholderText = "08:00"
-        txtJamMulai.Size = New Size(156, 25)
-        txtJamMulai.TabIndex = 12
 
         lblJamSelesai.AutoSize = True
         lblJamSelesai.BackColor = Color.Transparent
-        lblJamSelesai.Location = New Point(184, 312)
+        lblJamSelesai.Margin = New Padding(6, 0, 0, 5)
         lblJamSelesai.Name = "lblJamSelesai"
-        lblJamSelesai.Size = New Size(82, 19)
-        lblJamSelesai.TabIndex = 13
+        lblJamSelesai.TabIndex = 1
         lblJamSelesai.Text = "Jam Selesai"
 
-        txtJamSelesai.Location = New Point(184, 334)
+        txtJamMulai.Dock = DockStyle.Top
+        txtJamMulai.Margin = New Padding(0, 0, 6, 0)
+        txtJamMulai.Name = "txtJamMulai"
+        txtJamMulai.PlaceholderText = "08:00"
+        txtJamMulai.TabIndex = 2
+
+        txtJamSelesai.Dock = DockStyle.Top
+        txtJamSelesai.Margin = New Padding(6, 0, 0, 0)
         txtJamSelesai.Name = "txtJamSelesai"
         txtJamSelesai.PlaceholderText = "14:00"
-        txtJamSelesai.Size = New Size(156, 25)
-        txtJamSelesai.TabIndex = 14
+        txtJamSelesai.TabIndex = 3
 
         chkAktif.AutoSize = True
         chkAktif.BackColor = Color.Transparent
         chkAktif.Checked = True
-        chkAktif.Location = New Point(16, 374)
+        chkAktif.Margin = New Padding(0, 2, 0, 14)
         chkAktif.Name = "chkAktif"
-        chkAktif.Size = New Size(105, 23)
-        chkAktif.TabIndex = 15
+        chkAktif.TabIndex = 9
         chkAktif.Text = "Dokter Aktif"
         chkAktif.UseVisualStyleBackColor = False
 
-        btnSimpan.Location = New Point(16, 412)
+        ' tlpTombol
+        tlpTombol.AutoSize = True
+        tlpTombol.AutoSizeMode = AutoSizeMode.GrowAndShrink
+        tlpTombol.BackColor = Color.Transparent
+        tlpTombol.ColumnCount = 2
+        tlpTombol.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50.0F))
+        tlpTombol.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 50.0F))
+        tlpTombol.Controls.Add(btnSimpan, 0, 0)
+        tlpTombol.Controls.Add(btnUbah, 1, 0)
+        tlpTombol.Controls.Add(btnHapus, 0, 1)
+        tlpTombol.Controls.Add(btnBersihkan, 1, 1)
+        tlpTombol.Dock = DockStyle.Top
+        tlpTombol.Margin = New Padding(0, 0, 0, 6)
+        tlpTombol.Name = "tlpTombol"
+        tlpTombol.RowCount = 2
+        tlpTombol.RowStyles.Add(New RowStyle(SizeType.AutoSize))
+        tlpTombol.RowStyles.Add(New RowStyle(SizeType.AutoSize))
+        tlpTombol.TabIndex = 10
+
+        btnSimpan.Dock = DockStyle.Top
+        btnSimpan.Margin = New Padding(0, 0, 6, 8)
         btnSimpan.Name = "btnSimpan"
         btnSimpan.Size = New Size(156, 36)
-        btnSimpan.TabIndex = 16
+        btnSimpan.TabIndex = 0
         btnSimpan.Text = "Simpan"
 
+        btnUbah.Dock = DockStyle.Top
         btnUbah.Enabled = False
-        btnUbah.Location = New Point(184, 412)
+        btnUbah.Margin = New Padding(6, 0, 0, 8)
         btnUbah.Name = "btnUbah"
         btnUbah.Size = New Size(156, 36)
-        btnUbah.TabIndex = 17
+        btnUbah.TabIndex = 1
         btnUbah.Text = "Ubah"
 
+        btnHapus.Dock = DockStyle.Top
         btnHapus.Enabled = False
-        btnHapus.Location = New Point(16, 458)
+        btnHapus.Margin = New Padding(0, 0, 6, 0)
         btnHapus.Name = "btnHapus"
         btnHapus.Size = New Size(156, 36)
-        btnHapus.TabIndex = 18
+        btnHapus.TabIndex = 2
         btnHapus.Text = "Hapus"
 
-        btnBersihkan.Location = New Point(184, 458)
+        btnBersihkan.Dock = DockStyle.Top
+        btnBersihkan.Margin = New Padding(6, 0, 0, 0)
         btnBersihkan.Name = "btnBersihkan"
         btnBersihkan.Size = New Size(156, 36)
-        btnBersihkan.TabIndex = 19
+        btnBersihkan.TabIndex = 3
         btnBersihkan.Text = "Bersihkan"
 
         errDokter.ContainerControl = Me
@@ -364,6 +461,15 @@ Partial Class FrmDokter
 
         CType(picFotoDokter, ComponentModel.ISupportInitialize).EndInit()
         CType(errDokter, ComponentModel.ISupportInitialize).EndInit()
+        tlpTombol.ResumeLayout(False)
+        tlpJam.ResumeLayout(False)
+        tlpJam.PerformLayout()
+        tlpFotoActions.ResumeLayout(False)
+        tlpFotoActions.PerformLayout()
+        tlpFoto.ResumeLayout(False)
+        tlpFoto.PerformLayout()
+        tlpEditor.ResumeLayout(False)
+        tlpEditor.PerformLayout()
         pnlEditor.ResumeLayout(False)
         pnlEditor.PerformLayout()
         pnlDaftarDokter.ResumeLayout(False)
@@ -387,8 +493,11 @@ Partial Class FrmDokter
     Friend WithEvents flpDokter As FlowLayoutPanel
     Friend WithEvents lblKosong As Label
     Friend WithEvents pnlEditor As RoundedPanel
+    Friend WithEvents tlpEditor As TableLayoutPanel
     Friend WithEvents lblJudulEditor As Label
+    Friend WithEvents tlpFoto As TableLayoutPanel
     Friend WithEvents picFotoDokter As PictureBox
+    Friend WithEvents tlpFotoActions As TableLayoutPanel
     Friend WithEvents lblFotoDokter As Label
     Friend WithEvents btnPilihFoto As Guna2Button
     Friend WithEvents btnHapusFoto As Guna2Button
@@ -398,11 +507,13 @@ Partial Class FrmDokter
     Friend WithEvents cmbPoli As ComboBox
     Friend WithEvents lblJadwalHari As Label
     Friend WithEvents txtJadwalHari As TextBox
+    Friend WithEvents tlpJam As TableLayoutPanel
     Friend WithEvents lblJamMulai As Label
     Friend WithEvents txtJamMulai As TextBox
     Friend WithEvents lblJamSelesai As Label
     Friend WithEvents txtJamSelesai As TextBox
     Friend WithEvents chkAktif As CheckBox
+    Friend WithEvents tlpTombol As TableLayoutPanel
     Friend WithEvents btnSimpan As Guna2Button
     Friend WithEvents btnUbah As Guna2Button
     Friend WithEvents btnHapus As Guna2Button

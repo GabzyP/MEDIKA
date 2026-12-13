@@ -19,6 +19,7 @@ Namespace Helpers
         Public ReadOnly WarnaGaris As Color = Color.FromArgb(213, 229, 218)      ' #D5E5DA
         Public ReadOnly WarnaTeks As Color = Color.FromArgb(19, 46, 66)          ' #132E42
         Public ReadOnly WarnaTeksRedup As Color = Color.FromArgb(90, 113, 128)   ' #5A7180
+        Public ReadOnly WarnaTeksSidebarRedup As Color = Color.FromArgb(148, 179, 205) ' #94B3CD
         Public ReadOnly WarnaBahaya As Color = Color.FromArgb(192, 57, 43)       ' #C0392B
         Public ReadOnly WarnaBahayaHover As Color = Color.FromArgb(165, 46, 34)
         Public ReadOnly WarnaPeringatan As Color = Color.FromArgb(200, 116, 30)  ' #C8741E

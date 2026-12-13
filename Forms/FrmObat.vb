@@ -65,11 +65,9 @@ Namespace Forms
             Next
 
             Theme.StyleSecondaryButton(btnPilihFoto)
-            btnPilihFoto.Height = 34
             btnPilihFoto.Font = Theme.FontKecilBold
 
             Theme.StyleDangerButton(btnHapusFoto)
-            btnHapusFoto.Height = 34
             btnHapusFoto.Font = Theme.FontKecilBold
 
             Theme.StylePrimaryButton(btnSimpan)

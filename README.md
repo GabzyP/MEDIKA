@@ -6,9 +6,9 @@ Aplikasi desktop **VB.NET WinForms (.NET 10)** dengan penyimpanan **SQLite** lok
 
 1. **Autentikasi Petugas, RBAC & Ganti Password (`FrmLogin`, `FrmGantiPassword`)**
    - Login berbasis `PBKDF2-SHA256` (120.000 iterasi) terhadap `tb_petugas` dengan pemeriksaan status akun (`Aktif`/`Nonaktif`) dan kontrol akses berbasis peran (**RBAC**):
-     - **`Admin`**: Akses penuh ke seluruh modul termasuk **Manajemen Petugas**, **Backup & Restore DB**, **Master Jenis Lab**, dan **Master Kamar**.
-     - **`Perawat`**: `Dashboard`, `Data Pasien`, `Antrean`, `Kunjungan`, `Data Dokter`, `Laboratorium`, `Rawat Inap`, `Layar Antrean`, dan `Ganti Password`.
-     - **`Apoteker`**: `Dashboard`, `Data Obat`, `Apotek`, `Kasir`, dan `Ganti Password`.
+     - **`Admin`**: Akses penuh ke seluruh modul termasuk **Data Dokter**, **Manajemen Petugas**, **Backup & Restore DB**, **Master Jenis Lab**, dan **Master Kamar**.
+     - **`Perawat`**: `Dashboard`, `Antrean`, `Kunjungan`, `Laboratorium`, `Rawat Inap`, `Data Pasien`, `Layar Antrean`, dan `Ganti Password`.
+     - **`Apoteker`**: `Dashboard`, `Apotek`, `Kasir`, `Data Obat`, dan `Ganti Password`.
    - Akun bawaan demo (instalasi baru):
      - `admin` / `admin123` — Administrator Medika (`Admin`)
      - `perawat` / `perawat123` — Perawat Medika (`Perawat`)

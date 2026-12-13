@@ -24,15 +24,16 @@ Partial Class FrmMain
         lblAppName = New Label()
         flpMenu = New FlowLayoutPanel()
         btnDashboard = New Guna2Button()
-        btnPasien = New Guna2Button()
         btnAntrean = New Guna2Button()
         btnKunjungan = New Guna2Button()
-        btnDokter = New Guna2Button()
         btnLab = New Guna2Button()
         btnRawatInap = New Guna2Button()
-        btnObat = New Guna2Button()
         btnApotek = New Guna2Button()
         btnKasir = New Guna2Button()
+        lblMenuMaster = New Label()
+        btnPasien = New Guna2Button()
+        btnDokter = New Guna2Button()
+        btnObat = New Guna2Button()
         btnPetugas = New Guna2Button()
         tlpSidebarActions = New TableLayoutPanel()
         btnBackupDb = New Guna2Button()
@@ -181,15 +182,16 @@ Partial Class FrmMain
         flpMenu.AutoScroll = True
         flpMenu.BackColor = Color.Transparent
         flpMenu.Controls.Add(btnDashboard)
-        flpMenu.Controls.Add(btnPasien)
         flpMenu.Controls.Add(btnAntrean)
         flpMenu.Controls.Add(btnKunjungan)
-        flpMenu.Controls.Add(btnDokter)
         flpMenu.Controls.Add(btnLab)
         flpMenu.Controls.Add(btnRawatInap)
-        flpMenu.Controls.Add(btnObat)
         flpMenu.Controls.Add(btnApotek)
         flpMenu.Controls.Add(btnKasir)
+        flpMenu.Controls.Add(lblMenuMaster)
+        flpMenu.Controls.Add(btnPasien)
+        flpMenu.Controls.Add(btnDokter)
+        flpMenu.Controls.Add(btnObat)
         flpMenu.Controls.Add(btnPetugas)
         flpMenu.FlowDirection = FlowDirection.TopDown
         flpMenu.Location = New Point(12, 82)
@@ -206,64 +208,74 @@ Partial Class FrmMain
         btnDashboard.TabIndex = 0
         btnDashboard.Text = "Dashboard"
 
-        btnPasien.Margin = New Padding(0, 0, 0, 6)
-        btnPasien.Name = "btnPasien"
-        btnPasien.Size = New Size(204, 38)
-        btnPasien.TabIndex = 1
-        btnPasien.Text = "Data Pasien"
-
         btnAntrean.Margin = New Padding(0, 0, 0, 6)
         btnAntrean.Name = "btnAntrean"
         btnAntrean.Size = New Size(204, 38)
-        btnAntrean.TabIndex = 2
+        btnAntrean.TabIndex = 1
         btnAntrean.Text = "Antrean"
 
         btnKunjungan.Margin = New Padding(0, 0, 0, 6)
         btnKunjungan.Name = "btnKunjungan"
         btnKunjungan.Size = New Size(204, 38)
-        btnKunjungan.TabIndex = 3
+        btnKunjungan.TabIndex = 2
         btnKunjungan.Text = "Kunjungan"
-
-        btnDokter.Margin = New Padding(0, 0, 0, 6)
-        btnDokter.Name = "btnDokter"
-        btnDokter.Size = New Size(204, 38)
-        btnDokter.TabIndex = 4
-        btnDokter.Text = "Data Dokter"
 
         btnLab.Margin = New Padding(0, 0, 0, 6)
         btnLab.Name = "btnLab"
         btnLab.Size = New Size(204, 38)
-        btnLab.TabIndex = 5
+        btnLab.TabIndex = 3
         btnLab.Text = "Laboratorium"
 
         btnRawatInap.Margin = New Padding(0, 0, 0, 6)
         btnRawatInap.Name = "btnRawatInap"
         btnRawatInap.Size = New Size(204, 38)
-        btnRawatInap.TabIndex = 6
+        btnRawatInap.TabIndex = 4
         btnRawatInap.Text = "Rawat Inap"
-
-        btnObat.Margin = New Padding(0, 0, 0, 6)
-        btnObat.Name = "btnObat"
-        btnObat.Size = New Size(204, 38)
-        btnObat.TabIndex = 5
-        btnObat.Text = "Data Obat"
 
         btnApotek.Margin = New Padding(0, 0, 0, 6)
         btnApotek.Name = "btnApotek"
         btnApotek.Size = New Size(204, 38)
-        btnApotek.TabIndex = 6
+        btnApotek.TabIndex = 5
         btnApotek.Text = "Apotek"
 
         btnKasir.Margin = New Padding(0, 0, 0, 6)
         btnKasir.Name = "btnKasir"
         btnKasir.Size = New Size(204, 38)
-        btnKasir.TabIndex = 7
+        btnKasir.TabIndex = 6
         btnKasir.Text = "Kasir"
+
+        lblMenuMaster.AutoSize = False
+        lblMenuMaster.BackColor = Color.Transparent
+        lblMenuMaster.Margin = New Padding(0, 12, 0, 4)
+        lblMenuMaster.Name = "lblMenuMaster"
+        lblMenuMaster.Padding = New Padding(6, 0, 0, 0)
+        lblMenuMaster.Size = New Size(204, 22)
+        lblMenuMaster.TabIndex = 7
+        lblMenuMaster.Text = "DATA MASTER"
+        lblMenuMaster.TextAlign = ContentAlignment.BottomLeft
+
+        btnPasien.Margin = New Padding(0, 0, 0, 6)
+        btnPasien.Name = "btnPasien"
+        btnPasien.Size = New Size(204, 38)
+        btnPasien.TabIndex = 8
+        btnPasien.Text = "Data Pasien"
+
+        btnDokter.Margin = New Padding(0, 0, 0, 6)
+        btnDokter.Name = "btnDokter"
+        btnDokter.Size = New Size(204, 38)
+        btnDokter.TabIndex = 9
+        btnDokter.Text = "Data Dokter"
+
+        btnObat.Margin = New Padding(0, 0, 0, 6)
+        btnObat.Name = "btnObat"
+        btnObat.Size = New Size(204, 38)
+        btnObat.TabIndex = 10
+        btnObat.Text = "Data Obat"
 
         btnPetugas.Margin = New Padding(0, 0, 0, 6)
         btnPetugas.Name = "btnPetugas"
         btnPetugas.Size = New Size(204, 38)
-        btnPetugas.TabIndex = 8
+        btnPetugas.TabIndex = 11
         btnPetugas.Text = "Petugas"
 
         ' tlpSidebarActions
@@ -990,15 +1002,16 @@ Partial Class FrmMain
     Friend WithEvents lblAppName As Label
     Friend WithEvents flpMenu As FlowLayoutPanel
     Friend WithEvents btnDashboard As Guna2Button
-    Friend WithEvents btnPasien As Guna2Button
     Friend WithEvents btnAntrean As Guna2Button
     Friend WithEvents btnKunjungan As Guna2Button
-    Friend WithEvents btnDokter As Guna2Button
     Friend WithEvents btnLab As Guna2Button
     Friend WithEvents btnRawatInap As Guna2Button
-    Friend WithEvents btnObat As Guna2Button
     Friend WithEvents btnApotek As Guna2Button
     Friend WithEvents btnKasir As Guna2Button
+    Friend WithEvents lblMenuMaster As Label
+    Friend WithEvents btnPasien As Guna2Button
+    Friend WithEvents btnDokter As Guna2Button
+    Friend WithEvents btnObat As Guna2Button
     Friend WithEvents btnPetugas As Guna2Button
     Friend WithEvents tlpSidebarActions As TableLayoutPanel
     Friend WithEvents btnBackupDb As Guna2Button
