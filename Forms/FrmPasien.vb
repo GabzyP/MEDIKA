@@ -1,6 +1,7 @@
 Imports KlinikRawatJalan.Data
 Imports KlinikRawatJalan.Helpers
 Imports System.Data
+Imports System.Globalization
 
 Namespace Forms
     Partial Public Class FrmPasien
@@ -13,13 +14,28 @@ Namespace Forms
 
         Private Sub ApplyTheme()
             BackColor = Theme.WarnaLatar
-            pnlKanan.BackColor = Theme.WarnaLatar
-            pnlSpacerGrid.BackColor = Theme.WarnaLatar
+            tlpMain.BackColor = Theme.WarnaLatar
+            tlpKiri.BackColor = Theme.WarnaLatar
+            tlpKanan.BackColor = Theme.WarnaLatar
+            tlpFilter.BackColor = Theme.WarnaPermukaan
 
-            Theme.StyleCard(pnlEditor)
             Theme.StyleCard(pnlGridAtas)
             Theme.StyleCard(pnlGridPasien)
+            Theme.StyleCard(pnlRingkasanPasien)
+            pnlRingkasanPasien.AccentColor = Theme.WarnaAksenBiru
+            Theme.StyleCard(pnlEditor)
             Theme.StyleGrid(dgvPasien)
+
+            lblRingkasanJudul.Font = Theme.FontSubJudul
+            lblRingkasanJudul.ForeColor = Theme.WarnaUtama
+            lblRingkasanNama.Font = Theme.FontBiasaBold
+            lblRingkasanNama.ForeColor = Theme.WarnaTeks
+            lblRingkasanInfo.Font = Theme.FontKecil
+            lblRingkasanInfo.ForeColor = Theme.WarnaTeksRedup
+            lblRingkasanKunjungan.Font = Theme.FontKecil
+            lblRingkasanKunjungan.ForeColor = Theme.WarnaAksenBiru
+            lblRingkasanDiagnosa.Font = Theme.FontKecil
+            lblRingkasanDiagnosa.ForeColor = Theme.WarnaTeksRedup
 
             For Each lbl As Label In New Label() {lblNoRm, lblNik, lblNama, lblTglLahir, lblAlamat, lblNoHp, lblCari, lblFilterJk}
                 lbl.Font = Theme.FontBiasaBold
@@ -70,6 +86,36 @@ Namespace Forms
             End Try
         End Sub
 
+        Private Sub UpdatePatientSummary(idPasien As Integer, nama As String, noRm As String, tglLahir As Date, jk As String)
+            Dim usia As Integer = Date.Today.Year - tglLahir.Year
+            If tglLahir.Date > Date.Today.AddYears(-usia) Then usia -= 1
+
+            lblRingkasanNama.Text = $"{nama} ({jk})"
+            lblRingkasanInfo.Text = $"No. RM: {noRm} · Usia: {Math.Max(0, usia)} th"
+
+            Dim visitCount As Integer = Convert.ToInt32(Db.ExecuteScalar("SELECT COUNT(*) FROM tb_kunjungan WHERE id_pasien=@id;",
+                New Dictionary(Of String, Object) From {{"@id", idPasien}}))
+            Dim lastVisit As DataTable = Db.GetTable("SELECT strftime('%d/%m/%Y', tgl_kunjungan) AS tgl, diagnosa FROM tb_kunjungan WHERE id_pasien=@id ORDER BY tgl_kunjungan DESC, id_kunjungan DESC LIMIT 1;",
+                New Dictionary(Of String, Object) From {{"@id", idPasien}})
+
+            If lastVisit.Rows.Count > 0 Then
+                Dim tglStr As String = Convert.ToString(lastVisit.Rows(0)("tgl"))
+                Dim diagStr As String = Convert.ToString(lastVisit.Rows(0)("diagnosa"))
+                lblRingkasanKunjungan.Text = $"Total kunjungan: {visitCount} · Terakhir: {tglStr}"
+                lblRingkasanDiagnosa.Text = $"Diagnosa terakhir: {diagStr}"
+            Else
+                lblRingkasanKunjungan.Text = "Total kunjungan: 0 · Belum ada kunjungan"
+                lblRingkasanDiagnosa.Text = "Diagnosa terakhir: -"
+            End If
+        End Sub
+
+        Private Sub ResetPatientSummary()
+            lblRingkasanNama.Text = "Pilih pasien di tabel"
+            lblRingkasanInfo.Text = "No. RM: - · Usia: -"
+            lblRingkasanKunjungan.Text = "Kunjungan: 0 · Terakhir: -"
+            lblRingkasanDiagnosa.Text = "Diagnosa terakhir: -"
+        End Sub
+
         Private Function ValidateInput() As Boolean
             errPasien.Clear()
             If Not Validator.IsRequired(txtNoRm.Text) Then Return ShowValidationError(txtNoRm, "Nomor rekam medis wajib diisi.")
@@ -91,7 +137,7 @@ Namespace Forms
         Private Function PatientParameters() As Dictionary(Of String, Object)
             Return New Dictionary(Of String, Object) From {
                 {"@rm", txtNoRm.Text.Trim()}, {"@nik", txtNik.Text.Trim()}, {"@nama", txtNama.Text.Trim()},
-                {"@lahir", dtpTglLahir.Value.ToString("yyyy-MM-dd", Globalization.CultureInfo.InvariantCulture)},
+                {"@lahir", dtpTglLahir.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)},
                 {"@jk", If(rdoLaki.Checked, "Laki-laki", "Perempuan")},
                 {"@alamat", txtAlamat.Text.Trim()}, {"@hp", txtNoHp.Text.Trim()}
             }
@@ -99,7 +145,7 @@ Namespace Forms
 
         Private Sub btnGenerateRm_Click(sender As Object, e As EventArgs) Handles btnGenerateRm.Click
             Try
-                Dim year As String = Date.Today.Year.ToString(Globalization.CultureInfo.InvariantCulture)
+                Dim year As String = Date.Today.Year.ToString(CultureInfo.InvariantCulture)
                 Dim count As Integer = Convert.ToInt32(Db.ExecuteScalar("SELECT COUNT(*) FROM tb_pasien WHERE no_rm LIKE @prefix;",
                     New Dictionary(Of String, Object) From {{"@prefix", "RM-" & year & "-%"}}))
                 txtNoRm.Text = $"RM-{year}-{count + 1:0000}"
@@ -159,17 +205,23 @@ Namespace Forms
                 If result.Rows.Count = 0 Then Return
                 Dim row As DataRow = result.Rows(0)
                 _selectedId = id
-                txtNoRm.Text = Convert.ToString(row("no_rm"))
+                Dim noRm As String = Convert.ToString(row("no_rm"))
+                Dim nama As String = Convert.ToString(row("nama_pasien"))
+                Dim tglLahir As Date = Date.ParseExact(Convert.ToString(row("tgl_lahir")), "yyyy-MM-dd", CultureInfo.InvariantCulture)
+                Dim jk As String = Convert.ToString(row("jenis_kelamin"))
+
+                txtNoRm.Text = noRm
                 txtNik.Text = Convert.ToString(row("nik"))
-                txtNama.Text = Convert.ToString(row("nama_pasien"))
-                dtpTglLahir.Value = Date.ParseExact(Convert.ToString(row("tgl_lahir")), "yyyy-MM-dd", Globalization.CultureInfo.InvariantCulture)
-                rdoLaki.Checked = Convert.ToString(row("jenis_kelamin")) = "Laki-laki"
+                txtNama.Text = nama
+                dtpTglLahir.Value = tglLahir
+                rdoLaki.Checked = jk = "Laki-laki"
                 rdoPerempuan.Checked = Not rdoLaki.Checked
                 txtAlamat.Text = If(row.IsNull("alamat"), String.Empty, Convert.ToString(row("alamat")))
                 txtNoHp.Text = If(row.IsNull("no_hp"), String.Empty, Convert.ToString(row("no_hp")))
                 btnSimpan.Enabled = False
                 btnUbah.Enabled = True
                 btnHapus.Enabled = True
+                UpdatePatientSummary(id, nama, noRm, tglLahir, jk)
             Catch ex As Exception
                 MessageBox.Show("Data pasien yang dipilih tidak dapat dibuka.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
@@ -201,6 +253,7 @@ Namespace Forms
             btnSimpan.Enabled = True
             btnUbah.Enabled = False
             btnHapus.Enabled = False
+            ResetPatientSummary()
         End Sub
     End Class
 End Namespace

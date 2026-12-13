@@ -1,3 +1,4 @@
+Imports KlinikRawatJalan.Controls
 Imports KlinikRawatJalan.Data
 Imports KlinikRawatJalan.Helpers
 Imports System.Data
@@ -17,13 +18,18 @@ Namespace Forms
 
         Private Sub ApplyTheme()
             BackColor = Theme.WarnaLatar
-            pnlKanan.BackColor = Theme.WarnaLatar
-            pnlSpacerGrid.BackColor = Theme.WarnaLatar
+            tlpMain.BackColor = Theme.WarnaLatar
+            tlpKanan.BackColor = Theme.WarnaLatar
+            flpSedangDilayani.BackColor = Theme.WarnaPermukaan
 
             Theme.StyleCard(pnlEditor)
+            Theme.StyleCard(pnlSedangDilayani)
             Theme.StyleCard(pnlFilter)
             Theme.StyleCard(pnlGridAntrean)
             Theme.StyleGrid(dgvAntrean)
+
+            lblJudulSedangDilayani.Font = Theme.FontSubJudul
+            lblJudulSedangDilayani.ForeColor = Theme.WarnaUtama
 
             For Each lbl As Label In New Label() {lblCariPasien, lblPasien, lblTglAntrean, lblPoli, lblDokter, lblStatus, lblNomor, lblFilterPoli, lblFilterStatus}
                 lbl.Font = Theme.FontBiasaBold
@@ -73,7 +79,8 @@ Namespace Forms
 
         Public Sub RefreshData()
             Try
-                Dim sql As String = "SELECT a.id_antrean, a.id_pasien, COALESCE(a.id_dokter, 0) AS id_dokter, a.no_antrean, p.no_rm, p.nama_pasien, a.poli_tujuan, COALESCE(d.nama_dokter, '-') AS nama_dokter, a.tgl_antrean, a.status_antrean FROM tb_antrean a INNER JOIN tb_pasien p ON p.id_pasien=a.id_pasien LEFT JOIN tb_dokter d ON d.id_dokter=a.id_dokter WHERE 1=1"
+                Dim sql As String = "SELECT a.id_antrean, a.id_pasien, COALESCE(a.id_dokter, 0) AS id_dokter, a.no_antrean, p.no_rm, p.nama_pasien, a.poli_tujuan, COALESCE(d.nama_dokter, '-') AS nama_dokter, a.tgl_antrean, a.status_antrean " &
+                    "FROM tb_antrean a INNER JOIN tb_pasien p ON p.id_pasien=a.id_pasien LEFT JOIN tb_dokter d ON d.id_dokter=a.id_dokter WHERE 1=1"
                 Dim parameters As New Dictionary(Of String, Object)()
                 If rdoHariIni.Checked Then
                     sql &= " AND a.tgl_antrean=@tanggal"
@@ -89,8 +96,77 @@ Namespace Forms
                 End If
                 sql &= " ORDER BY a.tgl_antrean DESC, a.poli_tujuan, a.no_antrean;"
                 dgvAntrean.DataSource = Db.GetTable(sql, parameters)
+                RefreshSedangDilayaniBoard()
             Catch ex As Exception
                 MessageBox.Show("Data antrean tidak dapat dimuat.", "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            End Try
+        End Sub
+
+        Private Sub RefreshSedangDilayaniBoard()
+            Dim todayIso As String = Date.Today.ToString("yyyy-MM-dd", Globalization.CultureInfo.InvariantCulture)
+            Dim activeRows As DataTable = Db.GetTable("SELECT a.poli_tujuan, a.no_antrean, p.nama_pasien FROM tb_antrean a INNER JOIN tb_pasien p ON p.id_pasien=a.id_pasien WHERE a.tgl_antrean=@tgl AND a.status_antrean='Diperiksa' ORDER BY a.id_antrean ASC;",
+                New Dictionary(Of String, Object) From {{"@tgl", todayIso}})
+
+            Dim activeByPoli As New Dictionary(Of String, (NoAntrean As String, Nama As String))(StringComparer.OrdinalIgnoreCase)
+            For Each row As DataRow In activeRows.Rows
+                Dim poli As String = Convert.ToString(row("poli_tujuan"))
+                If Not activeByPoli.ContainsKey(poli) Then
+                    activeByPoli(poli) = (Convert.ToString(row("no_antrean")), Convert.ToString(row("nama_pasien")))
+                End If
+            Next
+
+            flpSedangDilayani.SuspendLayout()
+            Try
+                For Each ctrl As Control In flpSedangDilayani.Controls
+                    ctrl.Dispose()
+                Next
+                flpSedangDilayani.Controls.Clear()
+
+                For Each poli As String In PoliHelper.GetAllPoli()
+                    Dim hasActive As Boolean = activeByPoli.ContainsKey(poli)
+                    Dim tile As New RoundedPanel() With {
+                        .Size = New Size(122, 68),
+                        .Margin = New Padding(0, 0, 8, 0),
+                        .CornerRadius = Theme.RadiusSedang,
+                        .FillColor = If(hasActive, Theme.WarnaStatusBiruLatar, Theme.WarnaPanelLembut),
+                        .BorderColor = If(hasActive, Theme.WarnaAksenBiru, Theme.WarnaGaris),
+                        .BorderThickness = 1
+                    }
+
+                    Dim lblP As New Label() With {
+                        .AutoSize = False,
+                        .Text = poli,
+                        .Font = Theme.FontKecil,
+                        .ForeColor = Theme.WarnaTeksRedup,
+                        .BackColor = Color.Transparent,
+                        .Location = New Point(8, 6),
+                        .Size = New Size(106, 16)
+                    }
+                    Dim lblNo As New Label() With {
+                        .AutoSize = False,
+                        .Text = If(hasActive, activeByPoli(poli).NoAntrean, "-"),
+                        .Font = Theme.FontSubJudul,
+                        .ForeColor = If(hasActive, Theme.WarnaAksenBiru, Theme.WarnaTeksRedup),
+                        .BackColor = Color.Transparent,
+                        .Location = New Point(8, 22),
+                        .Size = New Size(106, 22)
+                    }
+                    Dim lblNm As New Label() With {
+                        .AutoSize = False,
+                        .Text = If(hasActive, activeByPoli(poli).Nama, "Kosong"),
+                        .Font = Theme.FontKecil,
+                        .ForeColor = Theme.WarnaTeks,
+                        .BackColor = Color.Transparent,
+                        .Location = New Point(8, 45),
+                        .Size = New Size(106, 16)
+                    }
+                    tile.Controls.Add(lblNm)
+                    tile.Controls.Add(lblNo)
+                    tile.Controls.Add(lblP)
+                    flpSedangDilayani.Controls.Add(tile)
+                Next
+            Finally
+                flpSedangDilayani.ResumeLayout()
             End Try
         End Sub
 
@@ -301,6 +377,10 @@ Namespace Forms
             End Try
         End Sub
 
+        Private Sub dgvAntrean_CellFormatting(sender As Object, e As DataGridViewCellFormattingEventArgs) Handles dgvAntrean.CellFormatting
+            Theme.FormatStatusCell(dgvAntrean, colStatusAntrean.Name, e)
+        End Sub
+
         Private Sub txtCariPasien_TextChanged(sender As Object, e As EventArgs) Handles txtCariPasien.TextChanged
             RefreshPatientList()
         End Sub
@@ -323,10 +403,6 @@ Namespace Forms
             btnUbah.Enabled = False
             btnHapus.Enabled = False
             btnCetakStruk.Enabled = False
-        End Sub
-
-        Private Sub dgvAntrean_CellFormatting(sender As Object, e As DataGridViewCellFormattingEventArgs) Handles dgvAntrean.CellFormatting
-            Theme.FormatStatusCell(dgvAntrean, colStatusAntrean.Name, e)
         End Sub
 
         Private Sub lblNomor_Click(sender As Object, e As EventArgs) Handles lblNomor.Click

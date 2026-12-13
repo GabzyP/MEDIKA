@@ -19,6 +19,31 @@ Partial Class FrmPasien
     <System.Diagnostics.DebuggerStepThrough()>
     Private Sub InitializeComponent()
         components = New System.ComponentModel.Container()
+        tlpMain = New TableLayoutPanel()
+        tlpKiri = New TableLayoutPanel()
+        pnlGridAtas = New RoundedPanel()
+        tlpFilter = New TableLayoutPanel()
+        lblCari = New Label()
+        txtCari = New TextBox()
+        lblFilterJk = New Label()
+        cmbFilterJk = New ComboBox()
+        pnlGridPasien = New RoundedPanel()
+        dgvPasien = New DataGridView()
+        colIdPasien = New DataGridViewTextBoxColumn()
+        colNoRm = New DataGridViewTextBoxColumn()
+        colNik = New DataGridViewTextBoxColumn()
+        colNamaPasien = New DataGridViewTextBoxColumn()
+        colTglLahir = New DataGridViewTextBoxColumn()
+        colJenisKelamin = New DataGridViewTextBoxColumn()
+        colAlamat = New DataGridViewTextBoxColumn()
+        colNoHp = New DataGridViewTextBoxColumn()
+        tlpKanan = New TableLayoutPanel()
+        pnlRingkasanPasien = New RoundedPanel()
+        lblRingkasanJudul = New Label()
+        lblRingkasanNama = New Label()
+        lblRingkasanInfo = New Label()
+        lblRingkasanKunjungan = New Label()
+        lblRingkasanDiagnosa = New Label()
         pnlEditor = New RoundedPanel()
         lblNoRm = New Label()
         txtNoRm = New TextBox()
@@ -40,259 +65,115 @@ Partial Class FrmPasien
         btnUbah = New Guna2Button()
         btnHapus = New Guna2Button()
         btnBersihkan = New Guna2Button()
-        pnlKanan = New Panel()
-        pnlGridPasien = New RoundedPanel()
-        dgvPasien = New DataGridView()
-        colIdPasien = New DataGridViewTextBoxColumn()
-        colNoRm = New DataGridViewTextBoxColumn()
-        colNik = New DataGridViewTextBoxColumn()
-        colNamaPasien = New DataGridViewTextBoxColumn()
-        colTglLahir = New DataGridViewTextBoxColumn()
-        colJenisKelamin = New DataGridViewTextBoxColumn()
-        colAlamat = New DataGridViewTextBoxColumn()
-        colNoHp = New DataGridViewTextBoxColumn()
-        pnlSpacerGrid = New Panel()
-        pnlGridAtas = New RoundedPanel()
-        lblCari = New Label()
-        txtCari = New TextBox()
-        lblFilterJk = New Label()
-        cmbFilterJk = New ComboBox()
         errPasien = New ErrorProvider(components)
         CType(dgvPasien, ComponentModel.ISupportInitialize).BeginInit()
         CType(errPasien, ComponentModel.ISupportInitialize).BeginInit()
+        tlpMain.SuspendLayout()
+        tlpKiri.SuspendLayout()
+        pnlGridAtas.SuspendLayout()
+        tlpFilter.SuspendLayout()
+        pnlGridPasien.SuspendLayout()
+        tlpKanan.SuspendLayout()
+        pnlRingkasanPasien.SuspendLayout()
         pnlEditor.SuspendLayout()
         grpJenisKelamin.SuspendLayout()
-        pnlKanan.SuspendLayout()
-        pnlGridPasien.SuspendLayout()
-        pnlGridAtas.SuspendLayout()
         SuspendLayout()
 
-        ' pnlEditor
-        pnlEditor.Controls.Add(btnBersihkan)
-        pnlEditor.Controls.Add(btnHapus)
-        pnlEditor.Controls.Add(btnUbah)
-        pnlEditor.Controls.Add(btnSimpan)
-        pnlEditor.Controls.Add(lblNoHp)
-        pnlEditor.Controls.Add(txtNoHp)
-        pnlEditor.Controls.Add(txtAlamat)
-        pnlEditor.Controls.Add(lblAlamat)
-        pnlEditor.Controls.Add(grpJenisKelamin)
-        pnlEditor.Controls.Add(dtpTglLahir)
-        pnlEditor.Controls.Add(lblTglLahir)
-        pnlEditor.Controls.Add(txtNama)
-        pnlEditor.Controls.Add(lblNama)
-        pnlEditor.Controls.Add(txtNik)
-        pnlEditor.Controls.Add(lblNik)
-        pnlEditor.Controls.Add(btnGenerateRm)
-        pnlEditor.Controls.Add(txtNoRm)
-        pnlEditor.Controls.Add(lblNoRm)
-        pnlEditor.Dock = DockStyle.Left
-        pnlEditor.Name = "pnlEditor"
-        pnlEditor.Size = New Size(352, 640)
+        ' tlpMain
+        tlpMain.ColumnCount = 2
+        tlpMain.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100.0F))
+        tlpMain.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, 376.0F))
+        tlpMain.Controls.Add(tlpKiri, 0, 0)
+        tlpMain.Controls.Add(tlpKanan, 1, 0)
+        tlpMain.Dock = DockStyle.Fill
+        tlpMain.Margin = New Padding(0)
+        tlpMain.Name = "tlpMain"
+        tlpMain.RowCount = 1
+        tlpMain.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F))
+        tlpMain.Size = New Size(1160, 640)
+        tlpMain.TabIndex = 0
 
-        lblNoRm.AutoSize = True
-        lblNoRm.BackColor = Color.Transparent
-        lblNoRm.Location = New Point(16, 16)
-        lblNoRm.Name = "lblNoRm"
-        lblNoRm.Size = New Size(96, 19)
-        lblNoRm.TabIndex = 0
-        lblNoRm.Text = "No. Rekam Medis"
-
-        txtNoRm.Location = New Point(16, 38)
-        txtNoRm.Name = "txtNoRm"
-        txtNoRm.Size = New Size(200, 25)
-        txtNoRm.TabIndex = 1
-
-        btnGenerateRm.Location = New Point(224, 34)
-        btnGenerateRm.Name = "btnGenerateRm"
-        btnGenerateRm.Size = New Size(110, 32)
-        btnGenerateRm.TabIndex = 2
-        btnGenerateRm.Text = "Buat No RM"
-
-        lblNik.AutoSize = True
-        lblNik.BackColor = Color.Transparent
-        lblNik.Location = New Point(16, 74)
-        lblNik.Name = "lblNik"
-        lblNik.Size = New Size(30, 19)
-        lblNik.TabIndex = 3
-        lblNik.Text = "NIK"
-
-        txtNik.Location = New Point(16, 96)
-        txtNik.MaxLength = 16
-        txtNik.Name = "txtNik"
-        txtNik.Size = New Size(318, 25)
-        txtNik.TabIndex = 4
-
-        lblNama.AutoSize = True
-        lblNama.BackColor = Color.Transparent
-        lblNama.Location = New Point(16, 132)
-        lblNama.Name = "lblNama"
-        lblNama.Size = New Size(91, 19)
-        lblNama.TabIndex = 5
-        lblNama.Text = "Nama Pasien"
-
-        txtNama.Location = New Point(16, 154)
-        txtNama.Name = "txtNama"
-        txtNama.Size = New Size(318, 25)
-        txtNama.TabIndex = 6
-
-        lblTglLahir.AutoSize = True
-        lblTglLahir.BackColor = Color.Transparent
-        lblTglLahir.Location = New Point(16, 190)
-        lblTglLahir.Name = "lblTglLahir"
-        lblTglLahir.Size = New Size(83, 19)
-        lblTglLahir.TabIndex = 7
-        lblTglLahir.Text = "Tanggal Lahir"
-
-        dtpTglLahir.Format = DateTimePickerFormat.Custom
-        dtpTglLahir.CustomFormat = "dd MMMM yyyy"
-        dtpTglLahir.Location = New Point(16, 212)
-        dtpTglLahir.MaxDate = Date.Today
-        dtpTglLahir.Name = "dtpTglLahir"
-        dtpTglLahir.Size = New Size(318, 25)
-        dtpTglLahir.TabIndex = 8
-
-        grpJenisKelamin.BackColor = Color.Transparent
-        grpJenisKelamin.Controls.Add(rdoPerempuan)
-        grpJenisKelamin.Controls.Add(rdoLaki)
-        grpJenisKelamin.Location = New Point(16, 248)
-        grpJenisKelamin.Name = "grpJenisKelamin"
-        grpJenisKelamin.Size = New Size(318, 56)
-        grpJenisKelamin.TabIndex = 9
-        grpJenisKelamin.TabStop = False
-        grpJenisKelamin.Text = "Jenis Kelamin"
-
-        rdoLaki.AutoSize = True
-        rdoLaki.Location = New Point(14, 23)
-        rdoLaki.Name = "rdoLaki"
-        rdoLaki.Size = New Size(79, 23)
-        rdoLaki.TabIndex = 0
-        rdoLaki.TabStop = True
-        rdoLaki.Text = "Laki-laki"
-        rdoLaki.UseVisualStyleBackColor = False
-
-        rdoPerempuan.AutoSize = True
-        rdoPerempuan.Location = New Point(136, 23)
-        rdoPerempuan.Name = "rdoPerempuan"
-        rdoPerempuan.Size = New Size(95, 23)
-        rdoPerempuan.TabIndex = 1
-        rdoPerempuan.TabStop = True
-        rdoPerempuan.Text = "Perempuan"
-        rdoPerempuan.UseVisualStyleBackColor = False
-
-        lblAlamat.AutoSize = True
-        lblAlamat.BackColor = Color.Transparent
-        lblAlamat.Location = New Point(16, 312)
-        lblAlamat.Name = "lblAlamat"
-        lblAlamat.Size = New Size(49, 19)
-        lblAlamat.TabIndex = 10
-        lblAlamat.Text = "Alamat"
-
-        txtAlamat.Location = New Point(16, 334)
-        txtAlamat.Multiline = True
-        txtAlamat.Name = "txtAlamat"
-        txtAlamat.Size = New Size(318, 56)
-        txtAlamat.TabIndex = 11
-
-        lblNoHp.AutoSize = True
-        lblNoHp.BackColor = Color.Transparent
-        lblNoHp.Location = New Point(16, 400)
-        lblNoHp.Name = "lblNoHp"
-        lblNoHp.Size = New Size(49, 19)
-        lblNoHp.TabIndex = 12
-        lblNoHp.Text = "No. HP"
-
-        txtNoHp.Location = New Point(16, 422)
-        txtNoHp.Name = "txtNoHp"
-        txtNoHp.Size = New Size(318, 25)
-        txtNoHp.TabIndex = 13
-
-        btnSimpan.Location = New Point(16, 468)
-        btnSimpan.Name = "btnSimpan"
-        btnSimpan.Size = New Size(153, 36)
-        btnSimpan.TabIndex = 14
-        btnSimpan.Text = "Simpan"
-
-        btnUbah.Enabled = False
-        btnUbah.Location = New Point(181, 468)
-        btnUbah.Name = "btnUbah"
-        btnUbah.Size = New Size(153, 36)
-        btnUbah.TabIndex = 15
-        btnUbah.Text = "Ubah"
-
-        btnHapus.Enabled = False
-        btnHapus.Location = New Point(16, 514)
-        btnHapus.Name = "btnHapus"
-        btnHapus.Size = New Size(153, 36)
-        btnHapus.TabIndex = 16
-        btnHapus.Text = "Hapus"
-
-        btnBersihkan.Location = New Point(181, 514)
-        btnBersihkan.Name = "btnBersihkan"
-        btnBersihkan.Size = New Size(153, 36)
-        btnBersihkan.TabIndex = 17
-        btnBersihkan.Text = "Bersihkan"
-
-        ' pnlKanan
-        pnlKanan.Controls.Add(pnlGridPasien)
-        pnlKanan.Controls.Add(pnlSpacerGrid)
-        pnlKanan.Controls.Add(pnlGridAtas)
-        pnlKanan.Dock = DockStyle.Fill
-        pnlKanan.Name = "pnlKanan"
-        pnlKanan.Padding = New Padding(16, 0, 0, 0)
-        pnlKanan.Size = New Size(808, 640)
+        ' tlpKiri
+        tlpKiri.ColumnCount = 1
+        tlpKiri.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100.0F))
+        tlpKiri.Controls.Add(pnlGridAtas, 0, 0)
+        tlpKiri.Controls.Add(pnlGridPasien, 0, 1)
+        tlpKiri.Dock = DockStyle.Fill
+        tlpKiri.Margin = New Padding(0, 0, 16, 0)
+        tlpKiri.Name = "tlpKiri"
+        tlpKiri.RowCount = 2
+        tlpKiri.RowStyles.Add(New RowStyle(SizeType.Absolute, 64.0F))
+        tlpKiri.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F))
+        tlpKiri.Size = New Size(768, 640)
+        tlpKiri.TabIndex = 0
 
         ' pnlGridAtas
-        pnlGridAtas.Controls.Add(cmbFilterJk)
-        pnlGridAtas.Controls.Add(lblFilterJk)
-        pnlGridAtas.Controls.Add(txtCari)
-        pnlGridAtas.Controls.Add(lblCari)
-        pnlGridAtas.Dock = DockStyle.Top
+        pnlGridAtas.Controls.Add(tlpFilter)
+        pnlGridAtas.Dock = DockStyle.Fill
+        pnlGridAtas.Margin = New Padding(0, 0, 0, 12)
         pnlGridAtas.Name = "pnlGridAtas"
-        pnlGridAtas.Size = New Size(792, 56)
+        pnlGridAtas.Padding = New Padding(12, 8, 12, 8)
+        pnlGridAtas.Size = New Size(768, 52)
+        pnlGridAtas.TabIndex = 0
 
+        ' tlpFilter
+        tlpFilter.ColumnCount = 4
+        tlpFilter.ColumnStyles.Add(New ColumnStyle(SizeType.AutoSize))
+        tlpFilter.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100.0F))
+        tlpFilter.ColumnStyles.Add(New ColumnStyle(SizeType.AutoSize))
+        tlpFilter.ColumnStyles.Add(New ColumnStyle(SizeType.Absolute, 180.0F))
+        tlpFilter.Controls.Add(lblCari, 0, 0)
+        tlpFilter.Controls.Add(txtCari, 1, 0)
+        tlpFilter.Controls.Add(lblFilterJk, 2, 0)
+        tlpFilter.Controls.Add(cmbFilterJk, 3, 0)
+        tlpFilter.Dock = DockStyle.Fill
+        tlpFilter.Name = "tlpFilter"
+        tlpFilter.RowCount = 1
+        tlpFilter.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F))
+        tlpFilter.Size = New Size(744, 36)
+        tlpFilter.TabIndex = 0
+
+        lblCari.Anchor = AnchorStyles.Left
         lblCari.AutoSize = True
         lblCari.BackColor = Color.Transparent
-        lblCari.Location = New Point(16, 18)
+        lblCari.Margin = New Padding(0, 0, 8, 0)
         lblCari.Name = "lblCari"
         lblCari.Size = New Size(39, 19)
         lblCari.TabIndex = 0
         lblCari.Text = "Cari"
 
-        txtCari.Anchor = AnchorStyles.Top Or AnchorStyles.Left Or AnchorStyles.Right
-        txtCari.Location = New Point(64, 15)
+        txtCari.Anchor = AnchorStyles.Left Or AnchorStyles.Right
+        txtCari.Margin = New Padding(0, 4, 16, 4)
         txtCari.Name = "txtCari"
-        txtCari.Size = New Size(412, 25)
+        txtCari.PlaceholderText = "Nama atau No. RM..."
+        txtCari.Size = New Size(380, 25)
         txtCari.TabIndex = 1
 
-        lblFilterJk.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+        lblFilterJk.Anchor = AnchorStyles.Left
         lblFilterJk.AutoSize = True
         lblFilterJk.BackColor = Color.Transparent
-        lblFilterJk.Location = New Point(496, 18)
+        lblFilterJk.Margin = New Padding(0, 0, 8, 0)
         lblFilterJk.Name = "lblFilterJk"
         lblFilterJk.Size = New Size(86, 19)
         lblFilterJk.TabIndex = 2
         lblFilterJk.Text = "Jenis Kelamin"
 
-        cmbFilterJk.Anchor = AnchorStyles.Top Or AnchorStyles.Right
+        cmbFilterJk.Anchor = AnchorStyles.Left Or AnchorStyles.Right
         cmbFilterJk.DropDownStyle = ComboBoxStyle.DropDownList
         cmbFilterJk.Items.AddRange(New Object() {"Semua", "Laki-laki", "Perempuan"})
-        cmbFilterJk.Location = New Point(590, 15)
+        cmbFilterJk.Margin = New Padding(0, 4, 0, 4)
         cmbFilterJk.Name = "cmbFilterJk"
-        cmbFilterJk.Size = New Size(186, 25)
+        cmbFilterJk.Size = New Size(174, 25)
         cmbFilterJk.TabIndex = 3
-
-        ' pnlSpacerGrid
-        pnlSpacerGrid.Dock = DockStyle.Top
-        pnlSpacerGrid.Name = "pnlSpacerGrid"
-        pnlSpacerGrid.Size = New Size(792, 12)
 
         ' pnlGridPasien
         pnlGridPasien.Controls.Add(dgvPasien)
         pnlGridPasien.Dock = DockStyle.Fill
+        pnlGridPasien.Margin = New Padding(0)
         pnlGridPasien.Name = "pnlGridPasien"
         pnlGridPasien.Padding = New Padding(12)
-        pnlGridPasien.Size = New Size(792, 572)
+        pnlGridPasien.Size = New Size(768, 576)
+        pnlGridPasien.TabIndex = 1
 
         ' dgvPasien
         dgvPasien.AllowUserToAddRows = False
@@ -304,8 +185,8 @@ Partial Class FrmPasien
         dgvPasien.ReadOnly = True
         dgvPasien.RowHeadersVisible = False
         dgvPasien.SelectionMode = DataGridViewSelectionMode.FullRowSelect
-        dgvPasien.Size = New Size(768, 548)
-        dgvPasien.TabIndex = 1
+        dgvPasien.Size = New Size(744, 552)
+        dgvPasien.TabIndex = 0
         colIdPasien.DataPropertyName = "id_pasien"
         colIdPasien.HeaderText = "ID"
         colIdPasien.Name = "colIdPasien"
@@ -332,13 +213,248 @@ Partial Class FrmPasien
         colNoHp.HeaderText = "No HP"
         colNoHp.Name = "colNoHp"
 
+        ' tlpKanan
+        tlpKanan.ColumnCount = 1
+        tlpKanan.ColumnStyles.Add(New ColumnStyle(SizeType.Percent, 100.0F))
+        tlpKanan.Controls.Add(pnlRingkasanPasien, 0, 0)
+        tlpKanan.Controls.Add(pnlEditor, 0, 1)
+        tlpKanan.Dock = DockStyle.Fill
+        tlpKanan.Margin = New Padding(0)
+        tlpKanan.Name = "tlpKanan"
+        tlpKanan.RowCount = 2
+        tlpKanan.RowStyles.Add(New RowStyle(SizeType.Absolute, 146.0F))
+        tlpKanan.RowStyles.Add(New RowStyle(SizeType.Percent, 100.0F))
+        tlpKanan.Size = New Size(376, 640)
+        tlpKanan.TabIndex = 1
+
+        ' pnlRingkasanPasien
+        pnlRingkasanPasien.AccentWidth = 4
+        pnlRingkasanPasien.Controls.Add(lblRingkasanDiagnosa)
+        pnlRingkasanPasien.Controls.Add(lblRingkasanKunjungan)
+        pnlRingkasanPasien.Controls.Add(lblRingkasanInfo)
+        pnlRingkasanPasien.Controls.Add(lblRingkasanNama)
+        pnlRingkasanPasien.Controls.Add(lblRingkasanJudul)
+        pnlRingkasanPasien.Dock = DockStyle.Fill
+        pnlRingkasanPasien.Margin = New Padding(0, 0, 0, 12)
+        pnlRingkasanPasien.Name = "pnlRingkasanPasien"
+        pnlRingkasanPasien.Size = New Size(376, 134)
+        pnlRingkasanPasien.TabIndex = 0
+
+        lblRingkasanJudul.AutoSize = True
+        lblRingkasanJudul.BackColor = Color.Transparent
+        lblRingkasanJudul.Location = New Point(16, 10)
+        lblRingkasanJudul.Name = "lblRingkasanJudul"
+        lblRingkasanJudul.Size = New Size(134, 21)
+        lblRingkasanJudul.TabIndex = 0
+        lblRingkasanJudul.Text = "Ringkasan Pasien"
+
+        lblRingkasanNama.AutoSize = True
+        lblRingkasanNama.BackColor = Color.Transparent
+        lblRingkasanNama.Location = New Point(16, 36)
+        lblRingkasanNama.Name = "lblRingkasanNama"
+        lblRingkasanNama.Size = New Size(150, 19)
+        lblRingkasanNama.TabIndex = 1
+        lblRingkasanNama.Text = "Pilih pasien di tabel"
+
+        lblRingkasanInfo.AutoSize = True
+        lblRingkasanInfo.BackColor = Color.Transparent
+        lblRingkasanInfo.Location = New Point(16, 58)
+        lblRingkasanInfo.Name = "lblRingkasanInfo"
+        lblRingkasanInfo.Size = New Size(142, 17)
+        lblRingkasanInfo.TabIndex = 2
+        lblRingkasanInfo.Text = "No. RM: - | Usia: -"
+
+        lblRingkasanKunjungan.AutoSize = True
+        lblRingkasanKunjungan.BackColor = Color.Transparent
+        lblRingkasanKunjungan.Location = New Point(16, 80)
+        lblRingkasanKunjungan.Name = "lblRingkasanKunjungan"
+        lblRingkasanKunjungan.Size = New Size(176, 17)
+        lblRingkasanKunjungan.TabIndex = 3
+        lblRingkasanKunjungan.Text = "Kunjungan: 0 | Terakhir: -"
+
+        lblRingkasanDiagnosa.AutoSize = True
+        lblRingkasanDiagnosa.BackColor = Color.Transparent
+        lblRingkasanDiagnosa.Location = New Point(16, 102)
+        lblRingkasanDiagnosa.Name = "lblRingkasanDiagnosa"
+        lblRingkasanDiagnosa.Size = New Size(136, 17)
+        lblRingkasanDiagnosa.TabIndex = 4
+        lblRingkasanDiagnosa.Text = "Diagnosa terakhir: -"
+
+        ' pnlEditor
+        pnlEditor.AutoScroll = True
+        pnlEditor.Controls.Add(btnBersihkan)
+        pnlEditor.Controls.Add(btnHapus)
+        pnlEditor.Controls.Add(btnUbah)
+        pnlEditor.Controls.Add(btnSimpan)
+        pnlEditor.Controls.Add(lblNoHp)
+        pnlEditor.Controls.Add(txtNoHp)
+        pnlEditor.Controls.Add(txtAlamat)
+        pnlEditor.Controls.Add(lblAlamat)
+        pnlEditor.Controls.Add(grpJenisKelamin)
+        pnlEditor.Controls.Add(dtpTglLahir)
+        pnlEditor.Controls.Add(lblTglLahir)
+        pnlEditor.Controls.Add(txtNama)
+        pnlEditor.Controls.Add(lblNama)
+        pnlEditor.Controls.Add(txtNik)
+        pnlEditor.Controls.Add(lblNik)
+        pnlEditor.Controls.Add(btnGenerateRm)
+        pnlEditor.Controls.Add(txtNoRm)
+        pnlEditor.Controls.Add(lblNoRm)
+        pnlEditor.Dock = DockStyle.Fill
+        pnlEditor.Margin = New Padding(0)
+        pnlEditor.Name = "pnlEditor"
+        pnlEditor.Size = New Size(376, 494)
+        pnlEditor.TabIndex = 1
+
+        lblNoRm.AutoSize = True
+        lblNoRm.BackColor = Color.Transparent
+        lblNoRm.Location = New Point(16, 14)
+        lblNoRm.Name = "lblNoRm"
+        lblNoRm.Size = New Size(118, 19)
+        lblNoRm.TabIndex = 0
+        lblNoRm.Text = "No. Rekam Medis"
+
+        txtNoRm.Location = New Point(16, 36)
+        txtNoRm.Name = "txtNoRm"
+        txtNoRm.Size = New Size(220, 25)
+        txtNoRm.TabIndex = 1
+
+        btnGenerateRm.Location = New Point(244, 32)
+        btnGenerateRm.Name = "btnGenerateRm"
+        btnGenerateRm.Size = New Size(112, 32)
+        btnGenerateRm.TabIndex = 2
+        btnGenerateRm.Text = "Buat No RM"
+
+        lblNik.AutoSize = True
+        lblNik.BackColor = Color.Transparent
+        lblNik.Location = New Point(16, 70)
+        lblNik.Name = "lblNik"
+        lblNik.Size = New Size(30, 19)
+        lblNik.TabIndex = 3
+        lblNik.Text = "NIK"
+
+        txtNik.Location = New Point(16, 92)
+        txtNik.MaxLength = 16
+        txtNik.Name = "txtNik"
+        txtNik.Size = New Size(340, 25)
+        txtNik.TabIndex = 4
+
+        lblNama.AutoSize = True
+        lblNama.BackColor = Color.Transparent
+        lblNama.Location = New Point(16, 126)
+        lblNama.Name = "lblNama"
+        lblNama.Size = New Size(91, 19)
+        lblNama.TabIndex = 5
+        lblNama.Text = "Nama Pasien"
+
+        txtNama.Location = New Point(16, 148)
+        txtNama.Name = "txtNama"
+        txtNama.Size = New Size(340, 25)
+        txtNama.TabIndex = 6
+
+        lblTglLahir.AutoSize = True
+        lblTglLahir.BackColor = Color.Transparent
+        lblTglLahir.Location = New Point(16, 182)
+        lblTglLahir.Name = "lblTglLahir"
+        lblTglLahir.Size = New Size(83, 19)
+        lblTglLahir.TabIndex = 7
+        lblTglLahir.Text = "Tanggal Lahir"
+
+        dtpTglLahir.Format = DateTimePickerFormat.Custom
+        dtpTglLahir.CustomFormat = "dd MMMM yyyy"
+        dtpTglLahir.Location = New Point(16, 204)
+        dtpTglLahir.MaxDate = Date.Today
+        dtpTglLahir.Name = "dtpTglLahir"
+        dtpTglLahir.Size = New Size(340, 25)
+        dtpTglLahir.TabIndex = 8
+
+        grpJenisKelamin.BackColor = Color.Transparent
+        grpJenisKelamin.Controls.Add(rdoPerempuan)
+        grpJenisKelamin.Controls.Add(rdoLaki)
+        grpJenisKelamin.Location = New Point(16, 238)
+        grpJenisKelamin.Name = "grpJenisKelamin"
+        grpJenisKelamin.Size = New Size(340, 54)
+        grpJenisKelamin.TabIndex = 9
+        grpJenisKelamin.TabStop = False
+        grpJenisKelamin.Text = "Jenis Kelamin"
+
+        rdoLaki.AutoSize = True
+        rdoLaki.Location = New Point(14, 22)
+        rdoLaki.Name = "rdoLaki"
+        rdoLaki.Size = New Size(79, 23)
+        rdoLaki.TabIndex = 0
+        rdoLaki.TabStop = True
+        rdoLaki.Text = "Laki-laki"
+        rdoLaki.UseVisualStyleBackColor = False
+
+        rdoPerempuan.AutoSize = True
+        rdoPerempuan.Location = New Point(140, 22)
+        rdoPerempuan.Name = "rdoPerempuan"
+        rdoPerempuan.Size = New Size(95, 23)
+        rdoPerempuan.TabIndex = 1
+        rdoPerempuan.TabStop = True
+        rdoPerempuan.Text = "Perempuan"
+        rdoPerempuan.UseVisualStyleBackColor = False
+
+        lblAlamat.AutoSize = True
+        lblAlamat.BackColor = Color.Transparent
+        lblAlamat.Location = New Point(16, 300)
+        lblAlamat.Name = "lblAlamat"
+        lblAlamat.Size = New Size(49, 19)
+        lblAlamat.TabIndex = 10
+        lblAlamat.Text = "Alamat"
+
+        txtAlamat.Location = New Point(16, 322)
+        txtAlamat.Multiline = True
+        txtAlamat.Name = "txtAlamat"
+        txtAlamat.Size = New Size(340, 52)
+        txtAlamat.TabIndex = 11
+
+        lblNoHp.AutoSize = True
+        lblNoHp.BackColor = Color.Transparent
+        lblNoHp.Location = New Point(16, 382)
+        lblNoHp.Name = "lblNoHp"
+        lblNoHp.Size = New Size(49, 19)
+        lblNoHp.TabIndex = 12
+        lblNoHp.Text = "No. HP"
+
+        txtNoHp.Location = New Point(16, 404)
+        txtNoHp.Name = "txtNoHp"
+        txtNoHp.Size = New Size(340, 25)
+        txtNoHp.TabIndex = 13
+
+        btnSimpan.Location = New Point(16, 444)
+        btnSimpan.Name = "btnSimpan"
+        btnSimpan.Size = New Size(164, 36)
+        btnSimpan.TabIndex = 14
+        btnSimpan.Text = "Simpan"
+
+        btnUbah.Enabled = False
+        btnUbah.Location = New Point(192, 444)
+        btnUbah.Name = "btnUbah"
+        btnUbah.Size = New Size(164, 36)
+        btnUbah.TabIndex = 15
+        btnUbah.Text = "Ubah"
+
+        btnHapus.Enabled = False
+        btnHapus.Location = New Point(16, 488)
+        btnHapus.Name = "btnHapus"
+        btnHapus.Size = New Size(164, 36)
+        btnHapus.TabIndex = 16
+        btnHapus.Text = "Hapus"
+
+        btnBersihkan.Location = New Point(192, 488)
+        btnBersihkan.Name = "btnBersihkan"
+        btnBersihkan.Size = New Size(164, 36)
+        btnBersihkan.TabIndex = 17
+        btnBersihkan.Text = "Bersihkan"
+
         errPasien.ContainerControl = Me
 
         AutoScaleDimensions = New SizeF(7.0F, 17.0F)
         AutoScaleMode = AutoScaleMode.Font
         ClientSize = New Size(1160, 640)
-        Controls.Add(pnlKanan)
-        Controls.Add(pnlEditor)
+        Controls.Add(tlpMain)
         Font = New Font("Segoe UI", 10.0F)
         MinimumSize = New Size(980, 600)
         Name = "FrmPasien"
@@ -346,17 +462,47 @@ Partial Class FrmPasien
 
         CType(dgvPasien, ComponentModel.ISupportInitialize).EndInit()
         CType(errPasien, ComponentModel.ISupportInitialize).EndInit()
-        pnlGridAtas.ResumeLayout(False)
-        pnlGridAtas.PerformLayout()
-        pnlGridPasien.ResumeLayout(False)
-        pnlKanan.ResumeLayout(False)
         grpJenisKelamin.ResumeLayout(False)
         grpJenisKelamin.PerformLayout()
         pnlEditor.ResumeLayout(False)
         pnlEditor.PerformLayout()
+        pnlRingkasanPasien.ResumeLayout(False)
+        pnlRingkasanPasien.PerformLayout()
+        tlpKanan.ResumeLayout(False)
+        pnlGridPasien.ResumeLayout(False)
+        tlpFilter.ResumeLayout(False)
+        tlpFilter.PerformLayout()
+        pnlGridAtas.ResumeLayout(False)
+        tlpKiri.ResumeLayout(False)
+        tlpMain.ResumeLayout(False)
         ResumeLayout(False)
     End Sub
 
+    Friend WithEvents tlpMain As TableLayoutPanel
+    Friend WithEvents tlpKiri As TableLayoutPanel
+    Friend WithEvents pnlGridAtas As RoundedPanel
+    Friend WithEvents tlpFilter As TableLayoutPanel
+    Friend WithEvents lblCari As Label
+    Friend WithEvents txtCari As TextBox
+    Friend WithEvents lblFilterJk As Label
+    Friend WithEvents cmbFilterJk As ComboBox
+    Friend WithEvents pnlGridPasien As RoundedPanel
+    Friend WithEvents dgvPasien As DataGridView
+    Friend WithEvents colIdPasien As DataGridViewTextBoxColumn
+    Friend WithEvents colNoRm As DataGridViewTextBoxColumn
+    Friend WithEvents colNik As DataGridViewTextBoxColumn
+    Friend WithEvents colNamaPasien As DataGridViewTextBoxColumn
+    Friend WithEvents colTglLahir As DataGridViewTextBoxColumn
+    Friend WithEvents colJenisKelamin As DataGridViewTextBoxColumn
+    Friend WithEvents colAlamat As DataGridViewTextBoxColumn
+    Friend WithEvents colNoHp As DataGridViewTextBoxColumn
+    Friend WithEvents tlpKanan As TableLayoutPanel
+    Friend WithEvents pnlRingkasanPasien As RoundedPanel
+    Friend WithEvents lblRingkasanJudul As Label
+    Friend WithEvents lblRingkasanNama As Label
+    Friend WithEvents lblRingkasanInfo As Label
+    Friend WithEvents lblRingkasanKunjungan As Label
+    Friend WithEvents lblRingkasanDiagnosa As Label
     Friend WithEvents pnlEditor As RoundedPanel
     Friend WithEvents lblNoRm As Label
     Friend WithEvents txtNoRm As TextBox
@@ -378,23 +524,6 @@ Partial Class FrmPasien
     Friend WithEvents btnUbah As Guna2Button
     Friend WithEvents btnHapus As Guna2Button
     Friend WithEvents btnBersihkan As Guna2Button
-    Friend WithEvents pnlKanan As Panel
-    Friend WithEvents pnlGridAtas As RoundedPanel
-    Friend WithEvents pnlSpacerGrid As Panel
-    Friend WithEvents pnlGridPasien As RoundedPanel
-    Friend WithEvents lblCari As Label
-    Friend WithEvents txtCari As TextBox
-    Friend WithEvents lblFilterJk As Label
-    Friend WithEvents cmbFilterJk As ComboBox
-    Friend WithEvents dgvPasien As DataGridView
-    Friend WithEvents colIdPasien As DataGridViewTextBoxColumn
-    Friend WithEvents colNoRm As DataGridViewTextBoxColumn
-    Friend WithEvents colNik As DataGridViewTextBoxColumn
-    Friend WithEvents colNamaPasien As DataGridViewTextBoxColumn
-    Friend WithEvents colTglLahir As DataGridViewTextBoxColumn
-    Friend WithEvents colJenisKelamin As DataGridViewTextBoxColumn
-    Friend WithEvents colAlamat As DataGridViewTextBoxColumn
-    Friend WithEvents colNoHp As DataGridViewTextBoxColumn
     Friend WithEvents errPasien As ErrorProvider
 End Class
 End Namespace
