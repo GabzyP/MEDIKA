@@ -25,10 +25,10 @@ Partial Class FrmDokter
             Dim CustomizableEdges4 As Guna.UI2.WinForms.Suite.CustomizableEdges = New Suite.CustomizableEdges()
             Dim CustomizableEdges5 As Guna.UI2.WinForms.Suite.CustomizableEdges = New Suite.CustomizableEdges()
             Dim CustomizableEdges6 As Guna.UI2.WinForms.Suite.CustomizableEdges = New Suite.CustomizableEdges()
+            Dim CustomizableEdges7 As Guna.UI2.WinForms.Suite.CustomizableEdges = New Suite.CustomizableEdges()
+            Dim CustomizableEdges8 As Guna.UI2.WinForms.Suite.CustomizableEdges = New Suite.CustomizableEdges()
             Dim CustomizableEdges9 As Guna.UI2.WinForms.Suite.CustomizableEdges = New Suite.CustomizableEdges()
             Dim CustomizableEdges10 As Guna.UI2.WinForms.Suite.CustomizableEdges = New Suite.CustomizableEdges()
-            Dim CustomizableEdges11 As Guna.UI2.WinForms.Suite.CustomizableEdges = New Suite.CustomizableEdges()
-            Dim CustomizableEdges12 As Guna.UI2.WinForms.Suite.CustomizableEdges = New Suite.CustomizableEdges()
             tlpMain = New TableLayoutPanel()
             tlpKiri = New TableLayoutPanel()
             pnlGridAtas = New RoundedPanel()
@@ -63,8 +63,8 @@ Partial Class FrmDokter
             chkAktif = New CheckBox()
             tlpTombol = New TableLayoutPanel()
             btnSimpan = New Guna2Button()
-            btnHapus = New Guna2Button()
             btnBersihkan = New Guna2Button()
+            btnHapus = New Guna2Button()
             errDokter = New ErrorProvider(components)
             dlgPilihFoto = New OpenFileDialog()
             tlpMain.SuspendLayout()
@@ -271,7 +271,7 @@ Partial Class FrmDokter
             tlpEditor.RowStyles.Add(New RowStyle())
             tlpEditor.RowStyles.Add(New RowStyle())
             tlpEditor.RowStyles.Add(New RowStyle())
-            tlpEditor.Size = New Size(296, 546)
+            tlpEditor.Size = New Size(296, 554)
             tlpEditor.TabIndex = 0
             ' 
             ' lblJudulEditor
@@ -527,19 +527,23 @@ Partial Class FrmDokter
             tlpTombol.Controls.Add(btnBersihkan, 0, 1)
             tlpTombol.Controls.Add(btnHapus, 1, 1)
             tlpTombol.Dock = DockStyle.Top
+            tlpTombol.Location = New Point(0, 470)
             tlpTombol.Margin = New Padding(0, 0, 0, 5)
             tlpTombol.Name = "tlpTombol"
             tlpTombol.RowCount = 2
             tlpTombol.RowStyles.Add(New RowStyle())
             tlpTombol.RowStyles.Add(New RowStyle())
-            tlpTombol.SetColumnSpan(btnSimpan, 2)
+            tlpTombol.Size = New Size(296, 79)
             tlpTombol.TabIndex = 10
             ' 
             ' btnSimpan
             ' 
+            tlpTombol.SetColumnSpan(btnSimpan, 2)
             btnSimpan.CustomizableEdges = CustomizableEdges5
             btnSimpan.Dock = DockStyle.Top
+            btnSimpan.Font = New Font("Segoe UI", 9F)
             btnSimpan.ForeColor = Color.White
+            btnSimpan.Location = New Point(0, 0)
             btnSimpan.Margin = New Padding(0, 0, 0, 7)
             btnSimpan.Name = "btnSimpan"
             btnSimpan.ShadowDecoration.CustomizableEdges = CustomizableEdges6
@@ -549,12 +553,14 @@ Partial Class FrmDokter
             ' 
             ' btnBersihkan
             ' 
-            btnBersihkan.CustomizableEdges = CustomizableEdges11
+            btnBersihkan.CustomizableEdges = CustomizableEdges7
             btnBersihkan.Dock = DockStyle.Top
+            btnBersihkan.Font = New Font("Segoe UI", 9F)
             btnBersihkan.ForeColor = Color.White
+            btnBersihkan.Location = New Point(0, 43)
             btnBersihkan.Margin = New Padding(0, 0, 5, 0)
             btnBersihkan.Name = "btnBersihkan"
-            btnBersihkan.ShadowDecoration.CustomizableEdges = CustomizableEdges12
+            btnBersihkan.ShadowDecoration.CustomizableEdges = CustomizableEdges8
             btnBersihkan.Size = New Size(143, 36)
             btnBersihkan.TabIndex = 1
             btnBersihkan.Text = "Batal"
@@ -564,7 +570,9 @@ Partial Class FrmDokter
             btnHapus.CustomizableEdges = CustomizableEdges9
             btnHapus.Dock = DockStyle.Top
             btnHapus.Enabled = False
+            btnHapus.Font = New Font("Segoe UI", 9F)
             btnHapus.ForeColor = Color.White
+            btnHapus.Location = New Point(153, 43)
             btnHapus.Margin = New Padding(5, 0, 0, 0)
             btnHapus.Name = "btnHapus"
             btnHapus.ShadowDecoration.CustomizableEdges = CustomizableEdges10

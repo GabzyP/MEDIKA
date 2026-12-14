@@ -1,6 +1,7 @@
 Imports System.Drawing
 Imports System.Drawing.Text
 Imports System.IO
+Imports System.Reflection
 Imports System.Runtime.InteropServices
 Imports System.Windows.Forms
 Imports Guna.UI2.WinForms
@@ -55,20 +56,38 @@ Namespace Helpers
         Private ReadOnly _fontMemoryBuffers As New List(Of IntPtr)()
         Private ReadOnly _jakartaFamily As FontFamily = LoadJakartaFontFamily()
 
+        Private Function ReadEmbeddedFontBytes(fileName As String) As Byte()
+            Dim asm As Assembly = Assembly.GetExecutingAssembly()
+            Dim suffix As String = "." & fileName
+            For Each resName As String In asm.GetManifestResourceNames()
+                If resName.EndsWith(suffix, StringComparison.OrdinalIgnoreCase) OrElse
+                   String.Equals(resName, fileName, StringComparison.OrdinalIgnoreCase) Then
+                    Using resStream As Stream = asm.GetManifestResourceStream(resName)
+                        If resStream IsNot Nothing Then
+                            Using ms As New MemoryStream()
+                                resStream.CopyTo(ms)
+                                Return ms.ToArray()
+                            End Using
+                        End If
+                    End Using
+                End If
+            Next
+            Return Nothing
+        End Function
+
         Private Function LoadJakartaFontFamily() As FontFamily
             Try
                 Dim fontDir As String = Path.Combine(AppContext.BaseDirectory, "Assets", "Fonts")
-                Dim fontFiles As String() = {
-                    Path.Combine(fontDir, "PlusJakartaSans-Regular.ttf"),
-                    Path.Combine(fontDir, "PlusJakartaSans-Bold.ttf")
+                Dim fontNames As String() = {
+                    "PlusJakartaSans-Regular.ttf",
+                    "PlusJakartaSans-Bold.ttf"
                 }
 
                 Dim loadedAny As Boolean = False
-                For Each fontPath As String In fontFiles
-                    If Not File.Exists(fontPath) Then Continue For
-
-                    Dim bytes As Byte() = File.ReadAllBytes(fontPath)
-                    If bytes.Length = 0 Then Continue For
+                For Each fontName As String In fontNames
+                    Dim fontPath As String = Path.Combine(fontDir, fontName)
+                    Dim bytes As Byte() = If(File.Exists(fontPath), File.ReadAllBytes(fontPath), ReadEmbeddedFontBytes(fontName))
+                    If bytes Is Nothing OrElse bytes.Length = 0 Then Continue For
 
                     Dim memPtr As IntPtr = Marshal.AllocCoTaskMem(bytes.Length)
                     Marshal.Copy(bytes, 0, memPtr, bytes.Length)

@@ -1,5 +1,6 @@
 Imports System.Drawing
 Imports System.IO
+Imports System.Reflection
 Imports System.Windows.Forms
 Imports FontAwesome.Sharp
 
@@ -150,19 +151,59 @@ Namespace Helpers
             Return GetSatuanIconBitmap(satuan, Theme.WarnaUtama, 44)
         End Function
 
-        Public Function GetAppIcon() As System.Drawing.Icon
-            Dim icoPath As String = Path.Combine(Application.StartupPath, "Assets", "app.ico")
-            If File.Exists(icoPath) Then
-                Return New System.Drawing.Icon(icoPath)
-            End If
+        Private Function OpenEmbeddedResource(fileName As String) As Stream
+            If String.IsNullOrWhiteSpace(fileName) Then Return Nothing
+            Dim asm As Assembly = Assembly.GetExecutingAssembly()
+            Dim suffix As String = "." & fileName
+            For Each resName As String In asm.GetManifestResourceNames()
+                If resName.EndsWith(suffix, StringComparison.OrdinalIgnoreCase) OrElse
+                   String.Equals(resName, fileName, StringComparison.OrdinalIgnoreCase) Then
+                    Return asm.GetManifestResourceStream(resName)
+                End If
+            Next
             Return Nothing
         End Function
 
-        Public Function LoadAssetImage(fileName As String) As Image
-            Dim assetPath As String = Path.Combine(Application.StartupPath, "Assets", fileName)
-            If Not File.Exists(assetPath) Then Return Nothing
+        Public Function GetAppIcon() As System.Drawing.Icon
             Try
-                Dim bytes As Byte() = File.ReadAllBytes(assetPath)
+                Dim icoPath As String = Path.Combine(AppContext.BaseDirectory, "Assets", "app.ico")
+                If File.Exists(icoPath) Then
+                    Return New System.Drawing.Icon(icoPath)
+                End If
+
+                Using resStream As Stream = OpenEmbeddedResource("app.ico")
+                    If resStream Is Nothing Then Return Nothing
+                    Using ms As New MemoryStream()
+                        resStream.CopyTo(ms)
+                        ms.Position = 0
+                        Return New System.Drawing.Icon(ms)
+                    End Using
+                End Using
+            Catch ex As Exception
+                AppLogger.LogError("IconHelper.GetAppIcon", ex)
+                Return Nothing
+            End Try
+        End Function
+
+        Public Function LoadAssetImage(fileName As String) As Image
+            Try
+                Dim bytes As Byte() = Nothing
+                Dim assetPath As String = Path.Combine(AppContext.BaseDirectory, "Assets", fileName)
+                If File.Exists(assetPath) Then
+                    bytes = File.ReadAllBytes(assetPath)
+                Else
+                    Using resStream As Stream = OpenEmbeddedResource(fileName)
+                        If resStream IsNot Nothing Then
+                            Using msCopy As New MemoryStream()
+                                resStream.CopyTo(msCopy)
+                                bytes = msCopy.ToArray()
+                            End Using
+                        End If
+                    End Using
+                End If
+
+                If bytes Is Nothing OrElse bytes.Length = 0 Then Return Nothing
+
                 Using ms As New MemoryStream(bytes)
                     Using temp As Image = Image.FromStream(ms)
                         Return New Bitmap(temp)

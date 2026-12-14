@@ -19,7 +19,7 @@ Namespace Data
             SyncLock _initLock
                 If _pathInitialized Then Return
                 Directory.CreateDirectory(_dbDirectory)
-                Dim legacyPath As String = Path.Combine(Application.StartupPath, "klinik.db")
+                Dim legacyPath As String = Path.Combine(AppContext.BaseDirectory, "klinik.db")
                 If File.Exists(legacyPath) AndAlso Not File.Exists(_dbPath) Then
                     File.Copy(legacyPath, _dbPath)
                 End If
